@@ -2724,7 +2724,7 @@ The user wants the finale to zoom the globe out and show every standard, not one
 - Modify: `src/components/WorldStory/index.tsx`
 - Modify: `src/components/WorldStory/styles.module.css`
 
-- [ ] Step 1: In `src/components/WorldStory/index.tsx`, insert this block immediately before the line `// Seven stops, then the finale.`:
+- [x] Step 1: In `src/components/WorldStory/index.tsx`, insert this block immediately before the line `// Seven stops, then the finale.`:
 
 ```tsx
 // Every method Muslimtify ships, from docs/calculation-methods.md: key, organization, Fajr, Isha.
@@ -2755,7 +2755,7 @@ const VISITED = new Set(STOPS.map((s) => s.key));
 
 ```
 
-- [ ] Step 2: In `src/components/WorldStory/index.tsx`, in `draw`, replace these two lines:
+- [x] Step 2: In `src/components/WorldStory/index.tsx`, in `draw`, replace these two lines:
 
 ```tsx
   const r = size * 0.4;
@@ -2772,14 +2772,14 @@ with:
   const cy = c - size * 0.27 * zoom;
 ```
 
-- [ ] Step 3: In `src/components/WorldStory/index.tsx`, in `draw`, make three replacements so the globe's vertical center is `cy`:
+- [x] Step 3: In `src/components/WorldStory/index.tsx`, in `draw`, make three replacements so the globe's vertical center is `cy`:
   - `      y: c - r * lift * (cos0 * sinLat - sin0 * cosLat * Math.cos(dl)),` becomes `      y: cy - r * lift * (cos0 * sinLat - sin0 * cosLat * Math.cos(dl)),`
   - `  const sphere = ctx.createRadialGradient(c - r * 0.3, c - r * 0.35, r * 0.1, c, c, r);` becomes `  const sphere = ctx.createRadialGradient(c - r * 0.3, cy - r * 0.35, r * 0.1, c, cy, r);`
   - `  ctx.arc(c, c, r, 0, 2 * Math.PI);` becomes `  ctx.arc(c, cy, r, 0, 2 * Math.PI);`
 
-- [ ] Step 4: In `src/components/WorldStory/index.tsx`, change `progress.current = 0.97` to `progress.current = 0.88`, so the reduced-motion still frame is the full gold globe without the zoom.
+- [x] Step 4: In `src/components/WorldStory/index.tsx`, change `progress.current = 0.97` to `progress.current = 0.88`, so the reduced-motion still frame is the full gold globe without the zoom.
 
-- [ ] Step 5: In `src/components/WorldStory/index.tsx`, replace the finale list item, from the line `            <li` that precedes `              className={`${styles.stop} ${styles.finale}`}` through its closing `            </li>`, with:
+- [x] Step 5: In `src/components/WorldStory/index.tsx`, replace the finale list item, from the line `            <li` that precedes `              className={`${styles.stop} ${styles.finale}`}` through its closing `            </li>`, with:
 
 ```tsx
             <li
@@ -2804,7 +2804,7 @@ with:
             </li>
 ```
 
-- [ ] Step 6: In `src/components/WorldStory/styles.module.css`, replace the three rules `.finale { ... }`, `.finale::after { ... }` and `.finale[data-active='true'] { ... }` that follow the comment `/* The finale is about the whole globe, so it sits on the center with no tail. */` (and the comment itself) with:
+- [x] Step 6: In `src/components/WorldStory/styles.module.css`, replace the three rules `.finale { ... }`, `.finale::after { ... }` and `.finale[data-active='true'] { ... }` that follow the comment `/* The finale is about the whole globe, so it sits on the center with no tail. */` (and the comment itself) with:
 
 ```css
 /* The finale sits under the zoomed-out globe and lists every method. */
@@ -2855,7 +2855,7 @@ with:
 }
 ```
 
-- [ ] Step 7: In `src/components/WorldStory/styles.module.css`, inside `@media (max-width: 860px)`, add:
+- [x] Step 7: In `src/components/WorldStory/styles.module.css`, inside `@media (max-width: 860px)`, add:
 
 ```css
   .methods {
@@ -2867,7 +2867,7 @@ with:
   }
 ```
 
-- [ ] Step 8: In `src/components/WorldStory/styles.module.css`, inside `@media (prefers-reduced-motion: reduce)`, add:
+- [x] Step 8: In `src/components/WorldStory/styles.module.css`, inside `@media (prefers-reduced-motion: reduce)`, add:
 
 ```css
   .finale {
@@ -2875,7 +2875,7 @@ with:
   }
 ```
 
-- [ ] Step 8b: In `src/components/WorldStory/index.tsx`, make the finale globe spin on its own (user request):
+- [x] Step 8b: In `src/components/WorldStory/index.tsx`, make the finale globe spin on its own (user request):
   - `function draw(canvas: HTMLCanvasElement, palette: Palette, p: number): void {` becomes `function draw(canvas: HTMLCanvasElement, palette: Palette, p: number, spin = 0): void {`
   - `  const lon0 = scene.center[1] * RAD;` becomes `  const lon0 = (scene.center[1] + (finale ? spin : 0)) * RAD;`
   - after the line `  const progress = useRef(0);` add the line `  const spin = useRef(0);`
@@ -2910,9 +2910,274 @@ with:
   }, [phase, render]);
 ```
 
-- [ ] Step 9: Run `npm run typecheck`
-- [ ] Step 10: Run `npm run build`
-- [ ] Step 11: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
-- [ ] Step 12: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
-- [ ] Step 13: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
-- [ ] Step 14: Commit: `feat: zoom the globe out, spin it and list every standard in the finale`
+- [x] Step 9: Run `npm run typecheck`
+- [x] Step 10: Run `npm run build`
+- [x] Step 11: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [x] Step 12: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [x] Step 13: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [x] Step 14: Commit: `feat: zoom the globe out, spin it and list every standard in the finale`
+
+### Task 13: Finale marquee, hidden rail, solid popups → verify: `npm run typecheck` exits 0, `npm run build` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs` exits 0, and `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs` exits 0
+
+**Blocked by:** Task 12
+
+Three user-facing changes (spec goal 10). The finale's grid of methods becomes one card per method in a row that slides on its own, pauses while the pointer or focus is on it, and can be dragged, swiped or scrolled. The cards are rendered twice so the loop has no seam, and the second copy is hidden from screen readers. The row advances inside the existing finale animation loop, so it only runs while the finale is on screen. The country rail at the bottom fades out in the finale. The stop popups become opaque, because `--mt-card` is 55% opaque and globe dots showed through the text.
+
+**Files:**
+- Modify: `src/components/WorldStory/index.tsx`
+- Modify: `src/components/WorldStory/styles.module.css`
+
+- [ ] Step 1: In `src/components/WorldStory/index.tsx`, insert this block immediately before the line `export default function WorldStory(): ReactNode {`:
+
+```tsx
+// The marquee holds the cards twice, so one copy's width is a seamless loop.
+function wrapSlide(m: HTMLElement, x: number): number {
+  const loop = (m.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
+  if (loop <= 0) return x;
+  return ((x % loop) + loop) % loop;
+}
+
+```
+
+- [ ] Step 2: In `src/components/WorldStory/index.tsx`, after the line `  const spin = useRef(0);` add:
+
+```tsx
+  const marqueeRef = useRef<HTMLDivElement>(null);
+  const slide = useRef(0);
+  const held = useRef(false);
+  const drag = useRef<{x: number; left: number} | null>(null);
+```
+
+- [ ] Step 3: In `src/components/WorldStory/index.tsx`, replace:
+
+```tsx
+    const tick = (now: number) => {
+      if (last) spin.current = (spin.current + (now - last) * 0.006) % 360;
+      last = now;
+      render(progress.current);
+      id = requestAnimationFrame(tick);
+    };
+```
+
+with:
+
+```tsx
+    const tick = (now: number) => {
+      const dt = last ? now - last : 0;
+      last = now;
+      spin.current = (spin.current + dt * 0.006) % 360;
+      render(progress.current);
+      const m = marqueeRef.current;
+      if (m && !held.current) {
+        slide.current = wrapSlide(m, slide.current + dt * 0.04);
+        m.scrollLeft = slide.current;
+      }
+      id = requestAnimationFrame(tick);
+    };
+```
+
+- [ ] Step 4: In `src/components/WorldStory/index.tsx`, replace the finale list item, from the line `            <li` directly above `              className={`${styles.stop} ${styles.finale}`}` through the `            </li>` directly above `          </ol>`, with:
+
+```tsx
+            <li
+              className={`${styles.stop} ${styles.finale}`}
+              data-active={phase === STOPS.length}
+              aria-current={phase === STOPS.length ? 'step' : undefined}>
+              <p className={styles.where}>
+                Everywhere, <span>249 countries</span>
+              </p>
+              <h3>21 methods, one for every country</h3>
+              <div
+                ref={marqueeRef}
+                className={styles.marquee}
+                tabIndex={0}
+                aria-label="Supported standards"
+                onPointerEnter={() => {
+                  held.current = true;
+                }}
+                onPointerLeave={(e) => {
+                  held.current = false;
+                  drag.current = null;
+                  slide.current = e.currentTarget.scrollLeft;
+                }}
+                onFocus={() => {
+                  held.current = true;
+                }}
+                onBlur={(e) => {
+                  held.current = false;
+                  slide.current = e.currentTarget.scrollLeft;
+                }}
+                onPointerDown={(e) => {
+                  if (e.pointerType !== 'mouse') return;
+                  drag.current = {x: e.clientX, left: e.currentTarget.scrollLeft};
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                }}
+                onPointerMove={(e) => {
+                  if (drag.current) e.currentTarget.scrollLeft = drag.current.left - (e.clientX - drag.current.x);
+                }}
+                onPointerUp={() => {
+                  drag.current = null;
+                }}
+                onScroll={(e) => {
+                  if (!held.current) return;
+                  const m = e.currentTarget;
+                  const x = wrapSlide(m, m.scrollLeft);
+                  if (x === m.scrollLeft) return;
+                  if (drag.current) drag.current.left += x - m.scrollLeft;
+                  m.scrollLeft = x;
+                }}>
+                {[false, true].map((copy) => (
+                  <ul key={String(copy)} className={styles.methods} aria-hidden={copy || undefined}>
+                    {METHODS.map(([key, org, fajr, isha]) => (
+                      <li key={key} data-visited={VISITED.has(key)}>
+                        <code>{key}</code>
+                        <span className={styles.org}>{org}</span>
+                        <span className={styles.deg}>
+                          Fajr {fajr} · Isha {isha}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+              </div>
+              <p className={styles.auto}>
+                Muslimtify picks yours from your country. See them all with <code>muslimtify method --list</code>.
+              </p>
+            </li>
+```
+
+- [ ] Step 5: In `src/components/WorldStory/index.tsx`, change `<ol className={styles.rail} aria-hidden="true">` to `<ol className={styles.rail} aria-hidden="true" data-hidden={phase === STOPS.length}>`.
+
+- [ ] Step 6: In `src/components/WorldStory/styles.module.css`, replace every occurrence of the line `  background: var(--mt-card);` with `  background: linear-gradient(var(--mt-card), var(--mt-card)), var(--mt-abyss);`
+
+- [ ] Step 7: In `src/components/WorldStory/styles.module.css`, replace everything from the line `/* The finale sits under the zoomed-out globe and lists every method. */` through the `.deg { color: var(--mt-muted); }` rule (the first `.deg` rule in the file, outside any media query) with:
+
+```css
+/* The finale sits under the zoomed-out globe: a sliding row of every method. */
+.finale {
+  bottom: auto;
+  top: 46%;
+  width: min(1112px, calc(100vw - 48px));
+  max-width: none;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  transform: translateX(-50%) translateY(16px);
+  text-align: center;
+}
+.finale::after {
+  display: none;
+}
+.finale[data-active='true'] {
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+.marquee {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 4px 0 12px;
+  cursor: grab;
+  mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+}
+.marquee::-webkit-scrollbar {
+  display: none;
+}
+.marquee:active {
+  cursor: grabbing;
+}
+.marquee:focus-visible {
+  outline: 2px solid var(--mt-gold);
+  outline-offset: 4px;
+}
+.methods {
+  list-style: none;
+  margin: 0;
+  padding: 0 12px 0 0;
+  display: flex;
+  gap: 12px;
+}
+.methods li {
+  flex: 0 0 13.5rem;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(var(--mt-card), var(--mt-card)), var(--mt-abyss);
+  border: 1px solid var(--mt-card-line);
+  text-align: left;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--mt-muted);
+  user-select: none;
+}
+.methods li[data-visited='true'] {
+  border-color: var(--mt-gold);
+}
+.org {
+  display: block;
+  margin-top: 4px;
+  color: var(--mt-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.deg {
+  display: block;
+  color: var(--mt-muted);
+}
+```
+
+- [ ] Step 8: In `src/components/WorldStory/styles.module.css`, immediately after the rule `.rail li[data-active='true'] { ... }`, add:
+
+```css
+.rail {
+  transition: opacity 0.3s ease;
+}
+.rail[data-hidden='true'] {
+  opacity: 0;
+}
+```
+
+- [ ] Step 9: In `src/components/WorldStory/styles.module.css`, inside `@media (max-width: 860px)`, replace:
+
+```css
+  .methods {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .org,
+  .deg {
+    display: none;
+  }
+```
+
+with:
+
+```css
+  .methods li {
+    flex-basis: 11rem;
+  }
+```
+
+- [ ] Step 10: In `src/components/WorldStory/styles.module.css`, inside `@media (prefers-reduced-motion: reduce)`, add:
+
+```css
+  .marquee {
+    overflow: visible;
+    mask-image: none;
+  }
+  .methods {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0;
+  }
+  .methods[aria-hidden] {
+    display: none;
+  }
+```
+
+- [ ] Step 11: Run `npm run typecheck`
+- [ ] Step 12: Run `npm run build`
+- [ ] Step 13: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [ ] Step 14: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [ ] Step 15: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [ ] Step 16: Commit: `feat: slide every standard in a marquee, hide the rail in the finale, make popups opaque`
