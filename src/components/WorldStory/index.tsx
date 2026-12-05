@@ -24,7 +24,7 @@ const STOPS: Stop[] = [
   {country: 'Saudi Arabia', city: 'Mecca', lat: 21.42, lon: 39.83, key: 'makkah', method: 'Umm al-Qura, Makkah', fajr: '18.5°', isha: '90 min after Maghrib'},
   {country: 'United Kingdom', city: 'London', lat: 51.51, lon: -0.13, key: 'mwl', method: 'Muslim World League', fajr: '18°', isha: '17°'},
   {country: 'United States', city: 'New York', lat: 40.71, lon: -74.01, key: 'isna', method: 'ISNA (North America)', fajr: '15°', isha: '15°'},
-  {country: 'Antarctica', city: 'McMurdo Station', lat: -77.85, lon: 166.67, key: 'mwl', method: 'Muslim World League', fajr: '18°', isha: '17°', note: 'Inside the polar circle, MWL sets polar days and nights by latitude 45°, so every prayer still has a time.'},
+  {country: 'Antarctica', city: 'McMurdo Station', lat: -77.85, lon: 166.67, key: 'mwl', method: 'Muslim World League', fajr: '18°', isha: '17°', note: 'Where the sun never sets or never rises, prayers are timed as at latitude 45°, the rule of the Muslim World League Fiqh Council.'},
   {country: 'Egypt', city: 'Cairo', lat: 30.04, lon: 31.24, key: 'egypt', method: 'Egyptian General Authority', fajr: '19.5°', isha: '17.5°'},
   {country: 'Pakistan', city: 'Karachi', lat: 24.86, lon: 67.0, key: 'karachi', method: 'Univ. of Islamic Sciences, Karachi', fajr: '18°', isha: '18°'},
   {country: 'Greenland', city: 'Nuuk', lat: 64.18, lon: -51.69, key: 'mwl', method: 'Muslim World League', fajr: '18°', isha: '17°', note: 'On short summer nights, when the sun never sinks far enough, Fajr and Isha follow a share of the night.'},
