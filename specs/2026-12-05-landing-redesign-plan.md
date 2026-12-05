@@ -1706,14 +1706,14 @@ The user asked for the notifications to slide in like a real desktop toast (spec
 - Modify: `src/components/DayStory/index.tsx`
 - Modify: `src/components/DayStory/styles.module.css`
 
-- [ ] Step 1: In `src/components/DayStory/index.tsx`, directly after the `toastsFor` constant, add:
+- [x] Step 1: In `src/components/DayStory/index.tsx`, directly after the `toastsFor` constant, add:
 
 ```tsx
 // Where each notification arrives, as a fraction of its chapter's scroll.
 const ARRIVALS = [0.08, 0.24, 0.4, 0.56];
 ```
 
-- [ ] Step 2: In `src/components/DayStory/index.tsx`, replace everything from `const toastsRef = useRef<HTMLDivElement>(null);` through the line `}, []);` that closes `onProgress` with:
+- [x] Step 2: In `src/components/DayStory/index.tsx`, replace everything from `const toastsRef = useRef<HTMLDivElement>(null);` through the line `}, []);` that closes `onProgress` with:
 
 ```tsx
   const sunRef = useRef<SVGGElement>(null);
@@ -1742,9 +1742,9 @@ const ARRIVALS = [0.08, 0.24, 0.4, 0.56];
   }, []);
 ```
 
-- [ ] Step 3: In `src/components/DayStory/index.tsx`, change `<div ref={toastsRef} className={styles.toasts} data-show="true">` to `<div className={styles.toasts} data-show="true">`. On each toast `<div ... className={styles.toast} ...>`, add the attribute `data-in={k < arrived}`. Keep its `style={{'--k': k} as CSSProperties}`, because the checks select toasts by it.
+- [x] Step 3: In `src/components/DayStory/index.tsx`, change `<div ref={toastsRef} className={styles.toasts} data-show="true">` to `<div className={styles.toasts} data-show="true">`. On each toast `<div ... className={styles.toast} ...>`, add the attribute `data-in={k < arrived}`. Keep its `style={{'--k': k} as CSSProperties}`, because the checks select toasts by it.
 
-- [ ] Step 4: In `src/components/DayStory/styles.module.css`, in the `.toast` rule (the one outside any media query), delete the `--show: ...;` line, and replace its `opacity: var(--show);` and `transform: translateX(calc((1 - var(--show)) * 48px));` lines with:
+- [x] Step 4: In `src/components/DayStory/styles.module.css`, in the `.toast` rule (the one outside any media query), delete the `--show: ...;` line, and replace its `opacity: var(--show);` and `transform: translateX(calc((1 - var(--show)) * 48px));` lines with:
 
 ```css
   opacity: 0;
@@ -1766,7 +1766,7 @@ then add a new rule directly after that `.toast` rule:
 
 and update the comment above `.toast` to: `/* Each notification waits off the right edge until its chapter reaches it. */`
 
-- [ ] Step 5: In `src/components/DayStory/styles.module.css`, inside the `@media (prefers-reduced-motion: reduce)` block, replace the `.toast { --show: 1; }` rule with:
+- [x] Step 5: In `src/components/DayStory/styles.module.css`, inside the `@media (prefers-reduced-motion: reduce)` block, replace the `.toast { --show: 1; }` rule with:
 
 ```css
   .toast {
@@ -1776,9 +1776,562 @@ and update the comment above `.toast` to: `/* Each notification waits off the ri
   }
 ```
 
-- [ ] Step 6: Run `npm run typecheck`
-- [ ] Step 7: Run `npm run build`
-- [ ] Step 8: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
-- [ ] Step 9: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
-- [ ] Step 10: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
-- [ ] Step 11: Commit: `feat: slide the story notifications in like desktop toasts`
+- [x] Step 6: Run `npm run typecheck`
+- [x] Step 7: Run `npm run build`
+- [x] Step 8: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [x] Step 9: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [x] Step 10: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [x] Step 11: Commit: `feat: slide the story notifications in like desktop toasts`
+
+### Task 9: Globe story → verify: `npm run typecheck` exits 0, `npm run build` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs` exits 0, and `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs` exits 0
+
+**Blocked by:** Task 8
+
+The user asked for a globe story: a plane flies through seven countries, a popup shows each country's standard, and a finale shows coverage (spec goal 10). The globe is a canvas of land dots. It redraws only when scroll progress changes, and the motion hook only reports progress while the section is near the screen. The land data was generated at plan time from Natural Earth (public domain) by `/tmp/claude-1000/s/893278550749/scratchpad/tools/landdots.py` into `/tmp/claude-1000/s/893278550749/scratchpad/ne/land-dots.ts`: 2724 dots on a 2 degree grid.
+
+**Files:**
+- Create: `src/components/WorldStory/land.ts` (copied from the generated file)
+- Create: `src/components/WorldStory/index.tsx`
+- Create: `src/components/WorldStory/styles.module.css`
+- Modify: `src/pages/index.tsx` (import and mount)
+
+- [ ] Step 1: Run `cp /tmp/claude-1000/s/893278550749/scratchpad/ne/land-dots.ts src/components/WorldStory/land.ts` (create the folder first).
+
+- [ ] Step 2: Create `src/components/WorldStory/index.tsx`:
+
+```tsx
+import {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
+import Heading from '@theme/Heading';
+import {useScrollProgress} from '@site/src/components/motion';
+import {LAND_DOTS} from './land';
+import styles from './styles.module.css';
+
+type Stop = {
+  country: string;
+  city: string;
+  lat: number;
+  lon: number;
+  key: string;
+  method: string;
+  fajr: string;
+  isha: string;
+};
+
+// Each country's default method comes from Muslimtify's country table
+// (src/core/country.c). Angles come from docs/calculation-methods.md.
+const STOPS: Stop[] = [
+  {country: 'Indonesia', city: 'Jakarta', lat: -6.21, lon: 106.85, key: 'kemenag', method: 'Kemenag, Indonesia', fajr: '20°', isha: '18°'},
+  {country: 'Malaysia', city: 'Kuala Lumpur', lat: 3.14, lon: 101.69, key: 'jakim', method: 'JAKIM, Malaysia', fajr: '20°', isha: '18°'},
+  {country: 'Saudi Arabia', city: 'Mecca', lat: 21.42, lon: 39.83, key: 'makkah', method: 'Umm al-Qura, Makkah', fajr: '18.5°', isha: '90 min after Maghrib'},
+  {country: 'United Kingdom', city: 'London', lat: 51.51, lon: -0.13, key: 'mwl', method: 'Muslim World League', fajr: '18°', isha: '17°'},
+  {country: 'United States', city: 'New York', lat: 40.71, lon: -74.01, key: 'isna', method: 'ISNA (North America)', fajr: '15°', isha: '15°'},
+  {country: 'Egypt', city: 'Cairo', lat: 30.04, lon: 31.24, key: 'egypt', method: 'Egyptian General Authority', fajr: '19.5°', isha: '17.5°'},
+  {country: 'Pakistan', city: 'Karachi', lat: 24.86, lon: 67.0, key: 'karachi', method: 'Univ. of Islamic Sciences, Karachi', fajr: '18°', isha: '18°'},
+];
+
+// Seven stops, then the finale.
+const PHASES = STOPS.length + 1;
+const RAD = Math.PI / 180;
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const smoothstep = (a: number, b: number, v: number) => {
+  const t = clamp01((v - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+
+type Vec = [number, number, number];
+const toVec = (lat: number, lon: number): Vec => [
+  Math.cos(lat * RAD) * Math.cos(lon * RAD),
+  Math.cos(lat * RAD) * Math.sin(lon * RAD),
+  Math.sin(lat * RAD),
+];
+const toLatLon = ([x, y, z]: Vec): [number, number] => [
+  Math.asin(Math.max(-1, Math.min(1, z))) / RAD,
+  Math.atan2(y, x) / RAD,
+];
+function slerp(a: Vec, b: Vec, t: number): Vec {
+  const d = Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+  const w = Math.acos(d);
+  if (w < 1e-6) return a;
+  const s = Math.sin(w);
+  const ka = Math.sin((1 - t) * w) / s;
+  const kb = Math.sin(t * w) / s;
+  return [ka * a[0] + kb * b[0], ka * a[1] + kb * b[1], ka * a[2] + kb * b[2]];
+}
+const STOP_VECS = STOPS.map((s) => toVec(s.lat, s.lon));
+
+// Land dots, precomputed once for the orthographic projection.
+const DOT_COUNT = LAND_DOTS.length / 2;
+const DOT_SIN = new Float32Array(DOT_COUNT);
+const DOT_COS = new Float32Array(DOT_COUNT);
+const DOT_LON = new Float32Array(DOT_COUNT);
+for (let i = 0; i < DOT_COUNT; i++) {
+  DOT_SIN[i] = Math.sin(LAND_DOTS[2 * i] * RAD);
+  DOT_COS[i] = Math.cos(LAND_DOTS[2 * i] * RAD);
+  DOT_LON[i] = LAND_DOTS[2 * i + 1] * RAD;
+}
+
+/** Which phase the story is in, and the view and flight at that point. */
+export function sceneAt(p: number) {
+  const scaled = Math.min(clamp01(p) * PHASES, PHASES - 1e-6);
+  const phase = Math.floor(scaled);
+  const local = scaled - phase;
+  if (phase === 0) return {phase, leg: -1, t: 1, center: toLatLon(STOP_VECS[0])};
+  if (phase < STOPS.length) {
+    const t = smoothstep(0, 0.5, local);
+    return {phase, leg: phase - 1, t, center: toLatLon(slerp(STOP_VECS[phase - 1], STOP_VECS[phase], t))};
+  }
+  const [lat, lon] = toLatLon(STOP_VECS[STOPS.length - 1]);
+  return {phase, leg: STOPS.length - 1, t: 1, center: [lat * (1 - local) + 15 * local, lon + 140 * local] as [number, number]};
+}
+
+type Palette = {gold: string; star: string; moon: string; deep: string; abyss: string};
+
+function draw(canvas: HTMLCanvasElement, palette: Palette, p: number): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const size = canvas.clientWidth;
+  if (canvas.width !== Math.round(size * dpr)) {
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(size * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, size, size);
+  const scene = sceneAt(p);
+  const finale = scene.phase === STOPS.length;
+  const r = size * 0.4;
+  const c = size / 2;
+  const lat0 = scene.center[0] * RAD;
+  const lon0 = scene.center[1] * RAD;
+  const sin0 = Math.sin(lat0);
+  const cos0 = Math.cos(lat0);
+  // Orthographic projection. Returns null for the far side of the globe.
+  const project = (sinLat: number, cosLat: number, lon: number, lift = 1) => {
+    const dl = lon - lon0;
+    const cosC = sin0 * sinLat + cos0 * cosLat * Math.cos(dl);
+    if (cosC <= 0 && lift === 1) return null;
+    return {
+      x: c + r * lift * cosLat * Math.sin(dl),
+      y: c - r * lift * (cos0 * sinLat - sin0 * cosLat * Math.cos(dl)),
+      depth: cosC,
+    };
+  };
+
+  // Sphere.
+  const sphere = ctx.createRadialGradient(c - r * 0.3, c - r * 0.35, r * 0.1, c, c, r);
+  sphere.addColorStop(0, palette.deep);
+  sphere.addColorStop(1, palette.abyss);
+  ctx.fillStyle = sphere;
+  ctx.beginPath();
+  ctx.arc(c, c, r, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.strokeStyle = finale ? palette.gold : palette.star;
+  ctx.globalAlpha = finale ? 0.6 : 0.18;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Land dots: brighter toward the middle, all gold in the finale.
+  ctx.fillStyle = finale ? palette.gold : palette.star;
+  for (let i = 0; i < DOT_COUNT; i++) {
+    const pt = project(DOT_SIN[i], DOT_COS[i], DOT_LON[i]);
+    if (!pt) continue;
+    ctx.globalAlpha = (finale ? 0.45 : 0.2) + pt.depth * 0.5;
+    ctx.fillRect(pt.x - 1, pt.y - 1, 2, 2);
+  }
+
+  // Flight paths, lifted above the surface, drawn up to the plane.
+  ctx.strokeStyle = palette.gold;
+  ctx.lineWidth = 1.5;
+  let plane: {x: number; y: number; angle: number} | null = null;
+  for (let leg = 0; leg <= scene.leg; leg++) {
+    const a = STOP_VECS[leg];
+    const b = STOP_VECS[leg + 1];
+    if (!b) break;
+    const upTo = leg === scene.leg ? scene.t : 1;
+    ctx.globalAlpha = leg === scene.leg ? 0.95 : 0.45;
+    ctx.beginPath();
+    let prev: {x: number; y: number} | null = null;
+    let last: {x: number; y: number} | null = null;
+    for (let k = 0; k <= 48; k++) {
+      const s = (k / 48) * upTo;
+      const [lat, lon] = toLatLon(slerp(a, b, s));
+      const lift = 1 + 0.12 * Math.sin(Math.PI * s);
+      const pt = project(Math.sin(lat * RAD), Math.cos(lat * RAD), lon * RAD, lift);
+      if (!pt || pt.depth < -0.05) {
+        prev = null;
+        continue;
+      }
+      if (prev) ctx.lineTo(pt.x, pt.y);
+      else ctx.moveTo(pt.x, pt.y);
+      if (prev) last = prev;
+      prev = pt;
+    }
+    ctx.stroke();
+    if (leg === scene.leg && scene.t < 1 && prev && last) {
+      plane = {x: prev.x, y: prev.y, angle: Math.atan2(prev.y - last.y, prev.x - last.x)};
+    }
+  }
+
+  // Stop markers.
+  const reached = finale ? STOPS.length : scene.phase + (scene.t >= 1 ? 1 : 0);
+  STOPS.forEach((stop, i) => {
+    if (i >= reached) return;
+    const pt = project(Math.sin(stop.lat * RAD), Math.cos(stop.lat * RAD), stop.lon * RAD);
+    if (!pt) return;
+    const current = i === scene.phase;
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = palette.gold;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, current ? 5 : 3.5, 0, 2 * Math.PI);
+    ctx.fill();
+    if (current) {
+      ctx.globalAlpha = 0.35;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 14, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+  });
+
+  // The plane, nose along the path.
+  if (plane) {
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = palette.moon;
+    ctx.save();
+    ctx.translate(plane.x, plane.y);
+    ctx.rotate(plane.angle);
+    ctx.beginPath();
+    ctx.moveTo(11, 0);
+    ctx.lineTo(3, -1.6);
+    ctx.lineTo(-2, -9);
+    ctx.lineTo(-5, -9);
+    ctx.lineTo(-2.5, -1.6);
+    ctx.lineTo(-7, -1.6);
+    ctx.lineTo(-9, -4.5);
+    ctx.lineTo(-10.5, -4.5);
+    ctx.lineTo(-9.5, 0);
+    ctx.lineTo(-10.5, 4.5);
+    ctx.lineTo(-9, 4.5);
+    ctx.lineTo(-7, 1.6);
+    ctx.lineTo(-2.5, 1.6);
+    ctx.lineTo(-5, 9);
+    ctx.lineTo(-2, 9);
+    ctx.lineTo(3, 1.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+export default function WorldStory(): ReactNode {
+  const sectionRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const palette = useRef<Palette | null>(null);
+  const progress = useRef(0);
+  const [phase, setPhase] = useState(0);
+
+  const render = useCallback((p: number) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    if (!palette.current) {
+      const css = getComputedStyle(canvas);
+      const v = (name: string) => css.getPropertyValue(name).trim();
+      palette.current = {gold: v('--mt-gold'), star: v('--mt-star'), moon: v('--mt-moon'), deep: v('--mt-deep'), abyss: v('--mt-abyss')};
+    }
+    draw(canvas, palette.current, p);
+  }, []);
+
+  const onProgress = useCallback(
+    (p: number) => {
+      progress.current = p;
+      setPhase(sceneAt(p).phase);
+      render(p);
+    },
+    [render],
+  );
+  useScrollProgress(sectionRef, 'through', onProgress);
+
+  // First paint, repaint on resize, and the still frame under reduced motion.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) progress.current = 0.97;
+    const paint = () => render(progress.current);
+    paint();
+    window.addEventListener('resize', paint);
+    return () => window.removeEventListener('resize', paint);
+  }, [render]);
+
+  return (
+    <section ref={sectionRef} className={styles.world} id="world" aria-labelledby="world-title">
+      <div className={styles.stage}>
+        <div className={styles.copy}>
+          <header>
+            <p className={styles.eyebrow}>Wherever you pray</p>
+            <Heading as="h2" id="world-title" className={styles.title}>
+              Every country&apos;s own standard
+            </Heading>
+          </header>
+          <ol className={styles.stops}>
+            {STOPS.map((s, i) => (
+              <li
+                key={s.key}
+                className={styles.stop}
+                data-active={i === phase}
+                aria-current={i === phase ? 'step' : undefined}>
+                <p className={styles.where}>
+                  {s.city}, <span>{s.country}</span>
+                </p>
+                <h3>{s.method}</h3>
+                <dl className={styles.angles}>
+                  <div>
+                    <dt>Fajr</dt>
+                    <dd>{s.fajr}</dd>
+                  </div>
+                  <div>
+                    <dt>Isha</dt>
+                    <dd>{s.isha}</dd>
+                  </div>
+                </dl>
+                <p className={styles.auto}>
+                  Picked automatically: <code>{s.key}</code>
+                </p>
+              </li>
+            ))}
+            <li
+              className={styles.stop}
+              data-active={phase === STOPS.length}
+              aria-current={phase === STOPS.length ? 'step' : undefined}>
+              <p className={styles.where}>
+                Everywhere, <span>249 countries</span>
+              </p>
+              <h3>21 methods, one for every country</h3>
+              <p>
+                Muslimtify reads your country and applies its standard. Check it with{' '}
+                <code>muslimtify method</code>, or choose another from{' '}
+                <code>muslimtify method --list</code>.
+              </p>
+            </li>
+          </ol>
+        </div>
+        <canvas ref={canvasRef} className={styles.globe} aria-hidden="true" />
+        <ol className={styles.rail} aria-hidden="true">
+          {STOPS.map((s, i) => (
+            <li key={s.key} data-active={i === phase}>
+              {s.country}
+            </li>
+          ))}
+          <li data-active={phase === STOPS.length}>All</li>
+        </ol>
+      </div>
+    </section>
+  );
+}
+```
+
+- [ ] Step 3: Create `src/components/WorldStory/styles.module.css`:
+
+```css
+/* Eight phases (seven stops and the finale) over a sticky stage. */
+.world {
+  position: relative;
+  height: 640vh;
+  background: var(--mt-abyss);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  max-width: var(--maxw, 1160px);
+  margin: 0 auto;
+  padding: 96px 24px 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: 24px 48px;
+}
+.copy {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 24px;
+}
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mt-gold);
+}
+.title {
+  font-size: var(--fs-h2, 2.4rem);
+  line-height: 1.12;
+  margin: 0;
+}
+.globe {
+  align-self: center;
+  justify-self: center;
+  width: min(100%, calc(100svh - 200px));
+  aspect-ratio: 1;
+}
+
+.stops {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  align-self: center;
+  min-height: 16rem;
+}
+/* A popup card per stop. */
+.stop {
+  position: absolute;
+  inset: 0 0 auto 0;
+  padding: 20px 22px;
+  border-radius: 14px;
+  background: var(--mt-card);
+  border: 1px solid var(--mt-card-line);
+  border-top: 2px solid var(--mt-gold);
+  box-shadow: 0 18px 48px rgba(5, 10, 23, 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(0.98);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0.35s;
+}
+.stop[data-active='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.where {
+  margin: 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--mt-foam);
+}
+.where span {
+  color: var(--mt-muted);
+}
+.stop h3 {
+  font-size: 1.5rem;
+  margin: 6px 0 14px;
+}
+.stop p {
+  margin: 0;
+  color: var(--mt-star);
+}
+.angles {
+  display: flex;
+  gap: 28px;
+  margin: 0 0 14px;
+}
+.angles dt {
+  font-size: 0.75rem;
+  color: var(--mt-muted);
+}
+.angles dd {
+  margin: 0;
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--mt-gold);
+}
+.stop .auto {
+  font-size: 0.85rem;
+  color: var(--mt-muted);
+}
+.stop code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: 0.95em;
+  color: var(--mt-gold-soft);
+}
+
+.rail {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+}
+.rail li {
+  flex: 1;
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 2px solid var(--mt-line);
+  font-size: 0.78rem;
+  color: var(--mt-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rail li[data-active='true'] {
+  color: var(--mt-heading);
+  border-top-color: var(--mt-gold);
+}
+
+@media (max-width: 860px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    gap: 16px;
+  }
+  .copy {
+    display: contents;
+  }
+  .globe {
+    grid-row: 2;
+    width: min(100%, 46svh);
+  }
+  .stops {
+    grid-row: 3;
+    min-height: 13rem;
+  }
+  .rail {
+    display: none;
+  }
+}
+
+/* Reduced motion: no sticky stage. Every popup reads as a list. */
+@media (prefers-reduced-motion: reduce) {
+  .world {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    height: auto;
+  }
+  .stops {
+    display: grid;
+    gap: 16px;
+    min-height: 0;
+  }
+  .stop {
+    position: static;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+  .rail {
+    display: none;
+  }
+}
+```
+
+- [ ] Step 4: In `src/pages/index.tsx`, add `import WorldStory from '@site/src/components/WorldStory';` after the `DayStory` import, and in `Home` add `<WorldStory />` on the line after `<DayStory />`.
+
+- [ ] Step 5: Run `npm run typecheck`
+- [ ] Step 6: Run `npm run build`
+- [ ] Step 7: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [ ] Step 8: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [ ] Step 9: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [ ] Step 10: Commit: `feat: add the globe story of each country's standard`
