@@ -6,7 +6,7 @@ import styles from './styles.module.css';
 // is on screen, and at the full frame rate while the pointer moves.
 
 const ARM_STARS = 2600;
-const FIELD_STARS = 600;
+const FIELD_STARS = 1400;
 const AWAKE_MS = 2500;
 
 type Star = {
@@ -38,8 +38,21 @@ function makeStars(): Star[] {
       tint: bulge || Math.random() < inner * 0.35 ? (Math.random() < 0.5 ? 1 : 2) : 0,
     });
   }
+  // Background stars in three depths, leaning to the left so the side behind
+  // the text has space too. The hero scrim darkens the left, so those stars
+  // start brighter.
   for (let i = 0; i < FIELD_STARS; i++) {
-    stars.push({r: -1, a: Math.random(), y: Math.random(), size: Math.random() < 0.1 ? 1.8 : 1.1, alpha: 0.15 + 0.5 * Math.random(), tint: 0});
+    const x = Math.pow(Math.random(), 1.3);
+    const depth = Math.random();
+    const tint = Math.random();
+    stars.push({
+      r: -1,
+      a: x,
+      y: Math.random(),
+      size: depth < 0.7 ? 0.9 : depth < 0.95 ? 1.3 : 2,
+      alpha: Math.min(1, (0.15 + 0.5 * Math.random()) * (x < 0.5 ? 1.7 : 1)),
+      tint: tint < 0.08 ? 1 : tint < 0.16 ? 2 : 0,
+    });
   }
   return stars;
 }
