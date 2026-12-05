@@ -102,8 +102,7 @@ cc your_app.c -lm -o your_app
 
 ## License
 
-libmuslim is released under the MIT License. Muslimtify itself is GPLv3. You
-are free to use it in open-source and commercial projects. The source lives at
+libmuslim is released under the [Apache License 2.0](https://github.com/muslimtify-org/libmuslim/blob/main/LICENSE). Muslimtify itself is GPLv3. You are free to use libmuslim in open-source and commercial projects under the license's terms. The source lives at
 [github.com/muslimtify-org/libmuslim](https://github.com/muslimtify-org/libmuslim).
 
 Continue to the [Quick start](./quick-start) for a complete working example, or

@@ -194,6 +194,6 @@ The whole public interface is wrapped in `extern "C"`, so the header works from 
 
 ## License
 
-MIT, the same as the rest of libmuslim. Free for open-source and commercial use. The source lives at [github.com/muslimtify-org/libmuslim](https://github.com/muslimtify-org/libmuslim).
+The [Apache License 2.0](https://github.com/muslimtify-org/libmuslim/blob/main/LICENSE), the same as the rest of libmuslim. Free for open-source and commercial use under the license's terms. The source lives at [github.com/muslimtify-org/libmuslim](https://github.com/muslimtify-org/libmuslim).
 
 Continue to the [Quick start](./quick-start), or jump to the [API reference](./api-reference).
