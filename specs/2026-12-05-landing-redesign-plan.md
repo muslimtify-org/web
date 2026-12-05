@@ -1578,3 +1578,96 @@ and add, as the first child of the `<svg className={styles.sky} ...>` element:
 - [ ] Step 12: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
 - [ ] Step 13: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
 - [ ] Step 14: Commit: `perf: track scroll only near the viewport and restyle only what changes`
+
+### Task 6: Confirmed perf fixes, notifications for every prayer, full-width hills → verify: `npm run typecheck` exits 0, `npm run build` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs` exits 0, and `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs` exits 0
+
+**Blocked by:** Task 5
+
+Task 5 was committed as WIP (198f771) after its clause failed. debug confirmed four sources of the remaining cost. The user raised the style limit to 70 ms per 1000 px (spec goal 9). The user also asked for every prayer to show its notifications, and a screenshot showed the hills ending short of the edges on wide screens (spec goals 2 and 8). This task builds on Task 5's code and completes it.
+
+**Files:**
+- Modify: `src/components/motion.tsx`
+- Modify: `src/components/DayStory/index.tsx`
+- Modify: `src/components/DayStory/styles.module.css`
+- Modify: `src/pages/index.module.css`
+
+- [ ] Step 1: In `src/components/motion.tsx`, inside `useScrollProgress`'s `update` function, replace `el.style.setProperty('--p', p.toFixed(4));` with the code below. A caller that handles progress itself, such as the day story, gets no `--p`. That write is inherited, so it would restyle the caller's whole subtree on every frame:
+
+```tsx
+      if (callback.current) callback.current(p);
+      else el.style.setProperty('--p', p.toFixed(4));
+```
+
+and delete the line `callback.current?.(p);` that follows it. Update the doc comment above `useScrollProgress` to say that it writes `--p` only when no `onProgress` is given.
+
+- [ ] Step 2: In `src/components/motion.tsx`, change `{rootMargin: '100% 0px'},` (in `useScrollProgress`) to `{rootMargin: '50% 0px'},` and update the comment above it to "within half a viewport of the screen".
+
+- [ ] Step 3: In `src/pages/index.module.css`, change `animation: cue 1.8s ease-in-out infinite;` to `animation: cue 1.8s ease-in-out 3;`. Three bounces, then it stops, so it does no work after the reader has moved on.
+
+- [ ] Step 4: In `src/components/DayStory/styles.module.css`, delete the `transition: fill 0.4s;` declaration in `.mark`, and the whole `transition:` declaration (color and border-color) in `.rail li`.
+
+- [ ] Step 5: In `src/components/DayStory/styles.module.css`, add `overflow: visible;` to the `.sky` rule.
+
+- [ ] Step 6: In `src/components/DayStory/index.tsx`, replace the `HILL_BACK` and `HILL_FRONT` constants with these. They extend 1000 units past each side of the view box, so the hills reach the edges on wide screens:
+
+```tsx
+const HILL_BACK =
+  'M-1000 292 L0 300 C 120 270 220 290 320 280 S 520 255 640 278 S 860 268 960 285 L1960 293 L1960 420 L-1000 420 Z';
+const HILL_FRONT =
+  'M-1000 322 L0 330 C 140 300 260 325 380 312 S 620 300 740 318 S 900 305 960 315 L1960 323 L1960 420 L-1000 420 Z';
+```
+
+- [ ] Step 7: In `src/components/DayStory/index.tsx`, replace the `TOASTS` constant and the comment above it with:
+
+```tsx
+// Notification text as the daemon writes it (include/notification.h in
+// muslimtify), with the default reminders 30, 15 and 5 minutes ahead.
+const REMINDERS = [30, 15, 5];
+const shift = (time: string, minutes: number) => {
+  const [h, m] = time.split(':').map(Number);
+  const total = h * 60 + m + minutes;
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+};
+const toastsFor = (name: string, time: string) => [
+  ...REMINDERS.map((min) => ({
+    at: shift(time, -min),
+    title: `Prayer Reminder: ${name}`,
+    body: `${name} prayer in ${min} minutes`,
+  })),
+  {at: time, title: `Prayer Time: ${name}`, body: `It's time for ${name} prayer`},
+];
+```
+
+- [ ] Step 8: In `src/components/DayStory/index.tsx`, in `onProgress`, change `const local = s.chapter === MAGHRIB ? s.local.toFixed(3) : prev.local;` to `const local = s.local.toFixed(3);`.
+
+- [ ] Step 9: In `src/components/DayStory/index.tsx`, replace the whole toasts block, from `<div ref={toastsRef} className={styles.toasts} data-show={chapter === MAGHRIB}>` through its closing `</div>`, with this. It shows the active prayer's notifications, and `key` remounts them on each chapter change:
+
+```tsx
+        <div ref={toastsRef} className={styles.toasts} data-show="true">
+          {toastsFor(PRAYERS[chapter].name, PRAYERS[chapter].time).map((t, k) => (
+            <div
+              key={`${chapter}-${t.at}`}
+              className={styles.toast}
+              style={{'--k': k} as CSSProperties}>
+              <img src={logo} alt="" width={32} height={36} />
+              <div>
+                <strong>{t.title}</strong>
+                <span>{t.body}</span>
+                <span>Time: {PRAYERS[chapter].time}</span>
+              </div>
+              <time>{t.at}</time>
+            </div>
+          ))}
+        </div>
+```
+
+Then, if `MAGHRIB` is no longer used anywhere in the file, delete `const MAGHRIB = 3;`.
+
+- [ ] Step 10: In `src/components/DayStory/index.tsx`, change the Maghrib story to `'Thirty, fifteen, then five minutes ahead, the reminders arrive, as they do for every prayer. At sunset, the Adhan plays.'`.
+
+- [ ] Step 11: Run `npm run typecheck`
+- [ ] Step 12: Run `npm run build`
+- [ ] Step 13: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [ ] Step 14: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [ ] Step 15: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [ ] Step 16: Commit: `perf: stop idle restyles; feat: notifications for every prayer and full-width hills`
