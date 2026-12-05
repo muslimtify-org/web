@@ -2385,14 +2385,14 @@ The user wants the globe centered and the standard to pop out of the city when t
 - Modify: `src/components/WorldStory/index.tsx`
 - Modify: `src/components/WorldStory/styles.module.css`
 
-- [ ] Step 1: In `src/components/WorldStory/index.tsx`, replace the line `  const [phase, setPhase] = useState(0);` with:
+- [x] Step 1: In `src/components/WorldStory/index.tsx`, replace the line `  const [phase, setPhase] = useState(0);` with:
 
 ```tsx
   const [view, setView] = useState({phase: 0, landed: true});
   const phase = view.phase;
 ```
 
-- [ ] Step 2: In `src/components/WorldStory/index.tsx`, replace the line `      setPhase(sceneAt(p).phase);` with:
+- [x] Step 2: In `src/components/WorldStory/index.tsx`, replace the line `      setPhase(sceneAt(p).phase);` with:
 
 ```tsx
       const scene = sceneAt(p);
@@ -2400,7 +2400,7 @@ The user wants the globe centered and the standard to pop out of the city when t
       setView((v) => (v.phase === scene.phase && v.landed === landed ? v : {phase: scene.phase, landed}));
 ```
 
-- [ ] Step 3: In `src/components/WorldStory/index.tsx`, replace everything from the line `  return (` to the end of the file with:
+- [x] Step 3: In `src/components/WorldStory/index.tsx`, replace everything from the line `  return (` to the end of the file with:
 
 ```tsx
   return (
@@ -2470,7 +2470,7 @@ The user wants the globe centered and the standard to pop out of the city when t
 }
 ```
 
-- [ ] Step 4: Replace the whole of `src/components/WorldStory/styles.module.css` with:
+- [x] Step 4: Replace the whole of `src/components/WorldStory/styles.module.css` with:
 
 ```css
 /* Eight phases (seven stops and the finale) over a sticky stage. */
@@ -2707,9 +2707,212 @@ The user wants the globe centered and the standard to pop out of the city when t
 }
 ```
 
-- [ ] Step 5: Run `npm run typecheck`
-- [ ] Step 6: Run `npm run build`
-- [ ] Step 7: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
-- [ ] Step 8: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
-- [ ] Step 9: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
-- [ ] Step 10: Commit: `feat: pop each country's standard out of the globe when the plane lands`
+- [x] Step 5: Run `npm run typecheck`
+- [x] Step 6: Run `npm run build`
+- [x] Step 7: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [x] Step 8: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [x] Step 9: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [x] Step 10: Commit: `feat: pop each country's standard out of the globe when the plane lands`
+
+### Task 12: Finale zooms out and lists every standard → verify: `npm run typecheck` exits 0, `npm run build` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs` exits 0, and `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs` exits 0
+
+**Blocked by:** Task 11
+
+The user wants the finale to zoom the globe out and show every standard, not one general card (spec goal 10). In the finale the globe shrinks and rises to the top of the canvas, and a wide panel below it lists all 21 methods from `docs/calculation-methods.md`, with the seven visited ones outlined in gold. The zoomed-out globe spins slowly on its own while the finale is on screen, and not under reduced motion.
+
+**Files:**
+- Modify: `src/components/WorldStory/index.tsx`
+- Modify: `src/components/WorldStory/styles.module.css`
+
+- [ ] Step 1: In `src/components/WorldStory/index.tsx`, insert this block immediately before the line `// Seven stops, then the finale.`:
+
+```tsx
+// Every method Muslimtify ships, from docs/calculation-methods.md: key, organization, Fajr, Isha.
+const METHODS: [string, string, string, string][] = [
+  ['mwl', 'Muslim World League', '18°', '17°'],
+  ['makkah', 'Umm al-Qura, Makkah', '18.5°', '90 min'],
+  ['isna', 'ISNA (North America)', '15°', '15°'],
+  ['egypt', 'Egyptian General Authority', '19.5°', '17.5°'],
+  ['karachi', 'Univ. of Islamic Sciences, Karachi', '18°', '18°'],
+  ['turkey', 'Diyanet, Turkey', '18°', '17°'],
+  ['singapore', 'MUIS, Singapore', '20°', '18°'],
+  ['jakim', 'JAKIM, Malaysia', '20°', '18°'],
+  ['kemenag', 'Kemenag, Indonesia', '20°', '18°'],
+  ['france', 'UOIF, France', '12°', '12°'],
+  ['russia', 'Spiritual Administration, Russia', '16°', '15°'],
+  ['dubai', 'GAIAE, Dubai', '18.2°', '18.2°'],
+  ['qatar', 'Ministry of Awqaf, Qatar', '18°', '90 min'],
+  ['kuwait', 'Ministry of Awqaf, Kuwait', '18°', '17.5°'],
+  ['jordan', 'Ministry of Awqaf, Jordan', '18°', '18°'],
+  ['gulf', 'Gulf Region (general)', '19.5°', '90 min'],
+  ['tunisia', 'Ministry of Religious Affairs, Tunisia', '18°', '18°'],
+  ['algeria', 'Ministry of Religious Affairs, Algeria', '18°', '17°'],
+  ['morocco', 'Ministry of Habous, Morocco', '19°', '17°'],
+  ['portugal', 'Comunidade Islamica de Lisboa', '18°', '77 min'],
+  ['moonsighting', 'Moonsighting Committee', '18°', '18°'],
+];
+const VISITED = new Set(STOPS.map((s) => s.key));
+
+```
+
+- [ ] Step 2: In `src/components/WorldStory/index.tsx`, in `draw`, replace these two lines:
+
+```tsx
+  const r = size * 0.4;
+  const c = size / 2;
+```
+
+with:
+
+```tsx
+  // The finale zooms the globe out and lifts it to make room for every method.
+  const zoom = finale ? smoothstep(0, 0.35, clamp01(p) * PHASES - (PHASES - 1)) : 0;
+  const r = size * 0.4 * (1 - 0.45 * zoom);
+  const c = size / 2;
+  const cy = c - size * 0.27 * zoom;
+```
+
+- [ ] Step 3: In `src/components/WorldStory/index.tsx`, in `draw`, make three replacements so the globe's vertical center is `cy`:
+  - `      y: c - r * lift * (cos0 * sinLat - sin0 * cosLat * Math.cos(dl)),` becomes `      y: cy - r * lift * (cos0 * sinLat - sin0 * cosLat * Math.cos(dl)),`
+  - `  const sphere = ctx.createRadialGradient(c - r * 0.3, c - r * 0.35, r * 0.1, c, c, r);` becomes `  const sphere = ctx.createRadialGradient(c - r * 0.3, cy - r * 0.35, r * 0.1, c, cy, r);`
+  - `  ctx.arc(c, c, r, 0, 2 * Math.PI);` becomes `  ctx.arc(c, cy, r, 0, 2 * Math.PI);`
+
+- [ ] Step 4: In `src/components/WorldStory/index.tsx`, change `progress.current = 0.97` to `progress.current = 0.88`, so the reduced-motion still frame is the full gold globe without the zoom.
+
+- [ ] Step 5: In `src/components/WorldStory/index.tsx`, replace the finale list item, from the line `            <li` that precedes `              className={`${styles.stop} ${styles.finale}`}` through its closing `            </li>`, with:
+
+```tsx
+            <li
+              className={`${styles.stop} ${styles.finale}`}
+              data-active={phase === STOPS.length}
+              aria-current={phase === STOPS.length ? 'step' : undefined}>
+              <p className={styles.where}>
+                Everywhere, <span>249 countries</span>
+              </p>
+              <h3>21 methods, one for every country</h3>
+              <ul className={styles.methods}>
+                {METHODS.map(([key, org, fajr, isha]) => (
+                  <li key={key} data-visited={VISITED.has(key)}>
+                    <span className={styles.org}>{org}</span>
+                    <code>{key}</code> <span className={styles.deg}>{fajr} / {isha}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className={styles.auto}>
+                Muslimtify picks yours from your country. See them all with <code>muslimtify method --list</code>.
+              </p>
+            </li>
+```
+
+- [ ] Step 6: In `src/components/WorldStory/styles.module.css`, replace the three rules `.finale { ... }`, `.finale::after { ... }` and `.finale[data-active='true'] { ... }` that follow the comment `/* The finale is about the whole globe, so it sits on the center with no tail. */` (and the comment itself) with:
+
+```css
+/* The finale sits under the zoomed-out globe and lists every method. */
+.finale {
+  bottom: auto;
+  top: 46%;
+  width: min(60rem, calc(100vw - 48px));
+  max-width: none;
+  transform: translateX(-50%) translateY(16px) scale(0.92);
+  transform-origin: 50% 0;
+  text-align: center;
+}
+.finale::after {
+  display: none;
+}
+.finale[data-active='true'] {
+  transform: translateX(-50%);
+}
+.methods {
+  list-style: none;
+  margin: 4px 0 12px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  text-align: left;
+}
+.methods li {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--mt-card-line);
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--mt-muted);
+}
+.methods li[data-visited='true'] {
+  border-color: var(--mt-gold);
+}
+.org {
+  display: block;
+  color: var(--mt-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.deg {
+  color: var(--mt-muted);
+}
+```
+
+- [ ] Step 7: In `src/components/WorldStory/styles.module.css`, inside `@media (max-width: 860px)`, add:
+
+```css
+  .methods {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .org,
+  .deg {
+    display: none;
+  }
+```
+
+- [ ] Step 8: In `src/components/WorldStory/styles.module.css`, inside `@media (prefers-reduced-motion: reduce)`, add:
+
+```css
+  .finale {
+    grid-column: 1 / -1;
+  }
+```
+
+- [ ] Step 8b: In `src/components/WorldStory/index.tsx`, make the finale globe spin on its own (user request):
+  - `function draw(canvas: HTMLCanvasElement, palette: Palette, p: number): void {` becomes `function draw(canvas: HTMLCanvasElement, palette: Palette, p: number, spin = 0): void {`
+  - `  const lon0 = scene.center[1] * RAD;` becomes `  const lon0 = (scene.center[1] + (finale ? spin : 0)) * RAD;`
+  - after the line `  const progress = useRef(0);` add the line `  const spin = useRef(0);`
+  - `    draw(canvas, palette.current, p);` becomes `    draw(canvas, palette.current, p, spin.current);`
+  - after the line `  }, [render]);` (the end of the first-paint effect), add:
+
+```tsx
+
+  // In the finale the globe turns slowly on its own, only while it is on screen.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || phase !== STOPS.length) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let id = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      if (last) spin.current = (spin.current + (now - last) * 0.006) % 360;
+      last = now;
+      render(progress.current);
+      id = requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(id);
+      last = 0;
+      if (entry.isIntersecting) id = requestAnimationFrame(tick);
+    });
+    io.observe(canvas);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(id);
+    };
+  }, [phase, render]);
+```
+
+- [ ] Step 9: Run `npm run typecheck`
+- [ ] Step 10: Run `npm run build`
+- [ ] Step 11: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [ ] Step 12: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [ ] Step 13: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [ ] Step 14: Commit: `feat: zoom the globe out, spin it and list every standard in the finale`
