@@ -3191,10 +3191,10 @@ Verify round 2 showed Tab focus reaching the card row at the Indonesia stop whil
 **Files:**
 - Modify: `src/components/WorldStory/index.tsx`
 
-- [ ] Step 1: In `src/components/WorldStory/index.tsx`, change `                tabIndex={0}` to `                tabIndex={phase === STOPS.length ? 0 : -1}`.
-- [ ] Step 2: Run `npm run typecheck`
-- [ ] Step 3: Run `npm run build`
-- [ ] Step 4: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
-- [ ] Step 5: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
-- [ ] Step 6: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
-- [ ] Step 7: Commit: `fix: keep keyboard focus off the hidden standards row`
+- [x] Step 1: In `src/components/WorldStory/index.tsx`, change `                tabIndex={0}` to `                tabIndex={phase === STOPS.length ? 0 : -1}`.
+- [x] Step 2: Run `npm run typecheck`
+- [x] Step 3: Run `npm run build`
+- [x] Step 4: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [x] Step 5: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [x] Step 6: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [x] Step 7: Commit: `fix: keep keyboard focus off the hidden standards row`
