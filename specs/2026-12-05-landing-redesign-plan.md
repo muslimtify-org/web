@@ -3181,3 +3181,20 @@ with:
 - [x] Step 14: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
 - [x] Step 15: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
 - [x] Step 16: Commit: `feat: slide every standard in a marquee, hide the rail in the finale, make popups opaque`
+
+### Task 14: No focus on the hidden card row → verify: `npm run typecheck` exits 0, `npm run build` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs` exits 0, and `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs` exits 0
+
+**Blocked by:** Task 13
+
+Verify round 2 showed Tab focus reaching the card row at the Indonesia stop while the finale is at opacity 0 (`/tmp/claude-1000/s/893278550749/scratchpad/tabbug.mjs`). The row takes focus only in the finale (spec goal 10).
+
+**Files:**
+- Modify: `src/components/WorldStory/index.tsx`
+
+- [ ] Step 1: In `src/components/WorldStory/index.tsx`, change `                tabIndex={0}` to `                tabIndex={phase === STOPS.length ? 0 : -1}`.
+- [ ] Step 2: Run `npm run typecheck`
+- [ ] Step 3: Run `npm run build`
+- [ ] Step 4: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [ ] Step 5: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [ ] Step 6: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [ ] Step 7: Commit: `fix: keep keyboard focus off the hidden standards row`
