@@ -129,7 +129,7 @@ export default function DayStory(): ReactNode {
   const stageRef = useRef<HTMLDivElement>(null);
   const sunRef = useRef<SVGGElement>(null);
   const [chapter, setChapter] = useState(0);
-  const logo = useBaseUrl('/img/logo.svg');
+  const logo = useBaseUrl('/img/muslimtify-navbar.png');
 
   const onProgress = useCallback((p: number) => {
     const s = sunAt(p);
@@ -213,7 +213,7 @@ export default function DayStory(): ReactNode {
         <div className={styles.toasts} data-show={chapter === MAGHRIB}>
           {TOASTS.map((t, k) => (
             <div key={t.at} className={styles.toast} style={{'--k': k} as CSSProperties}>
-              <img src={logo} alt="" width={36} height={36} />
+              <img src={logo} alt="" width={32} height={36} />
               <div>
                 <strong>{t.title}</strong>
                 <span>{t.body}</span>

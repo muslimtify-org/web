@@ -256,8 +256,11 @@
     font-size: 1.6rem;
   }
   .toasts {
-    top: 180px;
+    top: 210px;
     font-size: 0.74rem;
+  }
+  .toast {
+    grid-area: 1 / 1;
   }
   .rail li {
     font-size: 0.7rem;
@@ -273,6 +276,13 @@
     position: relative;
     height: auto;
     min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .sky {
+    position: static;
+    order: 3;
+    height: auto;
   }
   .overlay {
     height: auto;
