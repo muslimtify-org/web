@@ -90,7 +90,7 @@
 .scrollCue span {
   display: inline-block;
   margin-left: 6px;
-  animation: cue 1.8s ease-in-out infinite;
+  animation: cue 1.8s ease-in-out 3;
 }
 @keyframes cue {
   50% {

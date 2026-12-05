@@ -32,7 +32,7 @@ const PRAYERS = [
     time: '17:52',
     fact: 'Sunset',
     story:
-      'Thirty, fifteen, then five minutes ahead, the reminders arrive. At sunset, the Adhan plays.',
+      'Thirty, fifteen, then five minutes ahead, the reminders arrive, as they do for every prayer. At sunset, the Adhan plays.',
   },
   {
     name: 'Isha',
@@ -43,14 +43,21 @@ const PRAYERS = [
   },
 ] as const;
 
-const MAGHRIB = 3;
-
-// Notification text as the daemon writes it (include/notification.h in muslimtify).
-const TOASTS = [
-  {at: '17:22', title: 'Prayer Reminder: Maghrib', body: 'Maghrib prayer in 30 minutes'},
-  {at: '17:37', title: 'Prayer Reminder: Maghrib', body: 'Maghrib prayer in 15 minutes'},
-  {at: '17:47', title: 'Prayer Reminder: Maghrib', body: 'Maghrib prayer in 5 minutes'},
-  {at: '17:52', title: 'Prayer Time: Maghrib', body: "It's time for Maghrib prayer"},
+// Notification text as the daemon writes it (include/notification.h in
+// muslimtify), with the default reminders 30, 15 and 5 minutes ahead.
+const REMINDERS = [30, 15, 5];
+const shift = (time: string, minutes: number) => {
+  const [h, m] = time.split(':').map(Number);
+  const total = h * 60 + m + minutes;
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+};
+const toastsFor = (name: string, time: string) => [
+  ...REMINDERS.map((min) => ({
+    at: shift(time, -min),
+    title: `Prayer Reminder: ${name}`,
+    body: `${name} prayer in ${min} minutes`,
+  })),
+  {at: time, title: `Prayer Time: ${name}`, body: `It's time for ${name} prayer`},
 ];
 
 // The sun's height over the day, drawn as one cosine around solar noon.
@@ -68,9 +75,9 @@ const ARC_PATH = Array.from({length: 73}, (_, i) => 3 + i / 4)
   .map((hour, i) => `${i ? 'L' : 'M'}${skyX(hour).toFixed(1)} ${skyY(hour).toFixed(1)}`)
   .join(' ');
 const HILL_BACK =
-  'M0 300 C 120 270 220 290 320 280 S 520 255 640 278 S 860 268 960 285 L960 420 L0 420 Z';
+  'M-1000 292 L0 300 C 120 270 220 290 320 280 S 520 255 640 278 S 860 268 960 285 L1960 293 L1960 420 L-1000 420 Z';
 const HILL_FRONT =
-  'M0 330 C 140 300 260 325 380 312 S 620 300 740 318 S 900 305 960 315 L960 420 L0 420 Z';
+  'M-1000 322 L0 330 C 140 300 260 325 380 312 S 620 300 740 318 S 900 305 960 315 L1960 323 L1960 420 L-1000 420 Z';
 
 // Sky colors through the day as [hour, top, bottom]. These are the only
 // colors on the landing page outside the --mt-* tokens.
@@ -146,7 +153,7 @@ export default function DayStory(): ReactNode {
     const [top, bottom] = skyAt(s.hour);
     const sky = `linear-gradient(to bottom, ${top}, ${bottom})`;
     const night = clamp01((-altitude(s.hour) - 0.05) * 4).toFixed(2);
-    const local = s.chapter === MAGHRIB ? s.local.toFixed(3) : prev.local;
+    const local = s.local.toFixed(3);
     const sunAttr = sunTransform(s.hour);
     if (sky !== prev.sky) stage.style.backgroundImage = sky;
     if (night !== prev.night) stars.style.opacity = night;
@@ -227,14 +234,17 @@ export default function DayStory(): ReactNode {
           </div>
         </div>
 
-        <div ref={toastsRef} className={styles.toasts} data-show={chapter === MAGHRIB}>
-          {TOASTS.map((t, k) => (
-            <div key={t.at} className={styles.toast} style={{'--k': k} as CSSProperties}>
+        <div ref={toastsRef} className={styles.toasts} data-show="true">
+          {toastsFor(PRAYERS[chapter].name, PRAYERS[chapter].time).map((t, k) => (
+            <div
+              key={`${chapter}-${t.at}`}
+              className={styles.toast}
+              style={{'--k': k} as CSSProperties}>
               <img src={logo} alt="" width={32} height={36} />
               <div>
                 <strong>{t.title}</strong>
                 <span>{t.body}</span>
-                <span>Time: {PRAYERS[MAGHRIB].time}</span>
+                <span>Time: {PRAYERS[chapter].time}</span>
               </div>
               <time>{t.at}</time>
             </div>
