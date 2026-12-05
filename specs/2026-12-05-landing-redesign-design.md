@@ -18,7 +18,8 @@ The homepage presents Muslimtify as a command-line daemon. Muslimtify now ships 
 4. **Cursor response.** The hero sky content shifts slightly with the pointer, and feature cards show a glow that follows the pointer. Criterion: after a synthetic pointer move, the hero layer's transform and a card's glow position change.
 5. **Same color tokens.** Every new color comes from the existing `--mt-*` tokens in `src/css/custom.css`, or from colors derived inside the day story's sky gradient keyframes. Criterion: no new hex color outside the sky gradient list, by reading the diff.
 6. **Reduced motion.** With `prefers-reduced-motion: reduce`, nothing animates on scroll or pointer, and all story content is readable as a static list. Criterion: the headless check with reduced motion emulated shows all five chapters' text visible without scrolling the stage.
-7. **Build passes.** `npm run typecheck` and `npm run build` pass.
+7. **Phone layout.** On a 390x844 viewport, during the Maghrib chapter, the notifications cover neither the section heading nor the chapter card. Criterion: in the headless check, the bounding boxes of the visible notifications do not intersect those of the heading or the active chapter.
+8. **Build passes.** `npm run typecheck` and `npm run build` pass.
 
 ## Non-goals
 
