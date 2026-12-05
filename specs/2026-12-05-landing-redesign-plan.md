@@ -1795,9 +1795,9 @@ The user asked for a globe story: a plane flies through seven countries, a popup
 - Create: `src/components/WorldStory/styles.module.css`
 - Modify: `src/pages/index.tsx` (import and mount)
 
-- [ ] Step 1: Run `cp /tmp/claude-1000/s/893278550749/scratchpad/ne/land-dots.ts src/components/WorldStory/land.ts` (create the folder first).
+- [x] Step 1: Run `cp /tmp/claude-1000/s/893278550749/scratchpad/ne/land-dots.ts src/components/WorldStory/land.ts` (create the folder first).
 
-- [ ] Step 2: Create `src/components/WorldStory/index.tsx`:
+- [x] Step 2: Create `src/components/WorldStory/index.tsx`:
 
 ```tsx
 import {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
@@ -2127,7 +2127,7 @@ export default function WorldStory(): ReactNode {
 }
 ```
 
-- [ ] Step 3: Create `src/components/WorldStory/styles.module.css`:
+- [x] Step 3: Create `src/components/WorldStory/styles.module.css`:
 
 ```css
 /* Eight phases (seven stops and the finale) over a sticky stage. */
@@ -2327,11 +2327,50 @@ export default function WorldStory(): ReactNode {
 }
 ```
 
-- [ ] Step 4: In `src/pages/index.tsx`, add `import WorldStory from '@site/src/components/WorldStory';` after the `DayStory` import, and in `Home` add `<WorldStory />` on the line after `<DayStory />`.
+- [x] Step 4: In `src/pages/index.tsx`, add `import WorldStory from '@site/src/components/WorldStory';` after the `DayStory` import, and in `Home` add `<WorldStory />` on the line after `<DayStory />`.
 
-- [ ] Step 5: Run `npm run typecheck`
-- [ ] Step 6: Run `npm run build`
-- [ ] Step 7: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
-- [ ] Step 8: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
-- [ ] Step 9: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
-- [ ] Step 10: Commit: `feat: add the globe story of each country's standard`
+- [x] Step 5: Run `npm run typecheck`
+- [x] Step 6: Run `npm run build`
+- [x] Step 7: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [x] Step 8: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [x] Step 9: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [x] Step 10: Commit: `feat: add the globe story of each country's standard`
+
+### Task 10: One notification at a time → verify: `npm run typecheck` exits 0, `npm run build` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs` exits 0, and `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs` exits 0
+
+**Blocked by:** Task 9
+
+The user saw four notifications stacked for Fajr and asked for one at a time (spec goal 2). All four stay in the DOM in one slot. Only the latest one that has arrived is in, so each newcomer slides in while the previous one slides out to the right.
+
+**Files:**
+- Modify: `src/components/DayStory/index.tsx` (the toast `data-in` attribute)
+- Modify: `src/components/DayStory/styles.module.css`
+- Modify: `src/components/WorldStory/index.tsx` (Steps 10 and 11)
+
+- [ ] Step 1: In `src/components/DayStory/index.tsx`, on the toast element, change `data-in={k < arrived}` to `data-in={k === arrived - 1}`.
+
+- [ ] Step 2: In `src/components/DayStory/styles.module.css`, add `grid-area: 1 / 1;` to the base `.toast` rule (the one outside any media query), and delete the `.toast { grid-area: 1 / 1; }` rule inside `@media (max-width: 760px)`, which is now redundant.
+
+- [ ] Step 3: In `src/components/DayStory/styles.module.css`, inside the `@media (prefers-reduced-motion: reduce)` block, add:
+
+```css
+  /* One notification per prayer: the prayer time itself. */
+  .toast:not(:last-child) {
+    display: none;
+  }
+```
+
+- [ ] Step 4: Run `npm run typecheck`
+- [ ] Step 5: Run `npm run build`
+- [ ] Step 6: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [ ] Step 7: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [ ] Step 8: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+
+Also in this task, two globe flaws seen in the Task 9 screenshots (spec goal 10): arcs curl outside the sphere near its edge, and the finale turns the globe to the Pacific, which is mostly ocean.
+
+**Also modify:** `src/components/WorldStory/index.tsx`
+
+- [ ] Step 10: In `src/components/WorldStory/index.tsx`, change `if (!pt || pt.depth < -0.05) {` to `if (!pt || pt.depth < 0.1) {`, so a flight path stops just before it reaches the edge of the globe.
+
+- [ ] Step 11: In `src/components/WorldStory/index.tsx`, in `sceneAt`, change `lon + 140 * local` to `lon - 47 * local`, so the finale settles over Africa, Europe and Asia, centered near 20°E.
+- [ ] Step 12: Commit: `feat: one story notification at a time; fix: keep globe arcs on the sphere and center the finale`
