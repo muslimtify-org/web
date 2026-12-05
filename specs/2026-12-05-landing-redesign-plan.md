@@ -1443,7 +1443,7 @@ Added after the user asked for performance and memory to be optimized (spec goal
 - Modify: `src/components/AppShowcase/styles.module.css`
 - Modify: `src/pages/index.module.css` (the `.heroSky` rule)
 
-- [ ] Step 1: In `src/components/motion.tsx`, replace the second `useEffect` inside `useScrollProgress` (the one starting `const el = ref.current;`) with this. It listens to scroll only while the element is within one viewport of the screen, and reads no layout before then:
+- [x] Step 1: In `src/components/motion.tsx`, replace the second `useEffect` inside `useScrollProgress` (the one starting `const el = ref.current;`) with this. It listens to scroll only while the element is within one viewport of the screen, and reads no layout before then:
 
 ```tsx
   useEffect(() => {
@@ -1491,7 +1491,7 @@ Added after the user asked for performance and memory to be optimized (spec goal
 
 Also update the doc comment above `useScrollProgress` to say it tracks the element only while it is within one viewport of the screen.
 
-- [ ] Step 2: In `src/components/DayStory/index.tsx`, replace the block from `const stageRef = useRef<HTMLDivElement>(null);` through the line `}, []);` that closes `onProgress` with the code below. It writes each value straight onto the one element that uses it, as a non-inherited property, and skips writes whose value has not changed:
+- [x] Step 2: In `src/components/DayStory/index.tsx`, replace the block from `const stageRef = useRef<HTMLDivElement>(null);` through the line `}, []);` that closes `onProgress` with the code below. It writes each value straight onto the one element that uses it, as a non-inherited property, and skips writes whose value has not changed:
 
 ```tsx
   const stageRef = useRef<HTMLDivElement>(null);
@@ -1524,15 +1524,15 @@ Also update the doc comment above `useScrollProgress` to say it tracks the eleme
   }, []);
 ```
 
-- [ ] Step 3: In `src/components/DayStory/index.tsx`, add the stars layer as the first child of the stage, directly after `<div ref={stageRef} className={styles.stage} data-chapter={chapter}>`:
+- [x] Step 3: In `src/components/DayStory/index.tsx`, add the stars layer as the first child of the stage, directly after `<div ref={stageRef} className={styles.stage} data-chapter={chapter}>`:
 
 ```tsx
         <div ref={starsRef} className={styles.stars} aria-hidden="true" />
 ```
 
-- [ ] Step 4: In `src/components/DayStory/index.tsx`, change `<div className={styles.toasts} data-show={chapter === MAGHRIB}>` to `<div ref={toastsRef} className={styles.toasts} data-show={chapter === MAGHRIB}>`.
+- [x] Step 4: In `src/components/DayStory/index.tsx`, change `<div className={styles.toasts} data-show={chapter === MAGHRIB}>` to `<div ref={toastsRef} className={styles.toasts} data-show={chapter === MAGHRIB}>`.
 
-- [ ] Step 5: In `src/components/DayStory/index.tsx`, replace `<circle className={styles.sunGlow} r="46" />` with a gradient glow, which costs no filter pass when the sun moves:
+- [x] Step 5: In `src/components/DayStory/index.tsx`, replace `<circle className={styles.sunGlow} r="46" />` with a gradient glow, which costs no filter pass when the sun moves:
 
 ```tsx
             <circle r="64" fill="url(#day-sun-glow)" />
@@ -1549,15 +1549,15 @@ and add, as the first child of the `<svg className={styles.sky} ...>` element:
           </defs>
 ```
 
-- [ ] Step 6: In `src/components/DayStory/styles.module.css`:
+- [x] Step 6: In `src/components/DayStory/styles.module.css`:
   - In `.stage`, replace the `background: linear-gradient(...)` declaration (the one using `--sky-top` and `--sky-bottom`) with `background: linear-gradient(to bottom, var(--mt-abyss), var(--mt-deep));`.
   - Rename the selector `.stage::before` to `.stars`, delete its `content: '';` line, and change its `opacity: var(--night, 1);` line to `opacity: 1;`.
   - Delete the whole `.sunGlow { ... }` rule.
   - In `.chapter`, delete `backdrop-filter: blur(12px);` and change its `background` to `rgba(5, 10, 23, 0.72)`.
 
-- [ ] Step 7: In `src/components/AppShowcase/styles.module.css`, delete the line `will-change: transform;` from `.frame`.
+- [x] Step 7: In `src/components/AppShowcase/styles.module.css`, delete the line `will-change: transform;` from `.frame`.
 
-- [ ] Step 8: In `src/pages/index.module.css`, replace the `.heroSky` rule with this. The canvas keeps its layout size, so the WebGL shader draws no extra pixels, and the compositor scales it up for the parallax margin instead:
+- [x] Step 8: In `src/pages/index.module.css`, replace the `.heroSky` rule with this. The canvas keeps its layout size, so the WebGL shader draws no extra pixels, and the compositor scales it up for the parallax margin instead:
 
 ```css
 .heroSky {
@@ -1572,12 +1572,12 @@ and add, as the first child of the `<svg className={styles.sky} ...>` element:
 }
 ```
 
-- [ ] Step 9: Run `npm run typecheck`
-- [ ] Step 10: Run `npm run build`
-- [ ] Step 11: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
-- [ ] Step 12: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
-- [ ] Step 13: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
-- [ ] Step 14: Commit: `perf: track scroll only near the viewport and restyle only what changes`
+- [x] Step 9: Run `npm run typecheck`
+- [x] Step 10: Run `npm run build`
+- [x] Step 11: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [x] Step 12: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [x] Step 13: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [x] Step 14: Commit: `perf: track scroll only near the viewport and restyle only what changes`
 
 ### Task 6: Confirmed perf fixes, notifications for every prayer, full-width hills → verify: `npm run typecheck` exits 0, `npm run build` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs` exits 0, and `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs` exits 0
 
@@ -1591,7 +1591,7 @@ Task 5 was committed as WIP (198f771) after its clause failed. debug confirmed f
 - Modify: `src/components/DayStory/styles.module.css`
 - Modify: `src/pages/index.module.css`
 
-- [ ] Step 1: In `src/components/motion.tsx`, inside `useScrollProgress`'s `update` function, replace `el.style.setProperty('--p', p.toFixed(4));` with the code below. A caller that handles progress itself, such as the day story, gets no `--p`. That write is inherited, so it would restyle the caller's whole subtree on every frame:
+- [x] Step 1: In `src/components/motion.tsx`, inside `useScrollProgress`'s `update` function, replace `el.style.setProperty('--p', p.toFixed(4));` with the code below. A caller that handles progress itself, such as the day story, gets no `--p`. That write is inherited, so it would restyle the caller's whole subtree on every frame:
 
 ```tsx
       if (callback.current) callback.current(p);
@@ -1600,15 +1600,15 @@ Task 5 was committed as WIP (198f771) after its clause failed. debug confirmed f
 
 and delete the line `callback.current?.(p);` that follows it. Update the doc comment above `useScrollProgress` to say that it writes `--p` only when no `onProgress` is given.
 
-- [ ] Step 2: In `src/components/motion.tsx`, change `{rootMargin: '100% 0px'},` (in `useScrollProgress`) to `{rootMargin: '50% 0px'},` and update the comment above it to "within half a viewport of the screen".
+- [x] Step 2: In `src/components/motion.tsx`, change `{rootMargin: '100% 0px'},` (in `useScrollProgress`) to `{rootMargin: '50% 0px'},` and update the comment above it to "within half a viewport of the screen".
 
-- [ ] Step 3: In `src/pages/index.module.css`, change `animation: cue 1.8s ease-in-out infinite;` to `animation: cue 1.8s ease-in-out 3;`. Three bounces, then it stops, so it does no work after the reader has moved on.
+- [x] Step 3: In `src/pages/index.module.css`, change `animation: cue 1.8s ease-in-out infinite;` to `animation: cue 1.8s ease-in-out 3;`. Three bounces, then it stops, so it does no work after the reader has moved on.
 
-- [ ] Step 4: In `src/components/DayStory/styles.module.css`, delete the `transition: fill 0.4s;` declaration in `.mark`, and the whole `transition:` declaration (color and border-color) in `.rail li`.
+- [x] Step 4: In `src/components/DayStory/styles.module.css`, delete the `transition: fill 0.4s;` declaration in `.mark`, and the whole `transition:` declaration (color and border-color) in `.rail li`.
 
-- [ ] Step 5: In `src/components/DayStory/styles.module.css`, add `overflow: visible;` to the `.sky` rule.
+- [x] Step 5: In `src/components/DayStory/styles.module.css`, add `overflow: visible;` to the `.sky` rule.
 
-- [ ] Step 6: In `src/components/DayStory/index.tsx`, replace the `HILL_BACK` and `HILL_FRONT` constants with these. They extend 1000 units past each side of the view box, so the hills reach the edges on wide screens:
+- [x] Step 6: In `src/components/DayStory/index.tsx`, replace the `HILL_BACK` and `HILL_FRONT` constants with these. They extend 1000 units past each side of the view box, so the hills reach the edges on wide screens:
 
 ```tsx
 const HILL_BACK =
@@ -1617,7 +1617,7 @@ const HILL_FRONT =
   'M-1000 322 L0 330 C 140 300 260 325 380 312 S 620 300 740 318 S 900 305 960 315 L1960 323 L1960 420 L-1000 420 Z';
 ```
 
-- [ ] Step 7: In `src/components/DayStory/index.tsx`, replace the `TOASTS` constant and the comment above it with:
+- [x] Step 7: In `src/components/DayStory/index.tsx`, replace the `TOASTS` constant and the comment above it with:
 
 ```tsx
 // Notification text as the daemon writes it (include/notification.h in
@@ -1638,9 +1638,9 @@ const toastsFor = (name: string, time: string) => [
 ];
 ```
 
-- [ ] Step 8: In `src/components/DayStory/index.tsx`, in `onProgress`, change `const local = s.chapter === MAGHRIB ? s.local.toFixed(3) : prev.local;` to `const local = s.local.toFixed(3);`.
+- [x] Step 8: In `src/components/DayStory/index.tsx`, in `onProgress`, change `const local = s.chapter === MAGHRIB ? s.local.toFixed(3) : prev.local;` to `const local = s.local.toFixed(3);`.
 
-- [ ] Step 9: In `src/components/DayStory/index.tsx`, replace the whole toasts block, from `<div ref={toastsRef} className={styles.toasts} data-show={chapter === MAGHRIB}>` through its closing `</div>`, with this. It shows the active prayer's notifications, and `key` remounts them on each chapter change:
+- [x] Step 9: In `src/components/DayStory/index.tsx`, replace the whole toasts block, from `<div ref={toastsRef} className={styles.toasts} data-show={chapter === MAGHRIB}>` through its closing `</div>`, with this. It shows the active prayer's notifications, and `key` remounts them on each chapter change:
 
 ```tsx
         <div ref={toastsRef} className={styles.toasts} data-show="true">
@@ -1663,14 +1663,14 @@ const toastsFor = (name: string, time: string) => [
 
 Then, if `MAGHRIB` is no longer used anywhere in the file, delete `const MAGHRIB = 3;`.
 
-- [ ] Step 10: In `src/components/DayStory/index.tsx`, change the Maghrib story to `'Thirty, fifteen, then five minutes ahead, the reminders arrive, as they do for every prayer. At sunset, the Adhan plays.'`.
+- [x] Step 10: In `src/components/DayStory/index.tsx`, change the Maghrib story to `'Thirty, fifteen, then five minutes ahead, the reminders arrive, as they do for every prayer. At sunset, the Adhan plays.'`.
 
-- [ ] Step 11: Run `npm run typecheck`
-- [ ] Step 12: Run `npm run build`
-- [ ] Step 13: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
-- [ ] Step 14: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
-- [ ] Step 15: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
-- [ ] Step 16: Commit: `perf: stop idle restyles; feat: notifications for every prayer and full-width hills`
+- [x] Step 11: Run `npm run typecheck`
+- [x] Step 12: Run `npm run build`
+- [x] Step 13: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [x] Step 14: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [x] Step 15: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [x] Step 16: Commit: `perf: stop idle restyles; feat: notifications for every prayer and full-width hills`
 
 ### Task 7: Stop updating notifications once they are all shown → verify: `npm run typecheck` exits 0, `npm run build` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs` exits 0, and `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs` exits 0
 
@@ -1681,7 +1681,7 @@ Task 6 was committed as WIP (dfa22dc). Every check passed except perf-check, at 
 **Files:**
 - Modify: `src/components/DayStory/index.tsx` (one line in `onProgress`)
 
-- [ ] Step 1: In `src/components/DayStory/index.tsx`, in `onProgress`, replace `const local = s.local.toFixed(3);` with the code below. The last notification is fully shown at a chapter progress of 0.66, per the `--show` formula in `.toast`. Past 0.7 the value stops changing, so the write is skipped:
+- [x] Step 1: In `src/components/DayStory/index.tsx`, in `onProgress`, replace `const local = s.local.toFixed(3);` with the code below. The last notification is fully shown at a chapter progress of 0.66, per the `--show` formula in `.toast`. Past 0.7 the value stops changing, so the write is skipped:
 
 ```tsx
     // The last notification is fully shown at 0.66 (see .toast --show), so
@@ -1689,9 +1689,96 @@ Task 6 was committed as WIP (dfa22dc). Every check passed except perf-check, at 
     const local = Math.min(s.local, 0.7).toFixed(2);
 ```
 
-- [ ] Step 2: Run `npm run typecheck`
-- [ ] Step 3: Run `npm run build`
-- [ ] Step 4: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
-- [ ] Step 5: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
-- [ ] Step 6: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
-- [ ] Step 7: Commit: `perf: stop updating the notification stack once it is fully shown`
+- [x] Step 2: Run `npm run typecheck`
+- [x] Step 3: Run `npm run build`
+- [x] Step 4: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [x] Step 5: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [x] Step 6: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [x] Step 7: Commit: `perf: stop updating the notification stack once it is fully shown`
+
+### Task 8: Slide notifications in like a desktop toast → verify: `npm run typecheck` exits 0, `npm run build` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs` exits 0, and `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs` exits 0
+
+**Blocked by:** Task 7
+
+The user asked for the notifications to slide in like a real desktop toast (spec goal 2). Each one now flips to "arrived" at a fixed point in its chapter, and a CSS transition slides it in. This replaces the `--local` scroll scrubbing, so the per-frame write from Task 7 goes away too.
+
+**Files:**
+- Modify: `src/components/DayStory/index.tsx`
+- Modify: `src/components/DayStory/styles.module.css`
+
+- [ ] Step 1: In `src/components/DayStory/index.tsx`, directly after the `toastsFor` constant, add:
+
+```tsx
+// Where each notification arrives, as a fraction of its chapter's scroll.
+const ARRIVALS = [0.08, 0.24, 0.4, 0.56];
+```
+
+- [ ] Step 2: In `src/components/DayStory/index.tsx`, replace everything from `const toastsRef = useRef<HTMLDivElement>(null);` through the line `}, []);` that closes `onProgress` with:
+
+```tsx
+  const sunRef = useRef<SVGGElement>(null);
+  const last = useRef({sky: '', night: '', sun: ''});
+  const [chapter, setChapter] = useState(0);
+  const [arrived, setArrived] = useState(0);
+  const logo = useBaseUrl('/img/muslimtify-navbar.png');
+
+  const onProgress = useCallback((p: number) => {
+    const s = sunAt(p);
+    setChapter(s.chapter);
+    setArrived(ARRIVALS.filter((at) => s.local >= at).length);
+    const stage = stageRef.current;
+    const stars = starsRef.current;
+    const sun = sunRef.current;
+    if (!stage || !stars || !sun) return;
+    const prev = last.current;
+    const [top, bottom] = skyAt(s.hour);
+    const sky = `linear-gradient(to bottom, ${top}, ${bottom})`;
+    const night = clamp01((-altitude(s.hour) - 0.05) * 4).toFixed(2);
+    const sunAttr = sunTransform(s.hour);
+    if (sky !== prev.sky) stage.style.backgroundImage = sky;
+    if (night !== prev.night) stars.style.opacity = night;
+    if (sunAttr !== prev.sun) sun.setAttribute('transform', sunAttr);
+    last.current = {sky, night, sun: sunAttr};
+  }, []);
+```
+
+- [ ] Step 3: In `src/components/DayStory/index.tsx`, change `<div ref={toastsRef} className={styles.toasts} data-show="true">` to `<div className={styles.toasts} data-show="true">`. On each toast `<div ... className={styles.toast} ...>`, add the attribute `data-in={k < arrived}`. Keep its `style={{'--k': k} as CSSProperties}`, because the checks select toasts by it.
+
+- [ ] Step 4: In `src/components/DayStory/styles.module.css`, in the `.toast` rule (the one outside any media query), delete the `--show: ...;` line, and replace its `opacity: var(--show);` and `transform: translateX(calc((1 - var(--show)) * 48px));` lines with:
+
+```css
+  opacity: 0;
+  transform: translateX(calc(100% + 32px));
+  transition:
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.25s ease-out;
+```
+
+then add a new rule directly after that `.toast` rule:
+
+```css
+/* Arrived: slide in from the right edge, like a desktop notification. */
+.toast[data-in='true'] {
+  opacity: 1;
+  transform: none;
+}
+```
+
+and update the comment above `.toast` to: `/* Each notification waits off the right edge until its chapter reaches it. */`
+
+- [ ] Step 5: In `src/components/DayStory/styles.module.css`, inside the `@media (prefers-reduced-motion: reduce)` block, replace the `.toast { --show: 1; }` rule with:
+
+```css
+  .toast {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+```
+
+- [ ] Step 6: Run `npm run typecheck`
+- [ ] Step 7: Run `npm run build`
+- [ ] Step 8: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [ ] Step 9: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [ ] Step 10: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [ ] Step 11: Commit: `feat: slide the story notifications in like desktop toasts`
