@@ -1036,7 +1036,7 @@ export default function AppShowcase(): ReactNode {
 - Modify: `src/pages/index.module.css` (hero rules, and the three `FEATURES` blocks)
 - Create (outside the repo): `/tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
 
-- [ ] Step 1: In `src/pages/index.tsx`, replace everything from the top of the file down to, not including, the line `const WAYS = [` (the imports, `FEATURES`, `PRAYERS`, `LEAD` and the `SKY` helpers) with:
+- [x] Step 1: In `src/pages/index.tsx`, replace everything from the top of the file down to, not including, the line `const WAYS = [` (the imports, `FEATURES`, `PRAYERS`, `LEAD` and the `SKY` helpers) with:
 
 ```tsx
 import {useRef, useState, type ReactNode} from 'react';
@@ -1090,7 +1090,7 @@ const FEATURES: Feature[] = [
 
 ```
 
-- [ ] Step 2: In `src/pages/index.tsx`, replace the `Hero` and `Features` functions with:
+- [x] Step 2: In `src/pages/index.tsx`, replace the `Hero` and `Features` functions with:
 
 ```tsx
 function Hero() {
@@ -1172,9 +1172,9 @@ function Features() {
 }
 ```
 
-- [ ] Step 3: In `src/pages/index.tsx`, inside `Install`, wrap the `<div className={styles.installGrid}>` element in `<Reveal>` … `</Reveal>`. Inside `Community`, do the same for its `<div className={styles.installGrid}>` element.
+- [x] Step 3: In `src/pages/index.tsx`, inside `Install`, wrap the `<div className={styles.installGrid}>` element in `<Reveal>` … `</Reveal>`. Inside `Community`, do the same for its `<div className={styles.installGrid}>` element.
 
-- [ ] Step 4: In `src/pages/index.tsx`, replace the body of `<main className={styles.landing}>` in `Home` with:
+- [x] Step 4: In `src/pages/index.tsx`, replace the body of `<main className={styles.landing}>` in `Home` with:
 
 ```tsx
         <Hero />
@@ -1187,7 +1187,7 @@ function Features() {
 
 and change the `Layout` `description` to `"Prayer times calculated on your own machine, with reminders before every Adhan. A desktop app and a command line for Windows and Linux, with 21 calculation methods."`.
 
-- [ ] Step 5: In `src/pages/index.module.css`, replace the `.heroInner` rule with:
+- [x] Step 5: In `src/pages/index.module.css`, replace the `.heroInner` rule with:
 
 ```css
 .heroSky {
@@ -1255,7 +1255,7 @@ and change the `Layout` `description` to `"Prayer times calculated on your own m
 }
 ```
 
-- [ ] Step 6: In `src/pages/index.module.css`, delete everything from the line `/* ---------- FEATURES: the day figure ---------- */` up to, not including, the line `/* ---------- INSTALL ---------- */`, and put this in its place:
+- [x] Step 6: In `src/pages/index.module.css`, delete everything from the line `/* ---------- FEATURES: the day figure ---------- */` up to, not including, the line `/* ---------- INSTALL ---------- */`, and put this in its place:
 
 ```css
 /* ---------- FEATURES: cards with a glow that follows the pointer ---------- */
@@ -1315,9 +1315,9 @@ and change the `Layout` `description` to `"Prayer times calculated on your own m
 }
 ```
 
-- [ ] Step 7: Run `npm run typecheck`
-- [ ] Step 8: Run `npm run build`
-- [ ] Step 9: Create `/tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`. It loads Playwright from `/tmp/claude-1000/s/893278550749/scratchpad/pw/node_modules/playwright` (install it there first with `npm i --prefix /tmp/claude-1000/s/893278550749/scratchpad/pw playwright` if missing), serves the build with `npx docusaurus serve --port 3917 --no-open` from the worktree, and exits 1 on the first failed check:
+- [x] Step 7: Run `npm run typecheck`
+- [x] Step 8: Run `npm run build`
+- [x] Step 9: Create `/tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`. It loads Playwright from `/tmp/claude-1000/s/893278550749/scratchpad/pw/node_modules/playwright` (install it there first with `npm i --prefix /tmp/claude-1000/s/893278550749/scratchpad/pw playwright` if missing), serves the build with `npx docusaurus serve --port 3917 --no-open` from the worktree, and exits 1 on the first failed check:
 
 ```js
 import {spawn} from 'node:child_process';
@@ -1427,5 +1427,5 @@ try {
 }
 ```
 
-- [ ] Step 10: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
-- [ ] Step 11: Commit (repo files only): `feat: rebuild the landing page as a story of one prayer day`
+- [x] Step 10: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [x] Step 11: Commit (repo files only): `feat: rebuild the landing page as a story of one prayer day`
