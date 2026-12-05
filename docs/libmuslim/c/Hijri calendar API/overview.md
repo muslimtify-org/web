@@ -5,47 +5,38 @@ sidebar_position: 1
 
 # Hijri calendar API
 
-`hijri.h` converts between Gregorian and Hijri dates. It is a single-file C
-header with no dependency beyond `<math.h>`, and it is independent of
-`prayertimes.h`. Neither header includes the other.
+`hijri.h` converts between Gregorian and Hijri dates. It is a single-file C header with no dependency beyond `<math.h>`, and it is independent of `prayertimes.h`. Neither header includes the other. These pages describe `hijri.h` v0.8.0, shipped in libmuslim release `2026.12.03`.
 
-The Hijri calendar is lunar, so a month begins when the new crescent is
-first seen. What counts as "seen" is not one rule but several, and different
-authorities answer it differently. This header does not hide that. It gives you
-the astronomy, the individual criteria, and the raw quantities each criterion
-thresholds, and it leaves the choice of criterion to you.
+The Hijri calendar is lunar, so a month begins when the new crescent is first seen. What counts as "seen" is not one rule but several, and different authorities answer it differently. This header does not hide that. It gives you the astronomy, the individual criteria, the raw quantities each criterion thresholds, and a registry of named authorities that records which rule each one is computed from and how well that rule reproduces its calendar. The choice of criterion or authority stays with you.
 
-## Three layers
+## Four layers
 
 Pick the lowest layer that answers your question.
 
 | Layer | Use when | Entry point |
 | --- | --- | --- |
 | **Tabular** | You want a fast, deterministic, offline date and do not need astronomical accuracy | `hijri_tabular_from_jd()` |
+| **Authority registry** | You want the calendar a named authority, such as Kemenag, JAKIM, Diyanet or Umm al-Qura, is computed from | `hijri_authority_from_gregorian()` |
 | **Local predicates** | You want a date from a named criterion evaluated at one observer location | `hijri_from_gregorian_with_local_predicate()` |
 | **Evening parameters** | You want the raw numbers and will apply your own rule | `hijri_compute_evening_parameters()` |
 
-The tabular layer is arithmetic. It applies a fixed 30-year leap cycle and never
-computes a Moon position, so it is fast and reproducible but can differ from an
-observed calendar by a day or two.
+The tabular layer is arithmetic. It applies a fixed 30-year leap cycle and never computes a Moon position, so it is fast and reproducible but can differ from an observed calendar by a day or two.
+
+The authority registry, available since `v0.2.0`, wraps the layers below it. Each entry names a rule, the point it is evaluated at, the dates the library has a source for that rule governing, and how many of the authority's own month starts it reproduces. When you have an authority's announced month starts, `hijri_authority_from_gregorian_announced()` applies them over the registry.
 
 The other two layers compute real Sun and Moon positions.
 
-## A local predicate is not a national calendar
+## A calculation is not a national calendar
 
 This is the most important thing on this page.
 
-`hijri_from_gregorian_with_local_predicate()` evaluates one criterion at one
-latitude and longitude. It does not aggregate a decision across a country, it
-does not model an official `itsbat` meeting, and it does not weigh sighting
-testimony. Real authorities do all three.
+`hijri_from_gregorian_with_local_predicate()` evaluates one criterion at one latitude and longitude. It does not aggregate a decision across a country, it does not model an official `itsbat` meeting, and it does not weigh sighting testimony. Real authorities do all three.
 
-For Indonesia, the library reproduces the Kemenag calendar on 33 of 37 month
-starts and never starts a month early. The gap is not an ephemeris error, it is
-the difference between a calculation and a decision made by people.
+A registry entry is the same kind of thing. It is a calculation profile, not the authority. It computes the entry's rule at one reference point, or reads a published table, or searches the globe under a stated global rule, and chains the result month to month. Kemenag rules after an `itsbat` session, Malaysia and Brunei by royal proclamation, Singapore by its Mufti, and each can depart from the calculation.
 
-Use these predicates to compute, to check, and to explain. Do not present the
-result as an authority's declaration.
+For Indonesia, the library reproduces the Kemenag calendar on 33 of 37 month starts and never starts a month early. The gap is not an ephemeris error, it is the difference between a calculation and a decision made by people. Against the published calendars of Malaysia, Singapore and Brunei, every month from 2024 to 2026 that each publishes, the same criterion supports every month start and is never a day early: 37 starts for JAKIM, 27 for MUIS and 27 for Brunei.
+
+Use these results to compute, to check, and to explain. Do not present a result as an authority's declaration. Where an authority has announced a month start, pass the announcement to `hijri_authority_from_gregorian_announced()`, which is the only exact answer where a country decides by sighting.
 
 ## Criteria included
 
@@ -55,21 +46,60 @@ result as an authority's declaration.
 | `HIJRI_PREDICATE_MABIMS_2021` | Altitude 3 deg, topocentric elongation 6.4 deg |
 | `HIJRI_PREDICATE_WUJUDUL_HILAL` | Conjunction before sunset and the upper limb above the horizon |
 | `HIJRI_PREDICATE_LAG_AT_LEAST_5_MINUTES` | Moonset at least 5 minutes after sunset |
-| `HIJRI_PREDICATE_ALTITUDE_5_ELONGATION_8` | Altitude 5 deg, elongation 8 deg |
+| `HIJRI_PREDICATE_ALTITUDE_5_ELONGATION_8` | Topocentric altitude 5 deg, geocentric elongation 8 deg |
 | `HIJRI_PREDICATE_CONJUNCTION_AND_MOONSET` | Conjunction before sunset and moonset after sunset |
+| `HIJRI_PREDICATE_GEOCENTRIC_ALTITUDE_5_ELONGATION_8` | Geocentric altitude 5 deg, geocentric elongation 8 deg, as KHGT states them |
+| `HIJRI_PREDICATE_EGYPT_DAR_AL_IFTA` | Moonset after sunset, and 15 h 40 min or more from the conjunction to that moonset |
 
-MABIMS is the shared criterion of Brunei, Indonesia, Malaysia and Singapore.
-Wujudul Hilal is the Muhammadiyah rule, and it applies through the end of
-1446 AH only. Muhammadiyah moved to KHGT from 1447 AH, which is a different
-criterion and is not implemented here.
+MABIMS is the shared criterion of Brunei, Indonesia, Malaysia and Singapore. Wujudul Hilal is the Muhammadiyah rule through the end of 1446 AH. From 1447 AH Muhammadiyah follows KHGT (Kalender Hijriah Global Tunggal), which the registry carries as `HIJRI_AUTHORITY_MUHAMMADIYAH_KHGT`. Selecting Wujudul Hilal for a later date computes the criterion Muhammadiyah used before, not the one it uses now.
 
-The last three are neutrally named on purpose. They claim no authority and are
-there for research and comparison.
+`HIJRI_PREDICATE_EGYPT_DAR_AL_IFTA` is the astronomical half of Dar al-Ifta al-Misriyya's fatwa 12825 of 16 June 2016. The fatwa also requires the crescent to be seen, which no calculation can supply.
 
-There is also `hijri_umm_al_qura_from_gregorian()`, a dedicated Mecca-based
-policy backed by the published Umm al-Qura table, and standalone
-implementations of the **Yallop** and **Odeh** visibility models, which grade
-visibility into zones rather than returning a yes or no.
+`HIJRI_PREDICATE_LAG_AT_LEAST_5_MINUTES`, `HIJRI_PREDICATE_ALTITUDE_5_ELONGATION_8` and `HIJRI_PREDICATE_CONJUNCTION_AND_MOONSET` are neutrally named on purpose. They claim no authority and are there for research and comparison.
+
+There is also `hijri_umm_al_qura_from_gregorian()`, a dedicated Mecca-based policy backed by the published Umm al-Qura table, and standalone implementations of the **Yallop** and **Odeh** visibility models, which grade visibility into zones rather than returning a yes or no.
+
+## Authorities included
+
+| Authority | Rule | Reference point | Checked against |
+| --- | --- | --- | --- |
+| `HIJRI_AUTHORITY_KEMENAG` | MABIMS 2021 | Sabang | 33 of 37 official calendar months |
+| `HIJRI_AUTHORITY_JAKIM` | MABIMS 2021 | Kuala Lumpur | 37 of 37 official calendar months |
+| `HIJRI_AUTHORITY_MUIS` | MABIMS 2021 | Singapore | 27 of 27 official calendar months |
+| `HIJRI_AUTHORITY_BRUNEI_KHEU` | MABIMS 2021 | Kuala Lumpur | 27 of 27 official calendar months |
+| `HIJRI_AUTHORITY_UMM_AL_QURA` | Published table | none | 198 of 198 months |
+| `HIJRI_AUTHORITY_MUHAMMADIYAH_WUJUDUL_HILAL` | Wujudul Hilal | Yogyakarta | 12 of 12 announced starts, through 1446 AH |
+| `HIJRI_AUTHORITY_DIYANET` | Global rule, 5 deg altitude and 8 deg elongation | none | 184 of 186 official calendar months |
+| `HIJRI_AUTHORITY_MUHAMMADIYAH_KHGT` | Published table for 1447 to 1492 AH, then a global rule with geocentric 5 deg altitude and 8 deg elongation | none | 552 of 552 published months from the table, 496 of 552 from the rule alone |
+| `HIJRI_AUTHORITY_EGYPT_DAR_AL_IFTA` | Conjunction before sunset and moonset after sunset | Cairo | 93 of 94 announced starts, 13 of them a day early |
+
+Brunei is evaluated at Kuala Lumpur because its Taqwim follows the regional calendar, and Bandar Seri Begawan misses two months of that shared calendar.
+
+`HIJRI_AUTHORITY_DIYANET` computes the 2016 Istanbul rule Diyanet states in its own bulletin. Day D begins a month when the crescent reaches 5 deg of altitude and 8 deg of elongation somewhere on Earth with sunset before 00:00 UT of D, or on the Americas mainland provided the conjunction falls before dawn in Wellington. Because it searches the globe, a conversion costs about 9 ms.
+
+`HIJRI_AUTHORITY_MUHAMMADIYAH_KHGT` reads Muhammadiyah's published calendar from 2025-06-26 to 2070-02-11. Outside those dates it computes the rule the calendar states, the same global search with a geocentric altitude, at about 9 ms a conversion. The rule alone reproduces 496 of the 552 published months, and why the calendar departs from its stated rule is not known, so treat a date past the table as right about nine times in ten.
+
+`HIJRI_AUTHORITY_EGYPT_DAR_AL_IFTA`, added in `v0.8.0`, computes `HIJRI_PREDICATE_CONJUNCTION_AND_MOONSET` at Cairo, the part of the fatwa Dar al-Ifta's announcements bear out. Against the 94 month starts it announced from Ramadan 1436 to Jumada al-Akhira 1448, the entry gives the announced day on 80, starts 13 a day early and 1 a day late. Dar al-Ifta decides each month by sighting, so pass its announcements to `hijri_authority_from_gregorian_announced()` for the dates they cover.
+
+### Which entry a country uses
+
+The header maps countries to entries as follows.
+
+| Country | Entry |
+| --- | --- |
+| Indonesia | `HIJRI_AUTHORITY_KEMENAG` for the government calendar, `HIJRI_AUTHORITY_MUHAMMADIYAH_KHGT` for Muhammadiyah |
+| Malaysia | `HIJRI_AUTHORITY_JAKIM` |
+| Singapore | `HIJRI_AUTHORITY_MUIS` |
+| Brunei | `HIJRI_AUTHORITY_BRUNEI_KHEU` |
+| Saudi Arabia | `HIJRI_AUTHORITY_UMM_AL_QURA` |
+| Turkey | `HIJRI_AUTHORITY_DIYANET` |
+| Egypt | `HIJRI_AUTHORITY_EGYPT_DAR_AL_IFTA` |
+| UAE, Qatar, Kuwait, Bahrain | `HIJRI_AUTHORITY_UMM_AL_QURA`. They follow the Saudi Supreme Court, which now and then starts a month a day after the table |
+| Nigeria, Iraq | `HIJRI_AUTHORITY_UMM_AL_QURA`. Both follow the Saudi Supreme Court. For Iraq, this is the Sunni Endowment |
+| Oman, Jordan | No entry. Measured, and neither Saudi calendar fits |
+| Pakistan, Bangladesh, Afghanistan | No entry. Measured against every calendar in the header, and none fits well enough to recommend |
+
+For any country, its own announced month starts passed to `hijri_authority_from_gregorian_announced()` take precedence over the entry. The scores behind this mapping are in the libmuslim [README](https://github.com/muslimtify-org/libmuslim/blob/main/README.md).
 
 ## Supported range
 
@@ -81,7 +111,7 @@ Four things bound this header, and they bind in different places. Since `v0.1.1`
 | **Umm al-Qura table** | 1882-11-12 to 2174-11-25 | `hijri_umm_al_qura_from_gregorian()` falls back to reconstruction. `hijri_umm_al_qura_covers()` tells the two apart |
 | **Delta T model** | adequate 1600 to 2200 | Worst case 0.005 deg of lunar longitude, below the 0.0051 deg the lunar series itself carries, so this is never the binding constraint |
 
-Use the header freely from 1600 to 2200. Treat 1882 to 2174 as the range where Umm al-Qura is a published table rather than a reconstruction.
+Use the header freely from 1600 to 2200. Treat 1882 to 2174 as the range where Umm al-Qura is a published table rather than a reconstruction. Each registry entry also carries the period its rule is sourced as governing, covered in the [API reference](./api-reference#authority-registry).
 
 ### The real limit is the margin, not the date
 
@@ -123,15 +153,13 @@ Longitude is safe, and it is worth knowing why it is only almost safe. This head
 
 ## Adding it to your project
 
-Header-only, so there is nothing to build or link beyond the system math
-library:
+Header-only, so there is nothing to build or link beyond the system math library:
 
 ```bash
 curl -LO https://github.com/muslimtify-org/libmuslim/releases/latest/download/hijri.h
 ```
 
-Pin the tag rather than `main`. `main` moves, and a header that silently changes
-under a vendored copy is the failure this convention exists to avoid.
+Pin the tag rather than `main`. `main` moves, and a header that silently changes under a vendored copy is the failure this convention exists to avoid. The header's own version, v0.8.0, is separate from the release tag: use the version for compatibility and the tag to pin a download.
 
 Define the implementation macro in **exactly one** translation unit:
 
@@ -142,10 +170,7 @@ Define the implementation macro in **exactly one** translation unit:
 
 :::caution That file must reach the header once
 
-The include guard suppresses the declarations on a repeat include, but the
-implementation block sits outside it. If the file defining `HIJRI_IMPLEMENTATION`
-also includes another header that pulls in `hijri.h`, the implementation expands
-twice and you get `redefinition of 'hijri__norm_deg'`.
+The include guard suppresses the declarations on a repeat include, but the implementation block sits outside it. If the file defining `HIJRI_IMPLEMENTATION` also includes another header that pulls in `hijri.h`, the implementation expands twice and you get `redefinition of 'hijri__norm_deg'`.
 
 The reliable pattern is a dedicated translation unit that includes nothing else:
 
@@ -163,14 +188,12 @@ Then compile, linking the math library:
 cc your_app.c hijri.c -lm -o your_app
 ```
 
-The whole public interface is wrapped in `extern "C"`, so the header works from
-C++ as well as C.
+Define `HIJRI_STATIC` before including the header to make every function `static` instead of externally linked, which suits a single translation unit project that exports no symbols.
+
+The whole public interface is wrapped in `extern "C"`, so the header works from C++ as well as C.
 
 ## License
 
-MIT, the same as the rest of libmuslim. Free for open-source and commercial use.
-The source lives at
-[github.com/muslimtify-org/libmuslim](https://github.com/muslimtify-org/libmuslim).
+MIT, the same as the rest of libmuslim. Free for open-source and commercial use. The source lives at [github.com/muslimtify-org/libmuslim](https://github.com/muslimtify-org/libmuslim).
 
-Continue to the [Quick start](./quick-start), or jump to the
-[API reference](./api-reference).
+Continue to the [Quick start](./quick-start), or jump to the [API reference](./api-reference).
