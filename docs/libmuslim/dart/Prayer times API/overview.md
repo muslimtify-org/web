@@ -77,7 +77,7 @@ The package builds and is tested on Linux x86-64. Android, iOS, macOS and Window
 
 ## License
 
-The Dart binding is released under the MIT License, the same as the C library it wraps.
+The Dart binding is released under the [Apache License 2.0](https://github.com/muslimtify-org/libmuslim-dart/blob/main/LICENSE), the same as the C library it wraps.
 
 Continue to the [Quick start](./quick-start) for a complete working program, or jump to the [API reference](./api-reference) for every type and member.
 

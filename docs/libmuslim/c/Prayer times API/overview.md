@@ -75,7 +75,7 @@ curl -LO https://github.com/muslimtify-org/libmuslim/releases/latest/download/ti
 To pin a specific release instead, name the tag:
 
 ```bash
-curl -LO https://github.com/muslimtify-org/libmuslim/releases/download/2026.08.22/prayertimes.h
+curl -LO https://github.com/muslimtify-org/libmuslim/releases/download/2026.12.03/prayertimes.h
 ```
 
 Either form is fine, and neither is `main`. `main` moves under you between
@@ -90,7 +90,7 @@ a vendored file is, read the banner at the top of it. Every release is on the
 [releases page](https://github.com/muslimtify-org/libmuslim/releases).
 
 :::note Tag and header version are different numbers
-The tag is a calendar date. Each header carries its own semantic version in its banner, and they move independently, so `2026.08.22` contains `prayertimes.h` `v0.2.3`, `hijri.h` `v0.1.1` and `timezone.h` `v0.1.1`, while the `2026.08.21` tag before it carried `hijri.h` at `v0.1.0`. That is expected, not a mismatch. Pin the tag to fetch a file, read the header version to reason about compatibility.
+The tag is a calendar date. Each header carries its own semantic version in its banner, and they move independently, so `2026.12.03` contains `prayertimes.h` `v0.2.5`, `hijri.h` `v0.8.0` and `timezone.h` `v0.1.2`, while the `2026.08.22` tag carried `prayertimes.h` `v0.2.3`, `hijri.h` `v0.1.1` and `timezone.h` `v0.1.1`. That is expected, not a mismatch. Pin the tag to fetch a file, read the header version to reason about compatibility.
 :::
 
 
@@ -102,8 +102,7 @@ cc your_app.c -lm -o your_app
 
 ## License
 
-libmuslim is released under the MIT License. Muslimtify itself is GPLv3. You
-are free to use it in open-source and commercial projects. The source lives at
+libmuslim is released under the [Apache License 2.0](https://github.com/muslimtify-org/libmuslim/blob/main/LICENSE). Muslimtify itself is GPLv3. You are free to use libmuslim in open-source and commercial projects under the license's terms. The source lives at
 [github.com/muslimtify-org/libmuslim](https://github.com/muslimtify-org/libmuslim).
 
 Continue to the [Quick start](./quick-start) for a complete working example, or

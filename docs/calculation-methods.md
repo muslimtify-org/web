@@ -129,9 +129,7 @@ No major authority publishes a formal, quantified accuracy standard. In practice
   is acceptable.
 - A few methods carry a small precautionary *ihtiyat* buffer (Kemenag ±2, Jordan ±5),
   most apply none.
-- Muslimtify's underlying astronomical model is accurate to roughly **4 seconds of
-  time**, so the choice of method (its Fajr/Isha angles) has far more effect on the
-  result than the algorithm itself.
+- Muslimtify's sunset, which is Maghrib, agrees with a solver validated against NASA JPL's DE440 ephemeris to within **7 seconds** everywhere between 60° N and 60° S, measured over every day of 2025. Closer to the polar circles the sun meets the horizon at a shallow angle, so a tiny difference in its position becomes a larger difference in time, up to about 2 minutes. Either way, the choice of method (its Fajr/Isha angles) has far more effect on the result than the algorithm itself.
 
 If your calculated times differ slightly from a local mosque's printed schedule,
 that is expected: mosques often apply their own offsets. You can match them with the
@@ -139,9 +137,16 @@ per-prayer **offset** in [Configuration](./configuration.md#prayers-and-offsets)
 
 ## High latitudes
 
-At high latitudes (roughly above 48–50° N/S) the sun may never reach the required depression angle in summer, so the standard Fajr/Isha formula has no solution. When that happens, and a real night still exists, Muslimtify falls back to the **angle-based** approximation: it treats the twilight angle as a fraction of the night and places Fajr and Isha that fraction before sunrise / after sunset. If you live at a high latitude and see unusual Fajr or Isha times around the solstices, this is why.
+At high latitudes (roughly above 48–50° N/S) the sun may never reach the required depression angle in summer, so the standard Fajr/Isha formula has no solution. When that happens, and a real night still exists, Muslimtify falls back to the **angle-based** approximation: it treats the twilight angle as a fraction of the night and places Fajr and Isha that fraction before sunrise / after sunset. Moonsighting uses one seventh of the night instead, as its committee publishes. If you live at a high latitude and see unusual Fajr or Isha times around the solstices, this is why.
 
-Inside the polar circle there is no sunrise or sunset at all, so there is no night to take a fraction of and the approximation above is undefined. Since `prayertimes.h` `v0.2.0` the answer to that case belongs to the calculation method rather than being applied to all of them alike. Only **MWL** and **Moonsighting** carry a reference latitude for it, 45° and 60° respectively, because those are the only two authorities that publish a position. Under any other method, prayers with no solution are reported as unavailable rather than guessed at, so that Muslimtify does not attribute a ruling to an authority that never issued one.
+Inside the polar circle there is no sunrise or sunset at all, so there is no night to take a fraction of and the approximation above is undefined. Since **v0.5.0**, every method answers that case. All but one divide the day the way it is divided at **latitude 45°**. Moonsighting keeps the rule its committee publishes: one seventh of the night, anchored at latitude 60°. That latitude comes from the Islamic Fiqh Council of the Muslim World League, ninth session (Rajab 1406 AH), which pins it for the zone beyond 66°.
+
+Most calculation authorities publish no rule for the polar case, so the 45° is Muslimtify's choice, not theirs. Scholars give two rules for it, both reasoning from the hadith of al-Dajjal, where the instruction is to estimate the prayer times:
+
+- **Follow the nearest land** where the prayer times can be told apart (*ittiba' aqrab al-bilad*). This is the majority position, given by the Permanent Committee for Scholarly Research and Ifta in fatwa 2769. The Fiqh Council's 45° is one way of pinning that land down.
+- **Follow the timings of Makkah**, given by Dar al-Ifta al-Misriyyah in fatwa 2806 of 2010.
+
+Sources on both sides call the choice between them *ijtihad* rather than one being correct, and AMJA fatwa 21730 leaves it to local religious authorities. If your community follows a different rule, use its timetable.
 
 ## Custom method
 

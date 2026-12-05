@@ -1,7 +1,7 @@
 /* Eight phases (seven stops and the finale) over a sticky stage. */
 .world {
   position: relative;
-  height: 640vh;
+  height: 800vh;
   background: var(--mt-abyss);
 }
 .stage {
@@ -201,6 +201,12 @@
   font-size: 1.05rem;
   font-weight: 600;
   color: var(--mt-gold);
+}
+.stop .note {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--mt-star);
+  margin: 0 0 8px;
 }
 .stop .auto {
   font-size: 0.82rem;

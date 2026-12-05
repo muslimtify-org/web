@@ -71,10 +71,19 @@ Since `v0.2.0` this is a property of the calculation method rather than a global
 
 Every value except `HIGHLAT_NEAREST_LATITUDE` is defined in terms of the interval between sunset and sunrise, so none of them can answer inside the polar circle, where that interval does not exist. `high_lat_ref` supplies a reference latitude for exactly that case, and it is consulted only there.
 
-:::note Most methods carry no rule, and that is deliberate
-Only two of the researched authorities publish a position. `CALC_MWL` carries `HIGHLAT_ANGLE_BASED` with a reference latitude of 45, which its own Fiqh Council decree names. `CALC_MOONSIGHTING` carries `HIGHLAT_ONE_SEVENTH` anchored at 60, which its published page states.
+:::note Every method answers the polar case, and for most that is the library's choice
+`CALC_MOONSIGHTING` carries `HIGHLAT_ONE_SEVENTH` anchored at latitude 60, which its published page states. Every other entry, `CALC_CUSTOM` included, carries `HIGHLAT_ANGLE_BASED` with a reference latitude of 45.
 
-The other 20 methods carry no reference latitude, so inside the polar circle their prescribed times are non-finite rather than substituted. The library declines to attribute a ruling to an authority that never issued one. Tracked as [libmuslim#51](https://github.com/muslimtify-org/libmuslim/issues/51).
+The 45 comes from the Islamic Fiqh Council of the Muslim World League, ninth session (Rajab 1406 AH), which pins that latitude for the zone beyond 66 degrees. Most authorities publish nothing for the polar case, so for them it is the library's choice and not theirs. Scholars give two rules for it, both reasoning from the hadith of al-Dajjal: follow the nearest land where the prayer times can be told apart, the majority position (Permanent Committee fatwa 2769), or follow the timings of Makkah (Dar al-Ifta al-Misriyyah fatwa 2806). Sources on both sides call the choice *ijtihad*, and AMJA fatwa 21730 assigns it to local religious authorities. Tracked as [libmuslim#51](https://github.com/muslimtify-org/libmuslim/issues/51).
+
+Outside the polar circle the reference latitude is never read. Between roughly 48 and 66 degrees fajr and isha follow `high_lat_method`, which for most entries is the angle-based rule, because that is what reproduces the published timetables there.
+
+A caller whose local authority rules differently keeps the choice. Copy the entry and set `high_lat_ref` to `0` to get non-finite polar times instead of a substitution, or to another latitude:
+
+```c
+MethodParams mine = *method_params_get(CALC_RUSSIA);
+mine.high_lat_ref = 0.0; // no polar substitution, the times are NaN
+```
 :::
 
 #### `MidnightMode`
@@ -97,7 +106,7 @@ typedef struct {
   int asr_shadow;       // 1 = standard, 2 = Hanafi (see AsrSchool)
   MidnightMode midnight_mode;
   int ihtiyat;          // precautionary minutes added to each time
-  HighLatMethod high_lat_method; // rule this authority publishes, if any
+  HighLatMethod high_lat_method; // fajr and isha rule while a night exists
   double high_lat_ref;  // reference latitude for the polar case; 0 => none
 } MethodParams;
 ```
@@ -125,7 +134,7 @@ Both are still computed inside the library, because maghrib is sunset and every 
 :::caution Values are not guaranteed to lie inside a single day
 A field is normally in the range 0 to 24, but at high latitude it may not be.
 
-Above roughly 66 degrees the Sun can fail to reach the altitude an event is defined by, and the field is then non-finite. This depends partly on the method: those carrying a `high_lat_ref`, currently MWL and Moonsighting, substitute the polar day from that reference latitude, and the other 20 report the affected times as unavailable.
+Above roughly 66 degrees the Sun can fail to reach the altitude an event is defined by. Every entry in the method table carries a `high_lat_ref`, so fajr, dhuhr, maghrib and isha are substituted from that reference latitude and resolve at every latitude on every date. A `MethodParams` with `high_lat_ref` set to `0` reports them as non-finite instead.
 
 Carrying a reference latitude is not the same as always resolving. Since `v0.2.1` no method reports asr where the Sun casts no shadow, which is any day the separation between the latitude and the solar declination reaches 90 degrees. There is a narrow band, four days a year at Longyearbyen, where the Sun is visible only by refraction: sunrise exists and fajr, maghrib and isha all resolve, but nothing casts a shadow, so asr alone is non-finite even under MWL.
 

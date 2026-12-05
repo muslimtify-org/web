@@ -130,7 +130,7 @@ Warning: invalid location in config (latitude nan, longitude 106.845600), prayer
 
 This happens when `config.json` holds a latitude outside `-90` to `90`, a longitude outside `-180` to `180`, or a value that is not a number, usually after editing the file by hand. Muslimtify deliberately shows no times rather than times calculated for the wrong place. Fix the location with the command in the warning, or with `muslimtify location set --auto`. If auto-detection is enabled, the daemon repairs it on its own the next time it detects your location. The warning and self-repair are available from **v0.4.3**.
 
-**The prayer does not occur that day.** At high latitudes the sun can fail to reach the position a prayer is defined by for part of the year, so some prayers, most often Fajr and Isha, have no time at all on those days. Only those prayers show `--:--`, with no warning, and they do not notify.
+**The prayer does not occur that day.** Since **v0.5.0**, Fajr, Dhuhr, Maghrib and Isha always have a time, even inside the polar circle (see [High latitudes](./calculation-methods.md#high-latitudes)). Asr alone can be missing on a few days a year near the polar circle, when the sun stays so low that it casts no shadow. On those days Asr shows `--:--`, with no warning, and it does not notify. In earlier versions Fajr and Isha could be missing at high latitudes too.
 
 ## My old script says `--format json` was removed
 
