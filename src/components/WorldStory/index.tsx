@@ -250,12 +250,23 @@ function draw(canvas: HTMLCanvasElement, palette: Palette, p: number, spin = 0):
   ctx.globalAlpha = 1;
 }
 
+// The marquee holds the cards twice, so one copy's width is a seamless loop.
+function wrapSlide(m: HTMLElement, x: number): number {
+  const loop = (m.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
+  if (loop <= 0) return x;
+  return ((x % loop) + loop) % loop;
+}
+
 export default function WorldStory(): ReactNode {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const palette = useRef<Palette | null>(null);
   const progress = useRef(0);
   const spin = useRef(0);
+  const marqueeRef = useRef<HTMLDivElement>(null);
+  const slide = useRef(0);
+  const held = useRef(false);
+  const drag = useRef<{x: number; left: number} | null>(null);
   const [view, setView] = useState({phase: 0, landed: true});
   const phase = view.phase;
 
@@ -299,9 +310,15 @@ export default function WorldStory(): ReactNode {
     let id = 0;
     let last = 0;
     const tick = (now: number) => {
-      if (last) spin.current = (spin.current + (now - last) * 0.006) % 360;
+      const dt = last ? now - last : 0;
       last = now;
+      spin.current = (spin.current + dt * 0.006) % 360;
       render(progress.current);
+      const m = marqueeRef.current;
+      if (m && !held.current) {
+        slide.current = wrapSlide(m, slide.current + dt * 0.04);
+        m.scrollLeft = slide.current;
+      }
       id = requestAnimationFrame(tick);
     };
     const io = new IntersectionObserver(([entry]) => {
@@ -361,21 +378,66 @@ export default function WorldStory(): ReactNode {
                 Everywhere, <span>249 countries</span>
               </p>
               <h3>21 methods, one for every country</h3>
-              <ul className={styles.methods}>
-                {METHODS.map(([key, org, fajr, isha]) => (
-                  <li key={key} data-visited={VISITED.has(key)}>
-                    <span className={styles.org}>{org}</span>
-                    <code>{key}</code> <span className={styles.deg}>{fajr} / {isha}</span>
-                  </li>
+              <div
+                ref={marqueeRef}
+                className={styles.marquee}
+                tabIndex={0}
+                aria-label="Supported standards"
+                onPointerEnter={() => {
+                  held.current = true;
+                }}
+                onPointerLeave={(e) => {
+                  held.current = false;
+                  drag.current = null;
+                  slide.current = e.currentTarget.scrollLeft;
+                }}
+                onFocus={() => {
+                  held.current = true;
+                }}
+                onBlur={(e) => {
+                  held.current = false;
+                  slide.current = e.currentTarget.scrollLeft;
+                }}
+                onPointerDown={(e) => {
+                  if (e.pointerType !== 'mouse') return;
+                  drag.current = {x: e.clientX, left: e.currentTarget.scrollLeft};
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                }}
+                onPointerMove={(e) => {
+                  if (drag.current) e.currentTarget.scrollLeft = drag.current.left - (e.clientX - drag.current.x);
+                }}
+                onPointerUp={() => {
+                  drag.current = null;
+                }}
+                onScroll={(e) => {
+                  if (!held.current) return;
+                  const m = e.currentTarget;
+                  const x = wrapSlide(m, m.scrollLeft);
+                  if (x === m.scrollLeft) return;
+                  if (drag.current) drag.current.left += x - m.scrollLeft;
+                  m.scrollLeft = x;
+                }}>
+                {[false, true].map((copy) => (
+                  <ul key={String(copy)} className={styles.methods} aria-hidden={copy || undefined}>
+                    {METHODS.map(([key, org, fajr, isha]) => (
+                      <li key={key} data-visited={VISITED.has(key)}>
+                        <code>{key}</code>
+                        <span className={styles.org}>{org}</span>
+                        <span className={styles.deg}>
+                          Fajr {fajr} · Isha {isha}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 ))}
-              </ul>
+              </div>
               <p className={styles.auto}>
                 Muslimtify picks yours from your country. See them all with <code>muslimtify method --list</code>.
               </p>
             </li>
           </ol>
         </div>
-        <ol className={styles.rail} aria-hidden="true">
+        <ol className={styles.rail} aria-hidden="true" data-hidden={phase === STOPS.length}>
           {STOPS.map((s, i) => (
             <li key={s.key} data-active={i === phase}>
               {s.country}
