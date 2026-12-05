@@ -1,9 +1,13 @@
-import {useState, type ReactNode} from 'react';
+import {useRef, useState, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import NightSky from '@site/src/components/NightSky';
+import DayStory from '@site/src/components/DayStory';
+import WorldStory from '@site/src/components/WorldStory';
+import AppShowcase from '@site/src/components/AppShowcase';
+import {Reveal, usePointer, useScrollProgress} from '@site/src/components/motion';
 
 import styles from './index.module.css';
 
@@ -18,8 +22,8 @@ const FEATURES: Feature[] = [
     title: '21 calculation methods',
     desc: (
       <>
-        MWL, Umm al-Qura, ISNA, Egyptian, Kemenag, JAKIM, Diyanet and 14 more, for
-        every madzhab.{' '}
+        MWL, Umm al-Qura, ISNA, Egyptian, Kemenag, JAKIM, Diyanet and 14 more, for every
+        madzhab.{' '}
         <Link className={styles.textLink} to="/docs/calculation-methods">
           See all methods
         </Link>
@@ -28,7 +32,7 @@ const FEATURES: Feature[] = [
   },
   {
     title: 'Your own reminder intervals',
-    desc: 'Set any number of reminders for each prayer, from 1 minute to 24 hours ahead.',
+    desc: 'Set any number of reminders for each prayer, from 1 minute to 24 hours ahead, and after the Adhan too.',
   },
   {
     title: 'Adhan or a chime',
@@ -43,36 +47,6 @@ const FEATURES: Feature[] = [
     desc: 'Runs as a background service from startup and stays out of your way.',
   },
 ];
-
-// Sample day from the `muslimtify show` example in docs/command.md.
-// dx, dy and anchor place each label clear of the curve.
-const PRAYERS = [
-  {name: 'Fajr', time: '04:31', dx: 12, dy: 22, anchor: 'start'},
-  {name: 'Dhuhr', time: '11:50', dx: 0, dy: -16, anchor: 'middle'},
-  {name: 'Asr', time: '15:04', dx: 12, dy: -8, anchor: 'start'},
-  {name: 'Maghrib', time: '17:52', dx: 12, dy: -12, anchor: 'start'},
-  {name: 'Isha', time: '19:01', dx: 12, dy: -2, anchor: 'start'},
-] as const;
-
-const LEAD = [
-  {time: '17:22', label: '30 minutes before'},
-  {time: '17:37', label: '15 minutes before'},
-  {time: '17:47', label: '5 minutes before'},
-  {time: '17:52', label: 'Maghrib. The Adhan plays.'},
-];
-
-// The sun's height over the sample day, drawn as one cosine around solar noon.
-const SKY = {w: 960, h: 320, horizon: 170, amp: 110, noon: 11.8};
-const skyX = (hour: number) => (hour / 24) * SKY.w;
-const skyY = (hour: number) =>
-  SKY.horizon - SKY.amp * Math.cos(((hour - SKY.noon) / 24) * 2 * Math.PI);
-const toHour = (time: string) => {
-  const [h, m] = time.split(':').map(Number);
-  return h + m / 60;
-};
-const SKY_PATH = Array.from({length: 97}, (_, i) => i / 4)
-  .map((hour, i) => `${i ? 'L' : 'M'}${skyX(hour).toFixed(1)} ${skyY(hour).toFixed(1)}`)
-  .join(' ');
 
 const WAYS = [
   {
@@ -135,27 +109,34 @@ const INSTALL: Record<OsKey, {label: string; prompt: string; steps: Step[]}> = {
 };
 
 function Hero() {
+  const ref = useRef<HTMLElement>(null);
+  usePointer(ref);
+  useScrollProgress(ref, 'exit');
   return (
-    <header className={styles.hero}>
-      <NightSky />
+    <header ref={ref} className={styles.hero}>
+      <div className={styles.heroSky}>
+        <NightSky />
+      </div>
       <div className={styles.heroScrim} />
       <div className={styles.wrap}>
         <div className={styles.heroInner}>
+          <p className={styles.eyebrow}>Prayer times for Windows and Linux</p>
           <Heading as="h1" className={styles.heroTitle}>
             Keep your bearings.
             <br />
             <span className={styles.accent}>Never miss a prayer.</span>
           </Heading>
           <p className={styles.lede}>
-            A daily prayer notification daemon for Muslims on Windows and Linux,
-            supporting 21 global standard calculation methods, all madzhab, all country.
+            Muslimtify works out every prayer time on your own machine and reminds you before
+            each Adhan. Use the desktop app or the command line, with 21 calculation methods
+            for every madzhab.
           </p>
           <div className={styles.ctaRow}>
             <Link className={styles.btnPrimary} to="#install">
               ↓ Download
             </Link>
-            <Link className={styles.btnGhost} to="/docs/">
-              Read the docs
+            <Link className={styles.btnGhost} to="#app">
+              See the desktop app
             </Link>
           </div>
           <p className={styles.heroNote}>
@@ -164,7 +145,21 @@ function Hero() {
           </p>
         </div>
       </div>
+      <Link className={styles.scrollCue} to="#day">
+        Scroll through a day <span aria-hidden="true">↓</span>
+      </Link>
     </header>
+  );
+}
+
+function FeatureCard({title, desc}: Feature) {
+  const ref = useRef<HTMLElement>(null);
+  usePointer(ref);
+  return (
+    <article ref={ref} className={styles.card}>
+      <h3>{title}</h3>
+      <p>{desc}</p>
+    </article>
   );
 }
 
@@ -172,96 +167,20 @@ function Features() {
   return (
     <section className={styles.section} id="features">
       <div className={styles.wrap}>
-        <div className={styles.sectionHead}>
-          <Heading as="h2">Prayer times, computed on your machine</Heading>
+        <Reveal className={styles.sectionHead}>
+          <Heading as="h2">Built to stay out of your way</Heading>
           <p>
-            Muslimtify works out each prayer from the sun&apos;s position at your
-            coordinates, then notifies you before it starts.
+            A small daemon does the work in the background. The desktop app and the
+            command are two windows onto it.
           </p>
+        </Reveal>
+        <div className={styles.cards}>
+          {FEATURES.map((f, i) => (
+            <Reveal key={f.title} delay={i * 70}>
+              <FeatureCard {...f} />
+            </Reveal>
+          ))}
         </div>
-
-        <figure className={styles.day}>
-          <svg
-            className={styles.daySvg}
-            viewBox={`0 0 ${SKY.w} ${SKY.h}`}
-            aria-hidden="true">
-            <defs>
-              <linearGradient
-                id="skyStroke"
-                gradientUnits="userSpaceOnUse"
-                x1="0"
-                y1="0"
-                x2="0"
-                y2={SKY.h}>
-                <stop offset={SKY.horizon / SKY.h} stopColor="var(--mt-gold)" />
-                <stop offset={SKY.horizon / SKY.h} stopColor="#3d5380" />
-              </linearGradient>
-            </defs>
-            <line className={styles.horizon} x1="0" x2={SKY.w} y1={SKY.horizon} y2={SKY.horizon} />
-            <text className={styles.axis} x="0" y={SKY.horizon - 8}>
-              horizon
-            </text>
-            <path className={styles.curve} d={SKY_PATH} stroke="url(#skyStroke)" />
-            {PRAYERS.map((p) => {
-              const x = skyX(toHour(p.time));
-              const y = skyY(toHour(p.time));
-              return (
-                <g key={p.name}>
-                  <circle className={styles.point} cx={x} cy={y} r="6.5" />
-                  <text className={styles.pointName} x={x + p.dx} y={y + p.dy} textAnchor={p.anchor}>
-                    {p.name}
-                    <tspan className={styles.pointTime} dx="8">
-                      {p.time}
-                    </tspan>
-                  </text>
-                </g>
-              );
-            })}
-            {[0, 6, 12, 18, 24].map((hour) => (
-              <text
-                key={hour}
-                className={styles.axis}
-                x={skyX(hour)}
-                y={SKY.h - 6}
-                textAnchor={hour === 0 ? 'start' : hour === 24 ? 'end' : 'middle'}>
-                {String(hour).padStart(2, '0')}:00
-              </text>
-            ))}
-          </svg>
-          <ol className={styles.times}>
-            {PRAYERS.map((p) => (
-              <li key={p.name}>
-                {p.name} <time>{p.time}</time>
-              </li>
-            ))}
-          </ol>
-          <figcaption>
-            A sample day from <code>muslimtify show</code>. Your times depend on your
-            location and calculation method.
-          </figcaption>
-        </figure>
-
-        <p className={styles.leadIntro}>
-          By default you get three reminders before each prayer, then a notification
-          when it is time to pray.
-        </p>
-        <ol className={styles.lead}>
-          {LEAD.map((stop) => (
-            <li key={stop.time}>
-              <time>{stop.time}</time>
-              {stop.label}
-            </li>
-          ))}
-        </ol>
-
-        <dl className={styles.specs}>
-          {FEATURES.map((f) => (
-            <div key={f.title}>
-              <dt>{f.title}</dt>
-              <dd>{f.desc}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   );
@@ -300,6 +219,7 @@ function Install() {
   return (
     <section className={styles.sectionAlt} id="install">
       <div className={styles.wrap}>
+        <Reveal>
         <div className={styles.installGrid}>
           <div className={styles.sectionHead} style={{marginBottom: 0}}>
             <Heading as="h2">Install from your package manager</Heading>
@@ -343,6 +263,7 @@ function Install() {
             </div>
           </div>
         </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -352,6 +273,7 @@ function Community() {
   return (
     <section className={styles.community} id="community">
       <div className={styles.wrap}>
+        <Reveal>
         <div className={styles.installGrid}>
           <div className={styles.sectionHead} style={{marginBottom: 0}}>
             <Heading as="h2">Built in the open, by and for the ummah</Heading>
@@ -371,6 +293,7 @@ function Community() {
             ))}
           </ul>
         </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -381,9 +304,12 @@ export default function Home(): ReactNode {
   return (
     <Layout
       title={siteConfig.title}
-      description="A daily prayer notification daemon for Muslims on Windows and Linux, supporting 21 global standard calculation methods.">
+      description="Prayer times calculated on your own machine, with reminders before every Adhan. A desktop app and a command line for Windows and Linux, with 21 calculation methods.">
       <main className={styles.landing}>
         <Hero />
+        <DayStory />
+        <WorldStory />
+        <AppShowcase />
         <Features />
         <Install />
         <Community />

@@ -1,0 +1,314 @@
+/* Eight phases (seven stops and the finale) over a sticky stage. */
+.world {
+  position: relative;
+  height: 640vh;
+  background: var(--mt-abyss);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  max-width: var(--maxw, 1160px);
+  margin: 0 auto;
+  padding: 84px 24px 24px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 12px;
+}
+.header {
+  text-align: center;
+}
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mt-gold);
+}
+.title {
+  font-size: var(--fs-h2, 2.4rem);
+  line-height: 1.12;
+  margin: 0;
+}
+
+/* The globe fills the canvas to 80% of its width, centered. */
+.globeWrap {
+  position: relative;
+  align-self: center;
+  width: min(100%, calc(100svh - 230px));
+}
+.globe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+/* Popups sit above the canvas center, where the landed stop is drawn. */
+.stops {
+  position: absolute;
+  inset: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+.stop {
+  position: absolute;
+  left: 50%;
+  bottom: calc(50% + 22px);
+  width: max-content;
+  max-width: min(21rem, calc(100vw - 48px));
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: linear-gradient(var(--mt-card), var(--mt-card)), var(--mt-abyss);
+  border: 1px solid var(--mt-card-line);
+  border-top: 2px solid var(--mt-gold);
+  box-shadow: 0 18px 48px rgba(5, 10, 23, 0.6);
+  text-align: left;
+  opacity: 0;
+  transform: translateX(-50%) translateY(10px) scale(0.6);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.18s ease,
+    transform 0.2s ease;
+}
+/* The tail points down at the city. */
+.stop::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  background: linear-gradient(var(--mt-card), var(--mt-card)), var(--mt-abyss);
+  border-right: 1px solid var(--mt-card-line);
+  border-bottom: 1px solid var(--mt-card-line);
+  transform: rotate(45deg);
+}
+.stop[data-active='true'] {
+  opacity: 1;
+  transform: translateX(-50%);
+  transition:
+    opacity 0.2s ease,
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* The finale sits under the zoomed-out globe: a sliding row of every method. */
+.finale {
+  bottom: auto;
+  top: 46%;
+  width: min(1112px, calc(100vw - 48px));
+  max-width: none;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  transform: translateX(-50%) translateY(16px);
+  text-align: center;
+}
+.finale::after {
+  display: none;
+}
+.finale[data-active='true'] {
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+.marquee {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 4px 0 12px;
+  cursor: grab;
+  mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+}
+.marquee::-webkit-scrollbar {
+  display: none;
+}
+.marquee:active {
+  cursor: grabbing;
+}
+.marquee:focus-visible {
+  outline: 2px solid var(--mt-gold);
+  outline-offset: 4px;
+}
+.methods {
+  list-style: none;
+  margin: 0;
+  padding: 0 12px 0 0;
+  display: flex;
+  gap: 12px;
+}
+.methods li {
+  flex: 0 0 13.5rem;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(var(--mt-card), var(--mt-card)), var(--mt-abyss);
+  border: 1px solid var(--mt-card-line);
+  text-align: left;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--mt-muted);
+  user-select: none;
+}
+.methods li[data-visited='true'] {
+  border-color: var(--mt-gold);
+}
+.org {
+  display: block;
+  margin-top: 4px;
+  color: var(--mt-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.deg {
+  display: block;
+  color: var(--mt-muted);
+}
+.where {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--mt-foam);
+}
+.where span {
+  color: var(--mt-muted);
+}
+.stop h3 {
+  font-size: 1.3rem;
+  margin: 4px 0 10px;
+}
+.stop p {
+  margin: 0;
+  color: var(--mt-star);
+}
+.angles {
+  display: flex;
+  gap: 24px;
+  margin: 0 0 10px;
+}
+.angles dt {
+  font-size: 0.72rem;
+  color: var(--mt-muted);
+}
+.angles dd {
+  margin: 0;
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--mt-gold);
+}
+.stop .auto {
+  font-size: 0.82rem;
+  color: var(--mt-muted);
+}
+.stop code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: 0.95em;
+  color: var(--mt-gold-soft);
+}
+
+.rail {
+  width: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+}
+.rail li {
+  flex: 1;
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 2px solid var(--mt-line);
+  font-size: 0.78rem;
+  color: var(--mt-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rail li[data-active='true'] {
+  color: var(--mt-heading);
+  border-top-color: var(--mt-gold);
+}
+.rail {
+  transition: opacity 0.3s ease;
+}
+.rail[data-hidden='true'] {
+  opacity: 0;
+}
+
+@media (max-width: 860px) {
+  .globeWrap {
+    width: min(100%, 62svh);
+  }
+  .rail {
+    display: none;
+  }
+  .methods li {
+    flex-basis: 11rem;
+  }
+}
+
+/* Reduced motion: no sticky stage. The globe holds its finale view and every popup reads as a list. */
+@media (prefers-reduced-motion: reduce) {
+  .finale {
+    grid-column: 1 / -1;
+  }
+  .world {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    height: auto;
+  }
+  .globeWrap {
+    width: 100%;
+  }
+  .globe {
+    width: min(100%, 480px);
+    margin: 0 auto;
+  }
+  .stops {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .stop,
+  .finale,
+  .stop[data-active='true'],
+  .finale[data-active='true'] {
+    position: static;
+    width: auto;
+    max-width: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .stop::after {
+    display: none;
+  }
+  .rail {
+    display: none;
+  }
+  .marquee {
+    overflow: visible;
+    mask-image: none;
+  }
+  .methods {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0;
+  }
+  .methods[aria-hidden] {
+    display: none;
+  }
+}

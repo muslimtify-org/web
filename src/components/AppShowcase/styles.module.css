@@ -1,0 +1,129 @@
+.showcase {
+  position: relative;
+  padding: 120px 0 96px;
+  overflow: hidden;
+  background:
+    radial-gradient(80% 60% at 50% 45%, rgba(233, 200, 119, 0.08), transparent 70%),
+    var(--mt-abyss);
+}
+.wrap {
+  max-width: var(--maxw, 1160px);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.head {
+  max-width: 640px;
+  margin: 0 auto 56px;
+  text-align: center;
+}
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mt-gold);
+}
+.head h2 {
+  font-size: var(--fs-h2, 2.4rem);
+  line-height: 1.12;
+  margin: 0;
+}
+.head p {
+  margin: 14px 0 0;
+  font-size: 1.05rem;
+  color: var(--mt-muted);
+}
+.head code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: 0.95em;
+  color: var(--mt-gold-soft);
+}
+
+/* The window starts tilted back and straightens as --p goes from 0 to 1,
+   then leans a few degrees toward the pointer. */
+.stage {
+  perspective: 1800px;
+}
+.frame {
+  --tilt: calc((1 - var(--p, 1)) * 32deg);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--mt-card-line);
+  background: var(--mt-deep);
+  box-shadow:
+    0 40px 120px rgba(5, 10, 23, 0.7),
+    0 0 80px rgba(233, 200, 119, calc(var(--p, 1) * 0.12));
+  transform-origin: 50% 100%;
+  transform: rotateX(calc(var(--tilt) + (0.5 - var(--my, 0.5)) * 5deg))
+    rotateY(calc((var(--mx, 0.5) - 0.5) * 7deg)) scale(calc(0.84 + var(--p, 1) * 0.16));
+  transition: transform 0.25s ease-out;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  background: var(--mt-abyss);
+  border-bottom: 1px solid var(--mt-card-line);
+  font-size: 0.78rem;
+  color: var(--mt-muted);
+}
+.bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mt-line);
+}
+.bar span {
+  margin-left: 8px;
+}
+.video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1898 / 1022;
+  background: var(--mt-deep);
+}
+
+.views {
+  list-style: none;
+  margin: 56px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
+}
+.views li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mt-line);
+  font-size: 0.94rem;
+  color: var(--mt-muted);
+}
+.views strong {
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--mt-heading);
+}
+@media (max-width: 860px) {
+  .views {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .views {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    transform: none;
+    transition: none;
+  }
+}
