@@ -23,7 +23,7 @@
 - Create: `src/components/motion.tsx`
 - Create: `src/components/motion.module.css`
 
-- [ ] Step 1: Create `src/components/motion.tsx`:
+- [x] Step 1: Create `src/components/motion.tsx`:
 
 ```tsx
 import {useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject} from 'react';
@@ -185,7 +185,7 @@ export function Reveal({
 }
 ```
 
-- [ ] Step 2: Create `src/components/motion.module.css`:
+- [x] Step 2: Create `src/components/motion.module.css`:
 
 ```css
 .reveal {
@@ -208,8 +208,8 @@ export function Reveal({
 }
 ```
 
-- [ ] Step 3: Run `npm run typecheck`
-- [ ] Step 4: Commit: `feat: add scroll and pointer motion helpers for the landing page`
+- [x] Step 3: Run `npm run typecheck`
+- [x] Step 4: Commit: `feat: add scroll and pointer motion helpers for the landing page`
 
 ### Task 2: Day story section → verify: `npm run typecheck` exits 0
 
