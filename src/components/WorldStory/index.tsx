@@ -309,11 +309,17 @@ export default function WorldStory(): ReactNode {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let id = 0;
     let last = 0;
+    let drawn = 0;
     const tick = (now: number) => {
       const dt = last ? now - last : 0;
       last = now;
       spin.current = (spin.current + dt * 0.006) % 360;
-      render(progress.current);
+      // The globe turns slowly, so redraw it 30 times a second. The marquee
+      // below still moves on every frame.
+      if (now - drawn >= 33) {
+        drawn = now;
+        render(progress.current);
+      }
       const m = marqueeRef.current;
       if (m && !held.current) {
         slide.current = wrapSlide(m, slide.current + dt * 0.04);

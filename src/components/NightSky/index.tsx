@@ -240,7 +240,9 @@ export default function NightSky(): ReactNode {
     const uTime = gl.getUniformLocation(prog, 'uTime');
 
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // One shader pass per CSS pixel at most: the sky is soft, so a 4x pass
+      // on a high DPI screen costs a lot and shows little.
+      const dpr = Math.min(window.devicePixelRatio || 1, 1);
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       canvas.width = Math.floor(w * dpr);
@@ -253,10 +255,16 @@ export default function NightSky(): ReactNode {
 
     let running = true;
     let raf = 0;
+    let drawn = 0;
+    // The sea moves slowly, so 30 frames a second is enough. Drawing on every
+    // display frame, up to 144 a second, keeps the GPU busy and the desktop slow.
     function frame(ts: number) {
       if (!running) return;
-      gl.uniform1f(uTime, ts * 0.001);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (ts - drawn >= 33) {
+        drawn = ts;
+        gl.uniform1f(uTime, ts * 0.001);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
       raf = requestAnimationFrame(frame);
     }
 
