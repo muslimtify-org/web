@@ -779,7 +779,7 @@ export default function DayStory(): ReactNode {
 - Create: `src/components/AppShowcase/index.tsx`
 - Create: `src/components/AppShowcase/styles.module.css`
 
-- [ ] Step 1: Create `src/components/AppShowcase/index.tsx`:
+- [x] Step 1: Create `src/components/AppShowcase/index.tsx`:
 
 ```tsx
 import {useEffect, useRef, type ReactNode} from 'react';
@@ -889,7 +889,7 @@ export default function AppShowcase(): ReactNode {
 }
 ```
 
-- [ ] Step 2: Create `src/components/AppShowcase/styles.module.css`:
+- [x] Step 2: Create `src/components/AppShowcase/styles.module.css`:
 
 ```css
 .showcase {
@@ -1024,8 +1024,8 @@ export default function AppShowcase(): ReactNode {
 }
 ```
 
-- [ ] Step 3: Run `npm run typecheck`
-- [ ] Step 4: Commit: `feat: add the desktop app showcase to the landing page`
+- [x] Step 3: Run `npm run typecheck`
+- [x] Step 4: Commit: `feat: add the desktop app showcase to the landing page`
 
 ### Task 4: Compose the new landing page → verify: `npm run typecheck` exits 0, `npm run build` exits 0, and `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs` exits 0
 
