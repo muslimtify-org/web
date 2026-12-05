@@ -226,7 +226,8 @@ export default function WorldStory(): ReactNode {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const palette = useRef<Palette | null>(null);
   const progress = useRef(0);
-  const [phase, setPhase] = useState(0);
+  const [view, setView] = useState({phase: 0, landed: true});
+  const phase = view.phase;
 
   const render = useCallback((p: number) => {
     const canvas = canvasRef.current;
@@ -242,7 +243,9 @@ export default function WorldStory(): ReactNode {
   const onProgress = useCallback(
     (p: number) => {
       progress.current = p;
-      setPhase(sceneAt(p).phase);
+      const scene = sceneAt(p);
+      const landed = scene.t >= 1;
+      setView((v) => (v.phase === scene.phase && v.landed === landed ? v : {phase: scene.phase, landed}));
       render(p);
     },
     [render],
@@ -261,19 +264,20 @@ export default function WorldStory(): ReactNode {
   return (
     <section ref={sectionRef} className={styles.world} id="world" aria-labelledby="world-title">
       <div className={styles.stage}>
-        <div className={styles.copy}>
-          <header>
-            <p className={styles.eyebrow}>Wherever you pray</p>
-            <Heading as="h2" id="world-title" className={styles.title}>
-              Every country&apos;s own standard
-            </Heading>
-          </header>
+        <header className={styles.header}>
+          <p className={styles.eyebrow}>Wherever you pray</p>
+          <Heading as="h2" id="world-title" className={styles.title}>
+            Every country&apos;s own standard
+          </Heading>
+        </header>
+        <div className={styles.globeWrap}>
+          <canvas ref={canvasRef} className={styles.globe} aria-hidden="true" />
           <ol className={styles.stops}>
             {STOPS.map((s, i) => (
               <li
                 key={s.key}
                 className={styles.stop}
-                data-active={i === phase}
+                data-active={i === phase && view.landed}
                 aria-current={i === phase ? 'step' : undefined}>
                 <p className={styles.where}>
                   {s.city}, <span>{s.country}</span>
@@ -295,7 +299,7 @@ export default function WorldStory(): ReactNode {
               </li>
             ))}
             <li
-              className={styles.stop}
+              className={`${styles.stop} ${styles.finale}`}
               data-active={phase === STOPS.length}
               aria-current={phase === STOPS.length ? 'step' : undefined}>
               <p className={styles.where}>
@@ -310,7 +314,6 @@ export default function WorldStory(): ReactNode {
             </li>
           </ol>
         </div>
-        <canvas ref={canvasRef} className={styles.globe} aria-hidden="true" />
         <ol className={styles.rail} aria-hidden="true">
           {STOPS.map((s, i) => (
             <li key={s.key} data-active={i === phase}>

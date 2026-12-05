@@ -12,19 +12,17 @@
   overflow: hidden;
   max-width: var(--maxw, 1160px);
   margin: 0 auto;
-  padding: 96px 24px 28px;
+  padding: 84px 24px 24px;
   display: grid;
-  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
-  gap: 24px 48px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 12px;
 }
-.copy {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  gap: 24px;
+.header {
+  text-align: center;
 }
 .eyebrow {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -36,50 +34,86 @@
   line-height: 1.12;
   margin: 0;
 }
-.globe {
+
+/* The globe fills the canvas to 80% of its width, centered. */
+.globeWrap {
+  position: relative;
   align-self: center;
-  justify-self: center;
-  width: min(100%, calc(100svh - 200px));
+  width: min(100%, calc(100svh - 230px));
+}
+.globe {
+  display: block;
+  width: 100%;
   aspect-ratio: 1;
 }
 
+/* Popups sit above the canvas center, where the landed stop is drawn. */
 .stops {
-  position: relative;
+  position: absolute;
+  inset: 0;
   list-style: none;
   margin: 0;
   padding: 0;
-  align-self: center;
-  min-height: 16rem;
+  pointer-events: none;
 }
-/* A popup card per stop. */
 .stop {
   position: absolute;
-  inset: 0 0 auto 0;
-  padding: 20px 22px;
+  left: 50%;
+  bottom: calc(50% + 22px);
+  width: max-content;
+  max-width: min(21rem, calc(100vw - 48px));
+  padding: 16px 18px;
   border-radius: 14px;
   background: var(--mt-card);
   border: 1px solid var(--mt-card-line);
   border-top: 2px solid var(--mt-gold);
-  box-shadow: 0 18px 48px rgba(5, 10, 23, 0.55);
+  box-shadow: 0 18px 48px rgba(5, 10, 23, 0.6);
+  text-align: left;
   opacity: 0;
-  visibility: hidden;
-  transform: translateY(14px) scale(0.98);
+  transform: translateX(-50%) translateY(10px) scale(0.6);
+  transform-origin: 50% 100%;
   transition:
-    opacity 0.35s ease,
-    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    visibility 0s linear 0.35s;
+    opacity 0.18s ease,
+    transform 0.2s ease;
+}
+/* The tail points down at the city. */
+.stop::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  background: var(--mt-card);
+  border-right: 1px solid var(--mt-card-line);
+  border-bottom: 1px solid var(--mt-card-line);
+  transform: rotate(45deg);
 }
 .stop[data-active='true'] {
   opacity: 1;
-  visibility: visible;
-  transform: none;
+  transform: translateX(-50%);
   transition:
-    opacity 0.35s ease,
-    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.2s ease,
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* The finale is about the whole globe, so it sits on the center with no tail. */
+.finale {
+  bottom: auto;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.6);
+  transform-origin: 50% 50%;
+  text-align: center;
+}
+.finale::after {
+  display: none;
+}
+.finale[data-active='true'] {
+  transform: translate(-50%, -50%);
 }
 .where {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   letter-spacing: 0.04em;
   color: var(--mt-foam);
 }
@@ -87,8 +121,8 @@
   color: var(--mt-muted);
 }
 .stop h3 {
-  font-size: 1.5rem;
-  margin: 6px 0 14px;
+  font-size: 1.3rem;
+  margin: 4px 0 10px;
 }
 .stop p {
   margin: 0;
@@ -96,22 +130,22 @@
 }
 .angles {
   display: flex;
-  gap: 28px;
-  margin: 0 0 14px;
+  gap: 24px;
+  margin: 0 0 10px;
 }
 .angles dt {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: var(--mt-muted);
 }
 .angles dd {
   margin: 0;
   font-family: var(--ifm-heading-font-family);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 600;
   color: var(--mt-gold);
 }
 .stop .auto {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--mt-muted);
 }
 .stop code {
@@ -123,7 +157,7 @@
 }
 
 .rail {
-  grid-column: 1 / -1;
+  width: 100%;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -147,28 +181,15 @@
 }
 
 @media (max-width: 860px) {
-  .stage {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto;
-    gap: 16px;
-  }
-  .copy {
-    display: contents;
-  }
-  .globe {
-    grid-row: 2;
-    width: min(100%, 46svh);
-  }
-  .stops {
-    grid-row: 3;
-    min-height: 13rem;
+  .globeWrap {
+    width: min(100%, 62svh);
   }
   .rail {
     display: none;
   }
 }
 
-/* Reduced motion: no sticky stage. Every popup reads as a list. */
+/* Reduced motion: no sticky stage. The globe holds its finale view and every popup reads as a list. */
 @media (prefers-reduced-motion: reduce) {
   .world {
     height: auto;
@@ -177,17 +198,33 @@
     position: relative;
     height: auto;
   }
-  .stops {
-    display: grid;
-    gap: 16px;
-    min-height: 0;
+  .globeWrap {
+    width: 100%;
   }
-  .stop {
+  .globe {
+    width: min(100%, 480px);
+    margin: 0 auto;
+  }
+  .stops {
     position: static;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .stop,
+  .finale,
+  .stop[data-active='true'],
+  .finale[data-active='true'] {
+    position: static;
+    width: auto;
+    max-width: none;
     opacity: 1;
-    visibility: visible;
     transform: none;
     transition: none;
+  }
+  .stop::after {
+    display: none;
   }
   .rail {
     display: none;
