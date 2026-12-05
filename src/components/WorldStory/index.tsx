@@ -381,7 +381,7 @@ export default function WorldStory(): ReactNode {
               <div
                 ref={marqueeRef}
                 className={styles.marquee}
-                tabIndex={0}
+                tabIndex={phase === STOPS.length ? 0 : -1}
                 aria-label="Supported standards"
                 onPointerEnter={() => {
                   held.current = true;
