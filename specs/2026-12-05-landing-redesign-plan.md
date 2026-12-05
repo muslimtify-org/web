@@ -219,7 +219,7 @@ export function Reveal({
 - Create: `src/components/DayStory/index.tsx`
 - Create: `src/components/DayStory/styles.module.css`
 
-- [ ] Step 1: Create `src/components/DayStory/index.tsx`:
+- [x] Step 1: Create `src/components/DayStory/index.tsx`:
 
 ```tsx
 import {useCallback, useRef, useState, type CSSProperties, type ReactNode} from 'react';
@@ -453,7 +453,7 @@ export default function DayStory(): ReactNode {
 }
 ```
 
-- [ ] Step 2: Create `src/components/DayStory/styles.module.css`:
+- [x] Step 2: Create `src/components/DayStory/styles.module.css`:
 
 ```css
 /* The story section is five viewport heights tall. Its stage sticks to the
@@ -768,8 +768,8 @@ export default function DayStory(): ReactNode {
 }
 ```
 
-- [ ] Step 3: Run `npm run typecheck`
-- [ ] Step 4: Commit: `feat: add the day story section to the landing page`
+- [x] Step 3: Run `npm run typecheck`
+- [x] Step 4: Commit: `feat: add the day story section to the landing page`
 
 ### Task 3: Desktop app showcase → verify: `npm run typecheck` exits 0
 
