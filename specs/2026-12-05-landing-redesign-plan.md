@@ -1429,3 +1429,152 @@ try {
 
 - [x] Step 10: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
 - [x] Step 11: Commit (repo files only): `feat: rebuild the landing page as a story of one prayer day`
+
+### Task 5: Cut scroll cost and paint cost → verify: `npm run typecheck` exits 0, `npm run build` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs` exits 0, and `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs` exits 0
+
+**Blocked by:** Task 4
+
+Added after the user asked for performance and memory to be optimized (spec goal 8). Before this task, `perf-check.mjs` failed with 188 far reads and 174 ms of style recalculation per 1000 px. Two causes: scroll hooks run while their section is far away, and the day story writes inherited CSS variables on its stage every frame, which restyles the whole stage subtree.
+
+**Files:**
+- Modify: `src/components/motion.tsx` (the `useScrollProgress` effect)
+- Modify: `src/components/DayStory/index.tsx`
+- Modify: `src/components/DayStory/styles.module.css`
+- Modify: `src/components/AppShowcase/styles.module.css`
+- Modify: `src/pages/index.module.css` (the `.heroSky` rule)
+
+- [ ] Step 1: In `src/components/motion.tsx`, replace the second `useEffect` inside `useScrollProgress` (the one starting `const el = ref.current;`) with this. It listens to scroll only while the element is within one viewport of the screen, and reads no layout before then:
+
+```tsx
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia(REDUCE).matches) return undefined;
+    let frame = 0;
+    let listening = false;
+    const update = () => {
+      frame = 0;
+      const r = el.getBoundingClientRect();
+      const p = progressOf(r.top, r.height, window.innerHeight, mode);
+      el.style.setProperty('--p', p.toFixed(4));
+      callback.current?.(p);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const start = () => {
+      if (listening) return;
+      listening = true;
+      window.addEventListener('scroll', schedule, {passive: true});
+      window.addEventListener('resize', schedule);
+      schedule();
+    };
+    const stop = () => {
+      if (!listening) return;
+      listening = false;
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    // Only track the element while it is within one viewport of the screen.
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => (entry.isIntersecting ? start() : stop())),
+      {rootMargin: '100% 0px'},
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      stop();
+    };
+  }, [ref, mode]);
+```
+
+Also update the doc comment above `useScrollProgress` to say it tracks the element only while it is within one viewport of the screen.
+
+- [ ] Step 2: In `src/components/DayStory/index.tsx`, replace the block from `const stageRef = useRef<HTMLDivElement>(null);` through the line `}, []);` that closes `onProgress` with the code below. It writes each value straight onto the one element that uses it, as a non-inherited property, and skips writes whose value has not changed:
+
+```tsx
+  const stageRef = useRef<HTMLDivElement>(null);
+  const starsRef = useRef<HTMLDivElement>(null);
+  const toastsRef = useRef<HTMLDivElement>(null);
+  const sunRef = useRef<SVGGElement>(null);
+  const last = useRef({sky: '', night: '', local: '', sun: ''});
+  const [chapter, setChapter] = useState(0);
+  const logo = useBaseUrl('/img/muslimtify-navbar.png');
+
+  const onProgress = useCallback((p: number) => {
+    const s = sunAt(p);
+    setChapter(s.chapter);
+    const stage = stageRef.current;
+    const stars = starsRef.current;
+    const toasts = toastsRef.current;
+    const sun = sunRef.current;
+    if (!stage || !stars || !toasts || !sun) return;
+    const prev = last.current;
+    const [top, bottom] = skyAt(s.hour);
+    const sky = `linear-gradient(to bottom, ${top}, ${bottom})`;
+    const night = clamp01((-altitude(s.hour) - 0.05) * 4).toFixed(2);
+    const local = s.chapter === MAGHRIB ? s.local.toFixed(3) : prev.local;
+    const sunAttr = sunTransform(s.hour);
+    if (sky !== prev.sky) stage.style.backgroundImage = sky;
+    if (night !== prev.night) stars.style.opacity = night;
+    if (local !== prev.local) toasts.style.setProperty('--local', local);
+    if (sunAttr !== prev.sun) sun.setAttribute('transform', sunAttr);
+    last.current = {sky, night, local, sun: sunAttr};
+  }, []);
+```
+
+- [ ] Step 3: In `src/components/DayStory/index.tsx`, add the stars layer as the first child of the stage, directly after `<div ref={stageRef} className={styles.stage} data-chapter={chapter}>`:
+
+```tsx
+        <div ref={starsRef} className={styles.stars} aria-hidden="true" />
+```
+
+- [ ] Step 4: In `src/components/DayStory/index.tsx`, change `<div className={styles.toasts} data-show={chapter === MAGHRIB}>` to `<div ref={toastsRef} className={styles.toasts} data-show={chapter === MAGHRIB}>`.
+
+- [ ] Step 5: In `src/components/DayStory/index.tsx`, replace `<circle className={styles.sunGlow} r="46" />` with a gradient glow, which costs no filter pass when the sun moves:
+
+```tsx
+            <circle r="64" fill="url(#day-sun-glow)" />
+```
+
+and add, as the first child of the `<svg className={styles.sky} ...>` element:
+
+```tsx
+          <defs>
+            <radialGradient id="day-sun-glow">
+              <stop offset="0" style={{stopColor: 'var(--mt-gold)', stopOpacity: 0.45}} />
+              <stop offset="1" style={{stopColor: 'var(--mt-gold)', stopOpacity: 0}} />
+            </radialGradient>
+          </defs>
+```
+
+- [ ] Step 6: In `src/components/DayStory/styles.module.css`:
+  - In `.stage`, replace the `background: linear-gradient(...)` declaration (the one using `--sky-top` and `--sky-bottom`) with `background: linear-gradient(to bottom, var(--mt-abyss), var(--mt-deep));`.
+  - Rename the selector `.stage::before` to `.stars`, delete its `content: '';` line, and change its `opacity: var(--night, 1);` line to `opacity: 1;`.
+  - Delete the whole `.sunGlow { ... }` rule.
+  - In `.chapter`, delete `backdrop-filter: blur(12px);` and change its `background` to `rgba(5, 10, 23, 0.72)`.
+
+- [ ] Step 7: In `src/components/AppShowcase/styles.module.css`, delete the line `will-change: transform;` from `.frame`.
+
+- [ ] Step 8: In `src/pages/index.module.css`, replace the `.heroSky` rule with this. The canvas keeps its layout size, so the WebGL shader draws no extra pixels, and the compositor scales it up for the parallax margin instead:
+
+```css
+.heroSky {
+  position: absolute;
+  inset: 0;
+  transform: translate(
+      calc((var(--mx, 0.5) - 0.5) * -24px),
+      calc((var(--my, 0.5) - 0.5) * -16px + var(--p, 0) * 120px)
+    )
+    scale(1.06);
+  transition: transform 0.4s ease-out;
+}
+```
+
+- [ ] Step 9: Run `npm run typecheck`
+- [ ] Step 10: Run `npm run build`
+- [ ] Step 11: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [ ] Step 12: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [ ] Step 13: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [ ] Step 14: Commit: `perf: track scroll only near the viewport and restyle only what changes`
