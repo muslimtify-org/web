@@ -27,7 +27,7 @@ const STOPS: Stop[] = [
   {country: 'Antarctica', city: 'McMurdo Station', lat: -77.85, lon: 166.67, key: 'mwl', method: 'Muslim World League', fajr: '18°', isha: '17°', note: 'Where the sun never sets or never rises, prayers are timed as at latitude 45°, the rule of the Muslim World League Fiqh Council.'},
   {country: 'Egypt', city: 'Cairo', lat: 30.04, lon: 31.24, key: 'egypt', method: 'Egyptian General Authority', fajr: '19.5°', isha: '17.5°'},
   {country: 'Pakistan', city: 'Karachi', lat: 24.86, lon: 67.0, key: 'karachi', method: 'Univ. of Islamic Sciences, Karachi', fajr: '18°', isha: '18°'},
-  {country: 'Greenland', city: 'Nuuk', lat: 64.18, lon: -51.69, key: 'mwl', method: 'Muslim World League', fajr: '18°', isha: '17°', note: 'On short summer nights, when the sun never sinks far enough, Fajr and Isha follow a share of the night.'},
+  {country: 'Turkey', city: 'Istanbul', lat: 41.01, lon: 28.98, key: 'turkey', method: 'Diyanet, Turkey', fajr: '18°', isha: '17°'},
 ];
 
 // Every method Muslimtify ships, from docs/calculation-methods.md: key, organization, Fajr, Isha.
