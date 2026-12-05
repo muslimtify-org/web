@@ -37,7 +37,8 @@ export function progressOf(top: number, height: number, vh: number, mode: Progre
 
 /**
  * Writes the element's scroll progress into its `--p` CSS variable once per
- * frame and reports it to `onProgress`. Under reduced motion it does nothing,
+ * frame and reports it to `onProgress`. It tracks the element only while it is
+ * within one viewport of the screen. Under reduced motion it does nothing,
  * so CSS falls back to each rule's default.
  */
 export function useScrollProgress(
@@ -53,6 +54,7 @@ export function useScrollProgress(
     const el = ref.current;
     if (!el || window.matchMedia(REDUCE).matches) return undefined;
     let frame = 0;
+    let listening = false;
     const update = () => {
       frame = 0;
       const r = el.getBoundingClientRect();
@@ -63,13 +65,30 @@ export function useScrollProgress(
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    update();
-    window.addEventListener('scroll', schedule, {passive: true});
-    window.addEventListener('resize', schedule);
-    return () => {
-      cancelAnimationFrame(frame);
+    const start = () => {
+      if (listening) return;
+      listening = true;
+      window.addEventListener('scroll', schedule, {passive: true});
+      window.addEventListener('resize', schedule);
+      schedule();
+    };
+    const stop = () => {
+      if (!listening) return;
+      listening = false;
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
+      cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    // Only track the element while it is within one viewport of the screen.
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => (entry.isIntersecting ? start() : stop())),
+      {rootMargin: '100% 0px'},
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      stop();
     };
   }, [ref, mode]);
 }

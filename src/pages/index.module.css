@@ -45,11 +45,12 @@
 }
 .heroSky {
   position: absolute;
-  inset: -3%;
+  inset: 0;
   transform: translate(
-    calc((var(--mx, 0.5) - 0.5) * -24px),
-    calc((var(--my, 0.5) - 0.5) * -16px + var(--p, 0) * 120px)
-  );
+      calc((var(--mx, 0.5) - 0.5) * -24px),
+      calc((var(--my, 0.5) - 0.5) * -16px + var(--p, 0) * 120px)
+    )
+    scale(1.06);
   transition: transform 0.4s ease-out;
 }
 .heroInner {

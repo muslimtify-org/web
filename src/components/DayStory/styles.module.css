@@ -11,19 +11,14 @@
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-  background: linear-gradient(
-    to bottom,
-    var(--sky-top, var(--mt-abyss)),
-    var(--sky-bottom, var(--mt-deep))
-  );
+  background: linear-gradient(to bottom, var(--mt-abyss), var(--mt-deep));
 }
 /* Stars, fading out as the sun rises. */
-.stage::before {
-  content: '';
+.stars {
   position: absolute;
   inset: 0 0 35% 0;
   pointer-events: none;
-  opacity: var(--night, 1);
+  opacity: 1;
   background:
     radial-gradient(1px 1px at 8% 22%, var(--mt-star), transparent),
     radial-gradient(1px 1px at 18% 64%, var(--mt-star), transparent),
@@ -65,11 +60,6 @@
 }
 .sun {
   fill: var(--mt-moon);
-}
-.sunGlow {
-  fill: var(--mt-gold);
-  opacity: 0.3;
-  filter: blur(14px);
 }
 .hillBack {
   fill: var(--mt-deep);
@@ -119,9 +109,8 @@
   inset: 0 auto auto 0;
   padding: 22px 24px;
   border-radius: 16px;
-  background: rgba(5, 10, 23, 0.6);
+  background: rgba(5, 10, 23, 0.72);
   border: 1px solid var(--mt-card-line);
-  backdrop-filter: blur(12px);
   opacity: 0;
   visibility: hidden;
   transform: translateY(16px);

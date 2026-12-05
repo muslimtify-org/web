@@ -60,7 +60,6 @@
   transform: rotateX(calc(var(--tilt) + (0.5 - var(--my, 0.5)) * 5deg))
     rotateY(calc((var(--mx, 0.5) - 0.5) * 7deg)) scale(calc(0.84 + var(--p, 1) * 0.16));
   transition: transform 0.25s ease-out;
-  will-change: transform;
 }
 .bar {
   display: flex;

@@ -127,7 +127,10 @@ const sunTransform = (hour: number) =>
 export default function DayStory(): ReactNode {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const starsRef = useRef<HTMLDivElement>(null);
+  const toastsRef = useRef<HTMLDivElement>(null);
   const sunRef = useRef<SVGGElement>(null);
+  const last = useRef({sky: '', night: '', local: '', sun: ''});
   const [chapter, setChapter] = useState(0);
   const logo = useBaseUrl('/img/muslimtify-navbar.png');
 
@@ -135,25 +138,39 @@ export default function DayStory(): ReactNode {
     const s = sunAt(p);
     setChapter(s.chapter);
     const stage = stageRef.current;
+    const stars = starsRef.current;
+    const toasts = toastsRef.current;
     const sun = sunRef.current;
-    if (!stage || !sun) return;
+    if (!stage || !stars || !toasts || !sun) return;
+    const prev = last.current;
     const [top, bottom] = skyAt(s.hour);
-    stage.style.setProperty('--sky-top', top);
-    stage.style.setProperty('--sky-bottom', bottom);
-    stage.style.setProperty('--night', clamp01((-altitude(s.hour) - 0.05) * 4).toFixed(3));
-    stage.style.setProperty('--local', s.local.toFixed(3));
-    sun.setAttribute('transform', sunTransform(s.hour));
+    const sky = `linear-gradient(to bottom, ${top}, ${bottom})`;
+    const night = clamp01((-altitude(s.hour) - 0.05) * 4).toFixed(2);
+    const local = s.chapter === MAGHRIB ? s.local.toFixed(3) : prev.local;
+    const sunAttr = sunTransform(s.hour);
+    if (sky !== prev.sky) stage.style.backgroundImage = sky;
+    if (night !== prev.night) stars.style.opacity = night;
+    if (local !== prev.local) toasts.style.setProperty('--local', local);
+    if (sunAttr !== prev.sun) sun.setAttribute('transform', sunAttr);
+    last.current = {sky, night, local, sun: sunAttr};
   }, []);
   useScrollProgress(sectionRef, 'through', onProgress);
 
   return (
     <section ref={sectionRef} className={styles.story} id="day" aria-labelledby="day-title">
       <div ref={stageRef} className={styles.stage} data-chapter={chapter}>
+        <div ref={starsRef} className={styles.stars} aria-hidden="true" />
         <svg
           className={styles.sky}
           viewBox={`0 0 ${SKY.w} ${SKY.h}`}
           preserveAspectRatio="xMidYMax meet"
           aria-hidden="true">
+          <defs>
+            <radialGradient id="day-sun-glow">
+              <stop offset="0" style={{stopColor: 'var(--mt-gold)', stopOpacity: 0.45}} />
+              <stop offset="1" style={{stopColor: 'var(--mt-gold)', stopOpacity: 0}} />
+            </radialGradient>
+          </defs>
           <path className={styles.arc} d={ARC_PATH} />
           {PRAYERS.map((p, i) => (
             <circle
@@ -166,7 +183,7 @@ export default function DayStory(): ReactNode {
             />
           ))}
           <g ref={sunRef} transform={sunTransform(HOURS[0])}>
-            <circle className={styles.sunGlow} r="46" />
+            <circle r="64" fill="url(#day-sun-glow)" />
             <circle className={styles.sun} r="13" />
           </g>
           <path className={styles.hillBack} d={HILL_BACK} />
@@ -210,7 +227,7 @@ export default function DayStory(): ReactNode {
           </div>
         </div>
 
-        <div className={styles.toasts} data-show={chapter === MAGHRIB}>
+        <div ref={toastsRef} className={styles.toasts} data-show={chapter === MAGHRIB}>
           {TOASTS.map((t, k) => (
             <div key={t.at} className={styles.toast} style={{'--k': k} as CSSProperties}>
               <img src={logo} alt="" width={32} height={36} />
