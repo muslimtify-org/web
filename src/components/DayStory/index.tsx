@@ -153,7 +153,9 @@ export default function DayStory(): ReactNode {
     const [top, bottom] = skyAt(s.hour);
     const sky = `linear-gradient(to bottom, ${top}, ${bottom})`;
     const night = clamp01((-altitude(s.hour) - 0.05) * 4).toFixed(2);
-    const local = s.local.toFixed(3);
+    // The last notification is fully shown at 0.66 (see .toast --show), so
+    // stop changing --local past 0.7 and the write is skipped.
+    const local = Math.min(s.local, 0.7).toFixed(2);
     const sunAttr = sunTransform(s.hour);
     if (sky !== prev.sky) stage.style.backgroundImage = sky;
     if (night !== prev.night) stars.style.opacity = night;
