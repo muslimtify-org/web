@@ -13,6 +13,7 @@ type Stop = {
   method: string;
   fajr: string;
   isha: string;
+  note?: string; // shown for the polar stops
 };
 
 // Each country's default method comes from Muslimtify's country table
@@ -23,8 +24,10 @@ const STOPS: Stop[] = [
   {country: 'Saudi Arabia', city: 'Mecca', lat: 21.42, lon: 39.83, key: 'makkah', method: 'Umm al-Qura, Makkah', fajr: '18.5°', isha: '90 min after Maghrib'},
   {country: 'United Kingdom', city: 'London', lat: 51.51, lon: -0.13, key: 'mwl', method: 'Muslim World League', fajr: '18°', isha: '17°'},
   {country: 'United States', city: 'New York', lat: 40.71, lon: -74.01, key: 'isna', method: 'ISNA (North America)', fajr: '15°', isha: '15°'},
+  {country: 'Antarctica', city: 'McMurdo Station', lat: -77.85, lon: 166.67, key: 'mwl', method: 'Muslim World League', fajr: '18°', isha: '17°', note: 'Inside the polar circle, MWL sets polar days and nights by latitude 45°, so every prayer still has a time.'},
   {country: 'Egypt', city: 'Cairo', lat: 30.04, lon: 31.24, key: 'egypt', method: 'Egyptian General Authority', fajr: '19.5°', isha: '17.5°'},
   {country: 'Pakistan', city: 'Karachi', lat: 24.86, lon: 67.0, key: 'karachi', method: 'Univ. of Islamic Sciences, Karachi', fajr: '18°', isha: '18°'},
+  {country: 'Greenland', city: 'Nuuk', lat: 64.18, lon: -51.69, key: 'mwl', method: 'Muslim World League', fajr: '18°', isha: '17°', note: 'On short summer nights, when the sun never sinks far enough, Fajr and Isha follow a share of the night.'},
 ];
 
 // Every method Muslimtify ships, from docs/calculation-methods.md: key, organization, Fajr, Isha.
@@ -53,7 +56,7 @@ const METHODS: [string, string, string, string][] = [
 ];
 const VISITED = new Set(STOPS.map((s) => s.key));
 
-// Seven stops, then the finale.
+// One phase per stop, then the finale.
 const PHASES = STOPS.length + 1;
 const RAD = Math.PI / 180;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -105,7 +108,8 @@ export function sceneAt(p: number) {
     return {phase, leg: phase - 1, t, center: toLatLon(slerp(STOP_VECS[phase - 1], STOP_VECS[phase], t))};
   }
   const [lat, lon] = toLatLon(STOP_VECS[STOPS.length - 1]);
-  return {phase, leg: STOPS.length - 1, t: 1, center: [lat * (1 - local) + 15 * local, lon - 47 * local] as [number, number]};
+  // The finale settles on Africa and the Middle East, then spins from there.
+  return {phase, leg: STOPS.length - 1, t: 1, center: [lat + (15 - lat) * local, lon + (20 - lon) * local] as [number, number]};
 }
 
 type Palette = {gold: string; star: string; moon: string; deep: string; abyss: string};
@@ -353,7 +357,7 @@ export default function WorldStory(): ReactNode {
           <ol className={styles.stops}>
             {STOPS.map((s, i) => (
               <li
-                key={s.key}
+                key={s.city}
                 className={styles.stop}
                 data-active={i === phase && view.landed}
                 aria-current={i === phase ? 'step' : undefined}>
@@ -371,6 +375,7 @@ export default function WorldStory(): ReactNode {
                     <dd>{s.isha}</dd>
                   </div>
                 </dl>
+                {s.note && <p className={styles.note}>{s.note}</p>}
                 <p className={styles.auto}>
                   Picked automatically: <code>{s.key}</code>
                 </p>
@@ -445,7 +450,7 @@ export default function WorldStory(): ReactNode {
         </div>
         <ol className={styles.rail} aria-hidden="true" data-hidden={phase === STOPS.length}>
           {STOPS.map((s, i) => (
-            <li key={s.key} data-active={i === phase}>
+            <li key={s.city} data-active={i === phase}>
               {s.country}
             </li>
           ))}
