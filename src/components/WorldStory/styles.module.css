@@ -1,0 +1,195 @@
+/* Eight phases (seven stops and the finale) over a sticky stage. */
+.world {
+  position: relative;
+  height: 640vh;
+  background: var(--mt-abyss);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  max-width: var(--maxw, 1160px);
+  margin: 0 auto;
+  padding: 96px 24px 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: 24px 48px;
+}
+.copy {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 24px;
+}
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mt-gold);
+}
+.title {
+  font-size: var(--fs-h2, 2.4rem);
+  line-height: 1.12;
+  margin: 0;
+}
+.globe {
+  align-self: center;
+  justify-self: center;
+  width: min(100%, calc(100svh - 200px));
+  aspect-ratio: 1;
+}
+
+.stops {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  align-self: center;
+  min-height: 16rem;
+}
+/* A popup card per stop. */
+.stop {
+  position: absolute;
+  inset: 0 0 auto 0;
+  padding: 20px 22px;
+  border-radius: 14px;
+  background: var(--mt-card);
+  border: 1px solid var(--mt-card-line);
+  border-top: 2px solid var(--mt-gold);
+  box-shadow: 0 18px 48px rgba(5, 10, 23, 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(0.98);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0.35s;
+}
+.stop[data-active='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.where {
+  margin: 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--mt-foam);
+}
+.where span {
+  color: var(--mt-muted);
+}
+.stop h3 {
+  font-size: 1.5rem;
+  margin: 6px 0 14px;
+}
+.stop p {
+  margin: 0;
+  color: var(--mt-star);
+}
+.angles {
+  display: flex;
+  gap: 28px;
+  margin: 0 0 14px;
+}
+.angles dt {
+  font-size: 0.75rem;
+  color: var(--mt-muted);
+}
+.angles dd {
+  margin: 0;
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--mt-gold);
+}
+.stop .auto {
+  font-size: 0.85rem;
+  color: var(--mt-muted);
+}
+.stop code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: 0.95em;
+  color: var(--mt-gold-soft);
+}
+
+.rail {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+}
+.rail li {
+  flex: 1;
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 2px solid var(--mt-line);
+  font-size: 0.78rem;
+  color: var(--mt-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rail li[data-active='true'] {
+  color: var(--mt-heading);
+  border-top-color: var(--mt-gold);
+}
+
+@media (max-width: 860px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    gap: 16px;
+  }
+  .copy {
+    display: contents;
+  }
+  .globe {
+    grid-row: 2;
+    width: min(100%, 46svh);
+  }
+  .stops {
+    grid-row: 3;
+    min-height: 13rem;
+  }
+  .rail {
+    display: none;
+  }
+}
+
+/* Reduced motion: no sticky stage. Every popup reads as a list. */
+@media (prefers-reduced-motion: reduce) {
+  .world {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    height: auto;
+  }
+  .stops {
+    display: grid;
+    gap: 16px;
+    min-height: 0;
+  }
+  .stop {
+    position: static;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+  .rail {
+    display: none;
+  }
+}

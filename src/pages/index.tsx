@@ -5,6 +5,7 @@ import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import NightSky from '@site/src/components/NightSky';
 import DayStory from '@site/src/components/DayStory';
+import WorldStory from '@site/src/components/WorldStory';
 import AppShowcase from '@site/src/components/AppShowcase';
 import {Reveal, usePointer, useScrollProgress} from '@site/src/components/motion';
 
@@ -307,6 +308,7 @@ export default function Home(): ReactNode {
       <main className={styles.landing}>
         <Hero />
         <DayStory />
+        <WorldStory />
         <AppShowcase />
         <Features />
         <Install />
