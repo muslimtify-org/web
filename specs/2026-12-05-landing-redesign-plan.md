@@ -1671,3 +1671,27 @@ Then, if `MAGHRIB` is no longer used anywhere in the file, delete `const MAGHRIB
 - [ ] Step 14: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
 - [ ] Step 15: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
 - [ ] Step 16: Commit: `perf: stop idle restyles; feat: notifications for every prayer and full-width hills`
+
+### Task 7: Stop updating notifications once they are all shown → verify: `npm run typecheck` exits 0, `npm run build` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs` exits 0, and `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs` exits 0
+
+**Blocked by:** Task 6
+
+Task 6 was committed as WIP (dfa22dc). Every check passed except perf-check, at 75 to 79 ms per 1000 px. The day story writes `--local` on the notification stack on every frame of every chapter, even after all four notifications are fully shown. Blocking that write measured 66 to 72. The user set the limit to 80 (spec goal 9).
+
+**Files:**
+- Modify: `src/components/DayStory/index.tsx` (one line in `onProgress`)
+
+- [ ] Step 1: In `src/components/DayStory/index.tsx`, in `onProgress`, replace `const local = s.local.toFixed(3);` with the code below. The last notification is fully shown at a chapter progress of 0.66, per the `--show` formula in `.toast`. Past 0.7 the value stops changing, so the write is skipped:
+
+```tsx
+    // The last notification is fully shown at 0.66 (see .toast --show), so
+    // stop changing --local past 0.7 and the write is skipped.
+    const local = Math.min(s.local, 0.7).toFixed(2);
+```
+
+- [ ] Step 2: Run `npm run typecheck`
+- [ ] Step 3: Run `npm run build`
+- [ ] Step 4: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [ ] Step 5: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [ ] Step 6: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [ ] Step 7: Commit: `perf: stop updating the notification stack once it is fully shown`
