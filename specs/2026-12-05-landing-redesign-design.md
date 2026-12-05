@@ -19,7 +19,8 @@ The homepage presents Muslimtify as a command-line daemon. Muslimtify now ships 
 5. **Same color tokens.** Every new color comes from the existing `--mt-*` tokens in `src/css/custom.css`, or from colors derived inside the day story's sky gradient keyframes. Criterion: no new hex color outside the sky gradient list, by reading the diff.
 6. **Reduced motion.** With `prefers-reduced-motion: reduce`, nothing animates on scroll or pointer, and all story content is readable as a static list. Criterion: the headless check with reduced motion emulated shows all five chapters' text visible without scrolling the stage.
 7. **Phone layout.** On a 390x844 viewport, during the Maghrib chapter, the notifications cover neither the section heading nor the chapter card. Criterion: in the headless check, the bounding boxes of the visible notifications do not intersect those of the heading or the active chapter.
-8. **Build passes.** `npm run typecheck` and `npm run build` pass.
+8. **Performance and memory.** Requested by the user mid-run. Measured with `/tmp/claude-1000/s/893278550749/scratchpad/perf.mjs`, which scrolls the built homepage top to bottom at 1440x900 with 4x CPU throttling. At BASE (530fe34) it measured 33 to 52 ms of style recalculation over 2967 px, a 4.7 MB JS heap, 0 far reads and 55 long tasks. Criteria, all from one run against HEAD: (a) `farReads` is 0: no scroll hook reads the layout of a section more than one viewport away. (b) `styleMs` per 1000 px of `scrollPx` is at most 50. (c) `heapMB` is at most 5.7, BASE plus 1 MB. (d) `longTasksOver50ms` is at most 60, BASE's count plus 5.
+9. **Build passes.** `npm run typecheck` and `npm run build` pass.
 
 ## Non-goals
 
