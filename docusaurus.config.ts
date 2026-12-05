@@ -115,6 +115,7 @@ const config: Config = {
         {label: 'GitHub', href: 'https://github.com/rizukirr/muslimtify'},
         {label: 'Issues', href: 'https://github.com/rizukirr/muslimtify/issues'},
         {label: 'libmuslim', href: 'https://github.com/rizukirr/libmuslim'},
+        {label: 'Privacy', to: '/docs/privacy'},
       ],
       copyright: `Copyright © ${new Date().getFullYear()} Muslimtify. GPLv3 License.`,
     },
