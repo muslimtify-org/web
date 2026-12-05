@@ -1,7 +1,7 @@
 ---
 title: landing-redesign
 date: 2026-12-05
-status: draft
+status: approved
 ---
 
 # landing-redesign: Design
