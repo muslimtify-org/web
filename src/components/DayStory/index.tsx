@@ -240,7 +240,7 @@ export default function DayStory(): ReactNode {
             <div
               key={`${chapter}-${t.at}`}
               className={styles.toast}
-              data-in={k < arrived}
+              data-in={k === arrived - 1}
               style={{'--k': k} as CSSProperties}>
               <img src={logo} alt="" width={32} height={36} />
               <div>

@@ -79,7 +79,7 @@ export function sceneAt(p: number) {
     return {phase, leg: phase - 1, t, center: toLatLon(slerp(STOP_VECS[phase - 1], STOP_VECS[phase], t))};
   }
   const [lat, lon] = toLatLon(STOP_VECS[STOPS.length - 1]);
-  return {phase, leg: STOPS.length - 1, t: 1, center: [lat * (1 - local) + 15 * local, lon + 140 * local] as [number, number]};
+  return {phase, leg: STOPS.length - 1, t: 1, center: [lat * (1 - local) + 15 * local, lon - 47 * local] as [number, number]};
 }
 
 type Palette = {gold: string; star: string; moon: string; deep: string; abyss: string};
@@ -155,7 +155,7 @@ function draw(canvas: HTMLCanvasElement, palette: Palette, p: number): void {
       const [lat, lon] = toLatLon(slerp(a, b, s));
       const lift = 1 + 0.12 * Math.sin(Math.PI * s);
       const pt = project(Math.sin(lat * RAD), Math.cos(lat * RAD), lon * RAD, lift);
-      if (!pt || pt.depth < -0.05) {
+      if (!pt || pt.depth < 0.1) {
         prev = null;
         continue;
       }
