@@ -2,8 +2,8 @@ import {useEffect, useRef, type ReactNode} from 'react';
 import styles from './styles.module.css';
 
 // A spiral galaxy of dots. The cursor acts as a small black hole that bends
-// the stars around it. Frames are drawn only while something moves: a short
-// turn after load, then whenever the pointer moves. A still page costs nothing.
+// the stars around it. The galaxy turns slowly at 30 frames a second while it
+// is on screen, and at the full frame rate while the pointer moves.
 
 const ARM_STARS = 2600;
 const FIELD_STARS = 600;
@@ -70,6 +70,7 @@ export default function NightSky(): ReactNode {
     let visible = true;
     let raf = 0;
     let last = 0;
+    let drawn = 0;
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -164,9 +165,12 @@ export default function NightSky(): ReactNode {
       lens.x += (lens.tx - lens.x) * ease;
       lens.y += (lens.ty - lens.y) * ease;
       lens.s += (lens.ts - lens.s) * ease * 0.5;
-      draw();
       const settling = Math.abs(lens.tx - lens.x) > 0.3 || Math.abs(lens.ty - lens.y) > 0.3 || Math.abs(lens.ts - lens.s) > 0.01;
-      if (visible && (now < awakeUntil || settling)) raf = requestAnimationFrame(frame);
+      if (now < awakeUntil || settling || now - drawn >= 33) {
+        drawn = now;
+        draw();
+      }
+      if (visible) raf = requestAnimationFrame(frame);
       else last = 0;
     }
 
