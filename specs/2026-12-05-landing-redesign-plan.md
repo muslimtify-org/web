@@ -1,0 +1,1431 @@
+# landing-redesign: Implementation Plan
+
+**Spec:** specs/2026-12-05-landing-redesign-design.md
+**Goal:** Rebuild the homepage as a scroll story of one prayer day, add a desktop app showcase, and make the page respond to scroll and pointer, using the existing `--mt-*` tokens.
+**Architecture:** A small motion module (`src/components/motion.tsx`) gives two hooks that write scroll progress (`--p`) and pointer position (`--mx`, `--my`) into CSS variables, plus a `Reveal` wrapper. Two new sections, `DayStory` and `AppShowcase`, live in their own component folders. `src/pages/index.tsx` composes hero, story, showcase, feature cards, install and community.
+
+## Global constraints
+
+- Files touched: `src/pages/index.tsx`, `src/pages/index.module.css`, and new files under `src/components/`. `static/`, config and package files stay untouched.
+- No new dependency: motion uses React, `requestAnimationFrame`, `IntersectionObserver` and CSS.
+- The page must render server-side: no `window` access during render.
+- The existing `NightSky` WebGL hero stays.
+- Every new color comes from the `--mt-*` tokens in `src/css/custom.css`, except the day story's sky gradient stops.
+- Under `prefers-reduced-motion: reduce`, nothing animates on scroll or pointer, and all story content is readable.
+- Sentence-case headings, American English.
+- Run limits: at most 3 verify rounds, at most $0 on paid runs.
+
+### Task 1: Motion module → verify: `npm run typecheck` exits 0
+
+**Blocked by:** none
+
+**Files:**
+- Create: `src/components/motion.tsx`
+- Create: `src/components/motion.module.css`
+
+- [ ] Step 1: Create `src/components/motion.tsx`:
+
+```tsx
+import {useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject} from 'react';
+import clsx from 'clsx';
+import styles from './motion.module.css';
+
+const REDUCE = '(prefers-reduced-motion: reduce)';
+
+/** True when the reader asked the system for less motion. False during SSR. */
+export function usePrefersReducedMotion(): boolean {
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(REDUCE);
+    const sync = () => setReduce(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+  return reduce;
+}
+
+/**
+ * through: 0 when the element's top reaches the viewport top, 1 when its
+ * bottom reaches the viewport bottom. For tall sections with a sticky stage.
+ * enter: 0 when its top enters at the viewport bottom, 1 once its top is 30%
+ * from the viewport top.
+ * exit: 0 while its top is at the viewport top, 1 once it has scrolled
+ * fully out above.
+ */
+export type ProgressMode = 'through' | 'enter' | 'exit';
+
+export function progressOf(top: number, height: number, vh: number, mode: ProgressMode): number {
+  let raw: number;
+  if (mode === 'through') raw = -top / Math.max(1, height - vh);
+  else if (mode === 'enter') raw = (vh - top) / (vh * 0.7);
+  else raw = -top / Math.max(1, height);
+  return Math.min(1, Math.max(0, raw));
+}
+
+/**
+ * Writes the element's scroll progress into its `--p` CSS variable once per
+ * frame and reports it to `onProgress`. Under reduced motion it does nothing,
+ * so CSS falls back to each rule's default.
+ */
+export function useScrollProgress(
+  ref: RefObject<HTMLElement | null>,
+  mode: ProgressMode,
+  onProgress?: (p: number) => void,
+): void {
+  const callback = useRef(onProgress);
+  useEffect(() => {
+    callback.current = onProgress;
+  });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia(REDUCE).matches) return undefined;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const r = el.getBoundingClientRect();
+      const p = progressOf(r.top, r.height, window.innerHeight, mode);
+      el.style.setProperty('--p', p.toFixed(4));
+      callback.current?.(p);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', schedule, {passive: true});
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [ref, mode]);
+}
+
+/**
+ * Writes the pointer position over the element, 0 to 1 on each axis, into
+ * `--mx` and `--my`, and recenters when the pointer leaves. Does nothing
+ * under reduced motion or without a fine pointer.
+ */
+export function usePointer(ref: RefObject<HTMLElement | null>): void {
+  useEffect(() => {
+    const el = ref.current;
+    if (
+      !el ||
+      window.matchMedia(REDUCE).matches ||
+      !window.matchMedia('(pointer: fine)').matches
+    )
+      return undefined;
+    let frame = 0;
+    let x = 0.5;
+    let y = 0.5;
+    const apply = () => {
+      frame = 0;
+      el.style.setProperty('--mx', x.toFixed(4));
+      el.style.setProperty('--my', y.toFixed(4));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    const onMove = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      x = (e.clientX - r.left) / r.width;
+      y = (e.clientY - r.top) / r.height;
+      schedule();
+    };
+    const onLeave = () => {
+      x = 0.5;
+      y = 0.5;
+      schedule();
+    };
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerleave', onLeave);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
+    };
+  }, [ref]);
+}
+
+/** Fades and lifts its children in the first time they scroll into view. */
+export function Reveal({
+  children,
+  className,
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}): ReactNode {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          el.dataset.shown = 'true';
+          io.disconnect();
+        }
+      },
+      {rootMargin: '0px 0px -10% 0px'},
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div
+      ref={ref}
+      className={clsx(styles.reveal, className)}
+      style={{'--d': `${delay}ms`} as CSSProperties}>
+      {children}
+    </div>
+  );
+}
+```
+
+- [ ] Step 2: Create `src/components/motion.module.css`:
+
+```css
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms),
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms);
+}
+.reveal[data-shown='true'] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+```
+
+- [ ] Step 3: Run `npm run typecheck`
+- [ ] Step 4: Commit: `feat: add scroll and pointer motion helpers for the landing page`
+
+### Task 2: Day story section → verify: `npm run typecheck` exits 0
+
+**Blocked by:** Task 1
+
+**Files:**
+- Create: `src/components/DayStory/index.tsx`
+- Create: `src/components/DayStory/styles.module.css`
+
+- [ ] Step 1: Create `src/components/DayStory/index.tsx`:
+
+```tsx
+import {useCallback, useRef, useState, type CSSProperties, type ReactNode} from 'react';
+import Heading from '@theme/Heading';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import {useScrollProgress} from '@site/src/components/motion';
+import styles from './styles.module.css';
+
+// Sample day from the `muslimtify show` example in docs/command.md.
+const PRAYERS = [
+  {
+    name: 'Fajr',
+    time: '04:31',
+    fact: "Sun below the horizon, at your method's angle",
+    story:
+      'Before the sky turns pale, a quiet reminder. Muslimtify finds true dawn from how far the sun sits below the horizon, using the method your country follows.',
+  },
+  {
+    name: 'Dhuhr',
+    time: '11:50',
+    fact: 'Sun crosses the meridian',
+    story:
+      'Midday, in the middle of work. The notification slides in over whatever you are doing, then gets out of the way.',
+  },
+  {
+    name: 'Asr',
+    time: '15:04',
+    fact: 'A shadow matches its length, plus its noon shadow',
+    story:
+      "The afternoon stretches. Shafi'i or Hanafi, Muslimtify follows the shadow rule of your madzhab.",
+  },
+  {
+    name: 'Maghrib',
+    time: '17:52',
+    fact: 'Sunset',
+    story:
+      'Thirty, fifteen, then five minutes ahead, the reminders arrive. At sunset, the Adhan plays.',
+  },
+  {
+    name: 'Isha',
+    time: '19:01',
+    fact: 'Twilight has faded',
+    story:
+      'Night falls. The daemon keeps counting quietly in the background, and tomorrow begins again.',
+  },
+] as const;
+
+const MAGHRIB = 3;
+
+// Notification text as the daemon writes it (include/notification.h in muslimtify).
+const TOASTS = [
+  {at: '17:22', title: 'Prayer Reminder: Maghrib', body: 'Maghrib prayer in 30 minutes'},
+  {at: '17:37', title: 'Prayer Reminder: Maghrib', body: 'Maghrib prayer in 15 minutes'},
+  {at: '17:47', title: 'Prayer Reminder: Maghrib', body: 'Maghrib prayer in 5 minutes'},
+  {at: '17:52', title: 'Prayer Time: Maghrib', body: "It's time for Maghrib prayer"},
+];
+
+// The sun's height over the day, drawn as one cosine around solar noon.
+const SKY = {w: 960, h: 420, horizon: 300, amp: 200, noon: 11.8};
+const END_HOUR = 21;
+const toHour = (time: string) => {
+  const [h, m] = time.split(':').map(Number);
+  return h + m / 60;
+};
+const HOURS = PRAYERS.map((p) => toHour(p.time));
+const altitude = (hour: number) => Math.cos(((hour - SKY.noon) / 24) * 2 * Math.PI);
+const skyX = (hour: number) => (hour / 24) * SKY.w;
+const skyY = (hour: number) => SKY.horizon - SKY.amp * altitude(hour);
+const ARC_PATH = Array.from({length: 73}, (_, i) => 3 + i / 4)
+  .map((hour, i) => `${i ? 'L' : 'M'}${skyX(hour).toFixed(1)} ${skyY(hour).toFixed(1)}`)
+  .join(' ');
+const HILL_BACK =
+  'M0 300 C 120 270 220 290 320 280 S 520 255 640 278 S 860 268 960 285 L960 420 L0 420 Z';
+const HILL_FRONT =
+  'M0 330 C 140 300 260 325 380 312 S 620 300 740 318 S 900 305 960 315 L960 420 L0 420 Z';
+
+// Sky colors through the day as [hour, top, bottom]. These are the only
+// colors on the landing page outside the --mt-* tokens.
+const SKY_STOPS: [number, string, string][] = [
+  [4.0, '#050a17', '#0a1730'],
+  [5.6, '#13254a', '#8a6f7d'],
+  [7.5, '#1d4a7c', '#a9c6d4'],
+  [12.0, '#1c5a94', '#79b6c9'],
+  [15.5, '#2a5c8c', '#c9c3a4'],
+  [17.6, '#2b2f5e', '#e39a5a'],
+  [18.4, '#141c3d', '#5b3f5a'],
+  [19.5, '#050a17', '#0b1a2e'],
+];
+
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const mix = (a: string, b: string, t: number) => {
+  const ca = rgb(a);
+  const cb = rgb(b);
+  return `rgb(${ca.map((v, i) => Math.round(v + (cb[i] - v) * t)).join(' ')})`;
+};
+
+function skyAt(hour: number): [string, string] {
+  const first = SKY_STOPS[0];
+  const last = SKY_STOPS[SKY_STOPS.length - 1];
+  if (hour <= first[0]) return [first[1], first[2]];
+  if (hour >= last[0]) return [last[1], last[2]];
+  const i = SKY_STOPS.findIndex(([h]) => h > hour);
+  const [h0, top0, bottom0] = SKY_STOPS[i - 1];
+  const [h1, top1, bottom1] = SKY_STOPS[i];
+  const t = (hour - h0) / (h1 - h0);
+  return [mix(top0, top1, t), mix(bottom0, bottom1, t)];
+}
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const smoothstep = (a: number, b: number, v: number) => {
+  const t = clamp01((v - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+
+/** Splits story progress into five equal chapters. The sun rests on each
+ * prayer for the first part of its chapter, then travels to the next. */
+export function sunAt(p: number): {chapter: number; local: number; hour: number} {
+  const scaled = Math.min(clamp01(p) * PRAYERS.length, PRAYERS.length - 1e-6);
+  const chapter = Math.floor(scaled);
+  const local = scaled - chapter;
+  const from = HOURS[chapter];
+  const to = chapter + 1 < HOURS.length ? HOURS[chapter + 1] : END_HOUR;
+  return {chapter, local, hour: from + (to - from) * smoothstep(0.55, 1, local)};
+}
+
+const sunTransform = (hour: number) =>
+  `translate(${skyX(hour).toFixed(1)} ${skyY(hour).toFixed(1)})`;
+
+export default function DayStory(): ReactNode {
+  const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const sunRef = useRef<SVGGElement>(null);
+  const [chapter, setChapter] = useState(0);
+  const logo = useBaseUrl('/img/logo.svg');
+
+  const onProgress = useCallback((p: number) => {
+    const s = sunAt(p);
+    setChapter(s.chapter);
+    const stage = stageRef.current;
+    const sun = sunRef.current;
+    if (!stage || !sun) return;
+    const [top, bottom] = skyAt(s.hour);
+    stage.style.setProperty('--sky-top', top);
+    stage.style.setProperty('--sky-bottom', bottom);
+    stage.style.setProperty('--night', clamp01((-altitude(s.hour) - 0.05) * 4).toFixed(3));
+    stage.style.setProperty('--local', s.local.toFixed(3));
+    sun.setAttribute('transform', sunTransform(s.hour));
+  }, []);
+  useScrollProgress(sectionRef, 'through', onProgress);
+
+  return (
+    <section ref={sectionRef} className={styles.story} id="day" aria-labelledby="day-title">
+      <div ref={stageRef} className={styles.stage} data-chapter={chapter}>
+        <svg
+          className={styles.sky}
+          viewBox={`0 0 ${SKY.w} ${SKY.h}`}
+          preserveAspectRatio="xMidYMax meet"
+          aria-hidden="true">
+          <path className={styles.arc} d={ARC_PATH} />
+          {PRAYERS.map((p, i) => (
+            <circle
+              key={p.name}
+              className={styles.mark}
+              data-active={i === chapter}
+              cx={skyX(HOURS[i])}
+              cy={skyY(HOURS[i])}
+              r="5"
+            />
+          ))}
+          <g ref={sunRef} transform={sunTransform(HOURS[0])}>
+            <circle className={styles.sunGlow} r="46" />
+            <circle className={styles.sun} r="13" />
+          </g>
+          <path className={styles.hillBack} d={HILL_BACK} />
+          <path className={styles.hillFront} d={HILL_FRONT} />
+        </svg>
+
+        <div className={styles.overlay}>
+          <header>
+            <p className={styles.eyebrow}>A day with Muslimtify</p>
+            <Heading as="h2" id="day-title" className={styles.title}>
+              Five prayers, told by the sun
+            </Heading>
+          </header>
+          <ol className={styles.chapters}>
+            {PRAYERS.map((p, i) => (
+              <li
+                key={p.name}
+                className={styles.chapter}
+                data-active={i === chapter}
+                aria-current={i === chapter ? 'step' : undefined}>
+                <p className={styles.fact}>{p.fact}</p>
+                <h3>
+                  {p.name} <time>{p.time}</time>
+                </h3>
+                <p>{p.story}</p>
+              </li>
+            ))}
+          </ol>
+          <div>
+            <ol className={styles.rail} aria-hidden="true">
+              {PRAYERS.map((p, i) => (
+                <li key={p.name} data-active={i === chapter}>
+                  {p.name}
+                </li>
+              ))}
+            </ol>
+            <p className={styles.caption}>
+              A sample day from <code>muslimtify show</code>. Your times depend on your location
+              and calculation method.
+            </p>
+          </div>
+        </div>
+
+        <div className={styles.toasts} data-show={chapter === MAGHRIB}>
+          {TOASTS.map((t, k) => (
+            <div key={t.at} className={styles.toast} style={{'--k': k} as CSSProperties}>
+              <img src={logo} alt="" width={36} height={36} />
+              <div>
+                <strong>{t.title}</strong>
+                <span>{t.body}</span>
+                <span>Time: {PRAYERS[MAGHRIB].time}</span>
+              </div>
+              <time>{t.at}</time>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+- [ ] Step 2: Create `src/components/DayStory/styles.module.css`:
+
+```css
+/* The story section is five viewport heights tall. Its stage sticks to the
+   viewport while the reader scrolls through the day. */
+.story {
+  position: relative;
+  height: 500vh;
+  background: var(--mt-abyss);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: linear-gradient(
+    to bottom,
+    var(--sky-top, var(--mt-abyss)),
+    var(--sky-bottom, var(--mt-deep))
+  );
+}
+/* Stars, fading out as the sun rises. */
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 35% 0;
+  pointer-events: none;
+  opacity: var(--night, 1);
+  background:
+    radial-gradient(1px 1px at 8% 22%, var(--mt-star), transparent),
+    radial-gradient(1px 1px at 18% 64%, var(--mt-star), transparent),
+    radial-gradient(1.4px 1.4px at 27% 12%, var(--mt-moon), transparent),
+    radial-gradient(1px 1px at 39% 41%, var(--mt-star), transparent),
+    radial-gradient(1px 1px at 52% 18%, var(--mt-star), transparent),
+    radial-gradient(1.2px 1.2px at 61% 57%, var(--mt-gold-soft), transparent),
+    radial-gradient(1px 1px at 72% 9%, var(--mt-star), transparent),
+    radial-gradient(1px 1px at 81% 36%, var(--mt-star), transparent),
+    radial-gradient(1.4px 1.4px at 90% 20%, var(--mt-moon), transparent),
+    radial-gradient(1px 1px at 95% 62%, var(--mt-star), transparent);
+}
+
+.sky {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 78%;
+  display: block;
+}
+.arc {
+  fill: none;
+  stroke: var(--mt-moon);
+  stroke-opacity: 0.4;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+  vector-effect: non-scaling-stroke;
+}
+.mark {
+  fill: var(--mt-abyss);
+  stroke: var(--mt-gold);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.4s;
+}
+.mark[data-active='true'] {
+  fill: var(--mt-gold);
+}
+.sun {
+  fill: var(--mt-moon);
+}
+.sunGlow {
+  fill: var(--mt-gold);
+  opacity: 0.3;
+  filter: blur(14px);
+}
+.hillBack {
+  fill: var(--mt-deep);
+}
+.hillFront {
+  fill: var(--mt-abyss);
+}
+
+.overlay {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  max-width: var(--maxw, 1160px);
+  margin: 0 auto;
+  padding: 96px 24px 28px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 24px;
+}
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mt-gold);
+}
+.title {
+  font-size: var(--fs-h2, 2.4rem);
+  line-height: 1.12;
+  margin: 0;
+  max-width: 14em;
+  text-shadow: 0 2px 24px rgba(5, 10, 23, 0.5);
+}
+
+.chapters {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  align-self: center;
+  max-width: 26rem;
+  min-height: 15rem;
+}
+.chapter {
+  position: absolute;
+  inset: 0 auto auto 0;
+  padding: 22px 24px;
+  border-radius: 16px;
+  background: rgba(5, 10, 23, 0.6);
+  border: 1px solid var(--mt-card-line);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease,
+    visibility 0s linear 0.5s;
+}
+.chapter[data-active='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+}
+.chapter h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  font-size: 2rem;
+  margin: 6px 0 10px;
+}
+.chapter time {
+  font-family: var(--ifm-font-family-base);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--mt-gold);
+  font-variant-numeric: tabular-nums;
+}
+.chapter p {
+  margin: 0;
+  color: var(--mt-star);
+}
+.chapter .fact {
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--mt-foam);
+}
+
+.rail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+}
+.rail li {
+  flex: 1;
+  padding-top: 10px;
+  border-top: 2px solid var(--mt-line);
+  font-size: 0.82rem;
+  color: var(--mt-muted);
+  transition:
+    color 0.4s,
+    border-color 0.4s;
+}
+.rail li[data-active='true'] {
+  color: var(--mt-heading);
+  border-top-color: var(--mt-gold);
+}
+.caption {
+  margin: 12px 0 0;
+  font-size: 0.78rem;
+  color: var(--mt-muted);
+}
+.caption code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--mt-star);
+  font-size: inherit;
+}
+
+.toasts {
+  position: absolute;
+  z-index: 3;
+  top: 88px;
+  right: 24px;
+  width: min(360px, calc(100% - 48px));
+  display: grid;
+  gap: 10px;
+  transition:
+    opacity 0.4s,
+    visibility 0s linear 0.4s;
+}
+.toasts[data-show='false'] {
+  opacity: 0;
+  visibility: hidden;
+}
+.toasts[data-show='true'] {
+  transition: opacity 0.4s;
+}
+/* Each notification slides in at its own point in the Maghrib chapter. */
+.toast {
+  --show: clamp(0, calc((var(--local, 1) - 0.08 - var(--k) * 0.16) * 10), 1);
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--mt-abyss);
+  border: 1px solid var(--mt-card-line);
+  box-shadow: 0 12px 32px rgba(5, 10, 23, 0.45);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.8rem;
+  color: var(--mt-star);
+  opacity: var(--show);
+  transform: translateX(calc((1 - var(--show)) * 48px));
+}
+.toast:last-child {
+  border-color: var(--mt-gold);
+}
+.toast strong {
+  display: block;
+  color: var(--mt-heading);
+}
+.toast span {
+  display: block;
+}
+.toast time {
+  font-size: 0.72rem;
+  color: var(--mt-muted);
+}
+
+@media (max-width: 760px) {
+  .chapters {
+    align-self: end;
+  }
+  .chapter h3 {
+    font-size: 1.6rem;
+  }
+  .toasts {
+    top: 180px;
+    font-size: 0.74rem;
+  }
+  .rail li {
+    font-size: 0.7rem;
+  }
+}
+
+/* Reduced motion: no sticky stage. The day reads as a plain list. */
+@media (prefers-reduced-motion: reduce) {
+  .story {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    height: auto;
+    min-height: 100vh;
+  }
+  .overlay {
+    height: auto;
+  }
+  .chapters {
+    display: grid;
+    gap: 16px;
+    max-width: 40rem;
+    min-height: 0;
+  }
+  .chapter {
+    position: static;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+  .rail {
+    display: none;
+  }
+  .toasts,
+  .toasts[data-show] {
+    position: relative;
+    top: auto;
+    right: auto;
+    margin: 0 auto 32px;
+    padding: 0 24px;
+    width: min(408px, 100%);
+    opacity: 1;
+    visibility: visible;
+  }
+  .toast {
+    --show: 1;
+  }
+}
+```
+
+- [ ] Step 3: Run `npm run typecheck`
+- [ ] Step 4: Commit: `feat: add the day story section to the landing page`
+
+### Task 3: Desktop app showcase → verify: `npm run typecheck` exits 0
+
+**Blocked by:** Task 1
+
+**Files:**
+- Create: `src/components/AppShowcase/index.tsx`
+- Create: `src/components/AppShowcase/styles.module.css`
+
+- [ ] Step 1: Create `src/components/AppShowcase/index.tsx`:
+
+```tsx
+import {useEffect, useRef, type ReactNode} from 'react';
+import Heading from '@theme/Heading';
+import {
+  usePointer,
+  usePrefersReducedMotion,
+  useScrollProgress,
+} from '@site/src/components/motion';
+import styles from './styles.module.css';
+
+// The demo from the Muslimtify README, hosted by GitHub. 1898 x 1022.
+const VIDEO = 'https://github.com/user-attachments/assets/5616ba47-724f-4d9f-997b-6cc4ec413d5b';
+
+const VIEWS = [
+  {
+    title: 'Today',
+    desc: 'Your five prayers on a sky dial that follows the sun, with their reminders at a glance.',
+  },
+  {
+    title: 'Week, month or any range',
+    desc: 'Every prayer time for the days ahead, on a 12 or 24 hour clock.',
+  },
+  {
+    title: 'Preferences',
+    desc: 'Reminders, sound, location and calculation method: everything the command can change.',
+  },
+  {
+    title: 'Light and dark',
+    desc: 'A daytime sky over green hills, or a night sky with a slow spiral of stars.',
+  },
+];
+
+export default function AppShowcase(): ReactNode {
+  const sectionRef = useRef<HTMLElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const reduce = usePrefersReducedMotion();
+  useScrollProgress(sectionRef, 'enter');
+  usePointer(frameRef);
+
+  // Play only while on screen, and never on its own under reduced motion.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || reduce) return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          video.play().catch(() => undefined);
+        } else {
+          video.pause();
+        }
+      },
+      {threshold: 0.25},
+    );
+    io.observe(video);
+    return () => io.disconnect();
+  }, [reduce]);
+
+  return (
+    <section ref={sectionRef} className={styles.showcase} id="app" aria-labelledby="app-title">
+      <div className={styles.wrap}>
+        <header className={styles.head}>
+          <p className={styles.eyebrow}>New: the desktop app</p>
+          <Heading as="h2" id="app-title">
+            Every setting, one window
+          </Heading>
+          <p>
+            Prefer clicking to typing? Open <code>muslimtify-gui</code> to see today on a sky
+            dial, browse the week or month, and change every setting the command has.
+          </p>
+        </header>
+        <div className={styles.stage}>
+          <div ref={frameRef} className={styles.frame}>
+            <div className={styles.bar} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <span>Muslimtify</span>
+            </div>
+            <video
+              ref={videoRef}
+              className={styles.video}
+              src={VIDEO}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              controls={reduce}
+              width={1898}
+              height={1022}
+              aria-label="Screen recording of the Muslimtify desktop app: the Today sky dial, the week and month tables, and the preferences."
+            />
+          </div>
+        </div>
+        <ul className={styles.views}>
+          {VIEWS.map((v) => (
+            <li key={v.title}>
+              <strong>{v.title}</strong>
+              <span>{v.desc}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+```
+
+- [ ] Step 2: Create `src/components/AppShowcase/styles.module.css`:
+
+```css
+.showcase {
+  position: relative;
+  padding: 120px 0 96px;
+  overflow: hidden;
+  background:
+    radial-gradient(80% 60% at 50% 45%, rgba(233, 200, 119, 0.08), transparent 70%),
+    var(--mt-abyss);
+}
+.wrap {
+  max-width: var(--maxw, 1160px);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.head {
+  max-width: 640px;
+  margin: 0 auto 56px;
+  text-align: center;
+}
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mt-gold);
+}
+.head h2 {
+  font-size: var(--fs-h2, 2.4rem);
+  line-height: 1.12;
+  margin: 0;
+}
+.head p {
+  margin: 14px 0 0;
+  font-size: 1.05rem;
+  color: var(--mt-muted);
+}
+.head code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: 0.95em;
+  color: var(--mt-gold-soft);
+}
+
+/* The window starts tilted back and straightens as --p goes from 0 to 1,
+   then leans a few degrees toward the pointer. */
+.stage {
+  perspective: 1800px;
+}
+.frame {
+  --tilt: calc((1 - var(--p, 1)) * 32deg);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--mt-card-line);
+  background: var(--mt-deep);
+  box-shadow:
+    0 40px 120px rgba(5, 10, 23, 0.7),
+    0 0 80px rgba(233, 200, 119, calc(var(--p, 1) * 0.12));
+  transform-origin: 50% 100%;
+  transform: rotateX(calc(var(--tilt) + (0.5 - var(--my, 0.5)) * 5deg))
+    rotateY(calc((var(--mx, 0.5) - 0.5) * 7deg)) scale(calc(0.84 + var(--p, 1) * 0.16));
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  background: var(--mt-abyss);
+  border-bottom: 1px solid var(--mt-card-line);
+  font-size: 0.78rem;
+  color: var(--mt-muted);
+}
+.bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mt-line);
+}
+.bar span {
+  margin-left: 8px;
+}
+.video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1898 / 1022;
+  background: var(--mt-deep);
+}
+
+.views {
+  list-style: none;
+  margin: 56px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
+}
+.views li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mt-line);
+  font-size: 0.94rem;
+  color: var(--mt-muted);
+}
+.views strong {
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--mt-heading);
+}
+@media (max-width: 860px) {
+  .views {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .views {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    transform: none;
+    transition: none;
+  }
+}
+```
+
+- [ ] Step 3: Run `npm run typecheck`
+- [ ] Step 4: Commit: `feat: add the desktop app showcase to the landing page`
+
+### Task 4: Compose the new landing page → verify: `npm run typecheck` exits 0, `npm run build` exits 0, and `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs` exits 0
+
+**Blocked by:** Task 2, Task 3
+
+**Files:**
+- Modify: `src/pages/index.tsx` (whole file)
+- Modify: `src/pages/index.module.css` (hero rules, and the three `FEATURES` blocks)
+- Create (outside the repo): `/tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+
+- [ ] Step 1: In `src/pages/index.tsx`, replace everything from the top of the file down to, not including, the line `const WAYS = [` (the imports, `FEATURES`, `PRAYERS`, `LEAD` and the `SKY` helpers) with:
+
+```tsx
+import {useRef, useState, type ReactNode} from 'react';
+import Link from '@docusaurus/Link';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import Layout from '@theme/Layout';
+import Heading from '@theme/Heading';
+import NightSky from '@site/src/components/NightSky';
+import DayStory from '@site/src/components/DayStory';
+import AppShowcase from '@site/src/components/AppShowcase';
+import {Reveal, usePointer, useScrollProgress} from '@site/src/components/motion';
+
+import styles from './index.module.css';
+
+type Feature = {title: string; desc: ReactNode};
+
+const FEATURES: Feature[] = [
+  {
+    title: 'Runs offline',
+    desc: 'Every prayer time is calculated on your machine, with no accounts and no tracking. The only network request is an optional location lookup.',
+  },
+  {
+    title: '21 calculation methods',
+    desc: (
+      <>
+        MWL, Umm al-Qura, ISNA, Egyptian, Kemenag, JAKIM, Diyanet and 14 more, for every
+        madzhab.{' '}
+        <Link className={styles.textLink} to="/docs/calculation-methods">
+          See all methods
+        </Link>
+      </>
+    ),
+  },
+  {
+    title: 'Your own reminder intervals',
+    desc: 'Set any number of reminders for each prayer, from 1 minute to 24 hours ahead, and after the Adhan too.',
+  },
+  {
+    title: 'Adhan or a chime',
+    desc: 'Play the full Adhan or a short reminder sound, chosen per prayer. Point it at your own sound file if you prefer.',
+  },
+  {
+    title: 'Linux and Windows',
+    desc: 'Native desktop notifications on both, with packages for Arch, Fedora, Debian, Ubuntu and winget.',
+  },
+  {
+    title: 'A small C daemon',
+    desc: 'Runs as a background service from startup and stays out of your way.',
+  },
+];
+
+```
+
+- [ ] Step 2: In `src/pages/index.tsx`, replace the `Hero` and `Features` functions with:
+
+```tsx
+function Hero() {
+  const ref = useRef<HTMLElement>(null);
+  usePointer(ref);
+  useScrollProgress(ref, 'exit');
+  return (
+    <header ref={ref} className={styles.hero}>
+      <div className={styles.heroSky}>
+        <NightSky />
+      </div>
+      <div className={styles.heroScrim} />
+      <div className={styles.wrap}>
+        <div className={styles.heroInner}>
+          <p className={styles.eyebrow}>Prayer times for Windows and Linux</p>
+          <Heading as="h1" className={styles.heroTitle}>
+            Keep your bearings.
+            <br />
+            <span className={styles.accent}>Never miss a prayer.</span>
+          </Heading>
+          <p className={styles.lede}>
+            Muslimtify works out every prayer time on your own machine and reminds you before
+            each Adhan. Use the desktop app or the command line, with 21 calculation methods
+            for every madzhab.
+          </p>
+          <div className={styles.ctaRow}>
+            <Link className={styles.btnPrimary} to="#install">
+              ↓ Download
+            </Link>
+            <Link className={styles.btnGhost} to="#app">
+              See the desktop app
+            </Link>
+          </div>
+          <p className={styles.heroNote}>
+            Free &amp; open source <span className={styles.dot}>·</span> GPLv3 licensed{' '}
+            <span className={styles.dot}>·</span> Written in C
+          </p>
+        </div>
+      </div>
+      <Link className={styles.scrollCue} to="#day">
+        Scroll through a day <span aria-hidden="true">↓</span>
+      </Link>
+    </header>
+  );
+}
+
+function FeatureCard({title, desc}: Feature) {
+  const ref = useRef<HTMLElement>(null);
+  usePointer(ref);
+  return (
+    <article ref={ref} className={styles.card}>
+      <h3>{title}</h3>
+      <p>{desc}</p>
+    </article>
+  );
+}
+
+function Features() {
+  return (
+    <section className={styles.section} id="features">
+      <div className={styles.wrap}>
+        <Reveal className={styles.sectionHead}>
+          <Heading as="h2">Built to stay out of your way</Heading>
+          <p>
+            A small daemon does the work in the background. The desktop app and the
+            command are two windows onto it.
+          </p>
+        </Reveal>
+        <div className={styles.cards}>
+          {FEATURES.map((f, i) => (
+            <Reveal key={f.title} delay={i * 70}>
+              <FeatureCard {...f} />
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+- [ ] Step 3: In `src/pages/index.tsx`, inside `Install`, wrap the `<div className={styles.installGrid}>` element in `<Reveal>` … `</Reveal>`. Inside `Community`, do the same for its `<div className={styles.installGrid}>` element.
+
+- [ ] Step 4: In `src/pages/index.tsx`, replace the body of `<main className={styles.landing}>` in `Home` with:
+
+```tsx
+        <Hero />
+        <DayStory />
+        <AppShowcase />
+        <Features />
+        <Install />
+        <Community />
+```
+
+and change the `Layout` `description` to `"Prayer times calculated on your own machine, with reminders before every Adhan. A desktop app and a command line for Windows and Linux, with 21 calculation methods."`.
+
+- [ ] Step 5: In `src/pages/index.module.css`, replace the `.heroInner` rule with:
+
+```css
+.heroSky {
+  position: absolute;
+  inset: -3%;
+  transform: translate(
+    calc((var(--mx, 0.5) - 0.5) * -24px),
+    calc((var(--my, 0.5) - 0.5) * -16px + var(--p, 0) * 120px)
+  );
+  transition: transform 0.4s ease-out;
+}
+.heroInner {
+  position: relative;
+  z-index: 5;
+  padding: 96px 0 120px;
+  max-width: 680px;
+  opacity: calc(1 - var(--p, 0) * 1.4);
+  transform: translate(
+    calc((var(--mx, 0.5) - 0.5) * 14px),
+    calc((var(--my, 0.5) - 0.5) * 10px - var(--p, 0) * 80px)
+  );
+  transition: transform 0.4s ease-out;
+}
+.eyebrow {
+  margin: 0 0 14px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mt-gold);
+}
+.scrollCue {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  font-size: 0.82rem;
+  color: var(--mt-muted);
+  opacity: calc(1 - var(--p, 0) * 4);
+}
+.scrollCue:hover {
+  color: var(--mt-gold);
+  text-decoration: none;
+}
+.scrollCue span {
+  display: inline-block;
+  margin-left: 6px;
+  animation: cue 1.8s ease-in-out infinite;
+}
+@keyframes cue {
+  50% {
+    transform: translateY(5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroSky,
+  .heroInner {
+    transform: none;
+    transition: none;
+  }
+  .scrollCue span {
+    animation: none;
+  }
+}
+```
+
+- [ ] Step 6: In `src/pages/index.module.css`, delete everything from the line `/* ---------- FEATURES: the day figure ---------- */` up to, not including, the line `/* ---------- INSTALL ---------- */`, and put this in its place:
+
+```css
+/* ---------- FEATURES: cards with a glow that follows the pointer ---------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.card {
+  position: relative;
+  height: 100%;
+  padding: 26px 24px;
+  border-radius: 16px;
+  background: var(--mt-card);
+  border: 1px solid var(--mt-card-line);
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    320px circle at calc(var(--mx, 0.5) * 100%) calc(var(--my, 0.5) * 100%),
+    rgba(233, 200, 119, 0.16),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.card:hover {
+  border-color: rgba(233, 200, 119, 0.3);
+}
+.card:hover::before {
+  opacity: 1;
+}
+.card h3 {
+  position: relative;
+  font-size: 1.2rem;
+  margin: 0 0 8px;
+}
+.card p {
+  position: relative;
+  margin: 0;
+  color: var(--mt-muted);
+}
+@media (max-width: 900px) {
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
+```
+
+- [ ] Step 7: Run `npm run typecheck`
+- [ ] Step 8: Run `npm run build`
+- [ ] Step 9: Create `/tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`. It loads Playwright from `/tmp/claude-1000/s/893278550749/scratchpad/pw/node_modules/playwright` (install it there first with `npm i --prefix /tmp/claude-1000/s/893278550749/scratchpad/pw playwright` if missing), serves the build with `npx docusaurus serve --port 3917 --no-open` from the worktree, and exits 1 on the first failed check:
+
+```js
+import {spawn} from 'node:child_process';
+import {createRequire} from 'node:module';
+
+const SCRATCH = '/tmp/claude-1000/s/893278550749/scratchpad';
+const ROOT = '/home/rizukirr/Projects/muslimtify-web/.vibe-worktrees/landing-redesign';
+const require = createRequire(`${SCRATCH}/pw/`);
+const {chromium} = require('playwright');
+const URL = 'http://localhost:3917/';
+
+const server = spawn('npx', ['docusaurus', 'serve', '--port', '3917', '--no-open'], {cwd: ROOT, stdio: 'ignore', detached: true});
+const fail = (msg) => { console.error(`FAIL: ${msg}`); process.exitCode = 1; };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function ready() {
+  for (let i = 0; i < 60; i++) {
+    try { if ((await fetch(URL)).ok) return; } catch {}
+    await wait(500);
+  }
+  throw new Error('server did not start');
+}
+
+try {
+  await ready();
+  const browser = await chromium.launch();
+
+  // Goals 1, 2, 3, 4: full motion.
+  const page = await browser.newPage({viewport: {width: 1440, height: 900}});
+  await page.goto(URL, {waitUntil: 'networkidle'});
+  await page.screenshot({path: `${SCRATCH}/shot-hero.png`});
+
+  // Goal 4: hero and card respond to the pointer.
+  await page.mouse.move(200, 200);
+  await page.mouse.move(1200, 700, {steps: 5});
+  await wait(200);
+  const heroMx = await page.$eval('header[class*="hero"]', (el) => el.style.getPropertyValue('--mx'));
+  if (!heroMx || heroMx === '0.5000') fail(`hero --mx did not change (${heroMx})`);
+
+  // Goal 1: chapters advance in order, sky color changes.
+  const story = await page.$('#day');
+  const box = await page.evaluate(() => {
+    const el = document.getElementById('day');
+    return {top: el.getBoundingClientRect().top + window.scrollY, height: el.offsetHeight};
+  });
+  const seen = [];
+  const skies = [];
+  for (let i = 0; i < 5; i++) {
+    const y = box.top + (box.height - 900) * ((i + 0.3) / 5);
+    await page.evaluate((y) => window.scrollTo(0, y), y);
+    await wait(700);
+    const name = await page.$eval('#day li[aria-current="step"] h3', (el) => el.firstChild.textContent.trim());
+    const sky = await page.$eval('#day > div', (el) => getComputedStyle(el).backgroundImage);
+    seen.push(name);
+    skies.push(sky);
+    await page.screenshot({path: `${SCRATCH}/shot-day-${i}.png`});
+    // Goal 2: in Maghrib, scroll to the end of the chapter and check the notifications.
+    if (name === 'Maghrib') {
+      await page.evaluate((y) => window.scrollTo(0, y), box.top + (box.height - 900) * (3.75 / 5));
+      await wait(700);
+      const shown = await page.$$eval('#day [style*="--k"]', (els) => els.filter((el) => Number(getComputedStyle(el).opacity) > 0.9).length);
+      if (shown < 4) fail(`only ${shown} of the Maghrib notifications visible`);
+      await page.screenshot({path: `${SCRATCH}/shot-day-maghrib.png`});
+    }
+  }
+  if (seen.join() !== 'Fajr,Dhuhr,Asr,Maghrib,Isha') fail(`chapters seen: ${seen.join()}`);
+  if (skies[0] === skies[4]) fail('sky did not change between Fajr and Isha');
+  void story;
+
+  // Goal 3: frame straightens, video loads.
+  const appTop = await page.evaluate(() => document.getElementById('app').getBoundingClientRect().top + window.scrollY);
+  await page.evaluate((y) => window.scrollTo(0, y - 850), appTop);
+  await wait(500);
+  const t1 = await page.$eval('#app video', (v) => getComputedStyle(v.parentElement).transform);
+  await page.evaluate((y) => window.scrollTo(0, y - 100), appTop);
+  await wait(500);
+  const t2 = await page.$eval('#app video', (v) => getComputedStyle(v.parentElement).transform);
+  if (t1 === t2) fail('showcase frame transform did not change with scroll');
+  await page.evaluate((y) => window.scrollTo(0, y + 200), appTop);
+  await page.waitForFunction(() => document.querySelector('#app video').readyState >= 2, null, {timeout: 20000}).catch(() => fail('video never reached readyState 2'));
+  await page.screenshot({path: `${SCRATCH}/shot-app.png`});
+
+  // Goal 4: card glow follows the pointer.
+  await page.locator('#features article').first().scrollIntoViewIfNeeded();
+  await wait(1200);
+  const card = await page.locator('#features article').first().boundingBox();
+  await page.mouse.move(card.x + 10, card.y + 10);
+  await page.mouse.move(card.x + card.width - 10, card.y + card.height - 10, {steps: 4});
+  await wait(200);
+  const cardMx = await page.$eval('#features article', (el) => el.style.getPropertyValue('--mx'));
+  if (!cardMx || Number(cardMx) < 0.8) fail(`card --mx did not follow the pointer (${cardMx})`);
+  await page.screenshot({path: `${SCRATCH}/shot-features.png`});
+
+  // Goal 6: reduced motion shows every chapter without scrolling the stage.
+  const calm = await browser.newPage({viewport: {width: 1440, height: 900}, reducedMotion: 'reduce'});
+  await calm.goto(URL, {waitUntil: 'networkidle'});
+  const visible = await calm.$$eval('#day ol li h3', (els) => els.filter((el) => getComputedStyle(el.closest('li')).visibility === 'visible' && Number(getComputedStyle(el.closest('li')).opacity) === 1).length);
+  if (visible < 5) fail(`reduced motion: only ${visible} chapters visible`);
+  const dayHeight = await calm.$eval('#day', (el) => el.offsetHeight);
+  if (dayHeight > 900 * 3) fail(`reduced motion: story still ${dayHeight}px tall`);
+  await calm.screenshot({path: `${SCRATCH}/shot-reduced.png`, fullPage: true});
+
+  await browser.close();
+  if (!process.exitCode) console.log('PASS: all landing checks');
+} finally {
+  process.kill(-server.pid);
+}
+```
+
+- [ ] Step 10: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [ ] Step 11: Commit (repo files only): `feat: rebuild the landing page as a story of one prayer day`
