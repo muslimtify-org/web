@@ -60,6 +60,9 @@ const toastsFor = (name: string, time: string) => [
   {at: time, title: `Prayer Time: ${name}`, body: `It's time for ${name} prayer`},
 ];
 
+// Where each notification arrives, as a fraction of its chapter's scroll.
+const ARRIVALS = [0.08, 0.24, 0.4, 0.56];
+
 // The sun's height over the day, drawn as one cosine around solar noon.
 const SKY = {w: 960, h: 420, horizon: 300, amp: 200, noon: 11.8};
 const END_HOUR = 21;
@@ -135,33 +138,29 @@ export default function DayStory(): ReactNode {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const starsRef = useRef<HTMLDivElement>(null);
-  const toastsRef = useRef<HTMLDivElement>(null);
   const sunRef = useRef<SVGGElement>(null);
-  const last = useRef({sky: '', night: '', local: '', sun: ''});
+  const last = useRef({sky: '', night: '', sun: ''});
   const [chapter, setChapter] = useState(0);
+  const [arrived, setArrived] = useState(0);
   const logo = useBaseUrl('/img/muslimtify-navbar.png');
 
   const onProgress = useCallback((p: number) => {
     const s = sunAt(p);
     setChapter(s.chapter);
+    setArrived(ARRIVALS.filter((at) => s.local >= at).length);
     const stage = stageRef.current;
     const stars = starsRef.current;
-    const toasts = toastsRef.current;
     const sun = sunRef.current;
-    if (!stage || !stars || !toasts || !sun) return;
+    if (!stage || !stars || !sun) return;
     const prev = last.current;
     const [top, bottom] = skyAt(s.hour);
     const sky = `linear-gradient(to bottom, ${top}, ${bottom})`;
     const night = clamp01((-altitude(s.hour) - 0.05) * 4).toFixed(2);
-    // The last notification is fully shown at 0.66 (see .toast --show), so
-    // stop changing --local past 0.7 and the write is skipped.
-    const local = Math.min(s.local, 0.7).toFixed(2);
     const sunAttr = sunTransform(s.hour);
     if (sky !== prev.sky) stage.style.backgroundImage = sky;
     if (night !== prev.night) stars.style.opacity = night;
-    if (local !== prev.local) toasts.style.setProperty('--local', local);
     if (sunAttr !== prev.sun) sun.setAttribute('transform', sunAttr);
-    last.current = {sky, night, local, sun: sunAttr};
+    last.current = {sky, night, sun: sunAttr};
   }, []);
   useScrollProgress(sectionRef, 'through', onProgress);
 
@@ -236,11 +235,12 @@ export default function DayStory(): ReactNode {
           </div>
         </div>
 
-        <div ref={toastsRef} className={styles.toasts} data-show="true">
+        <div className={styles.toasts} data-show="true">
           {toastsFor(PRAYERS[chapter].name, PRAYERS[chapter].time).map((t, k) => (
             <div
               key={`${chapter}-${t.at}`}
               className={styles.toast}
+              data-in={k < arrived}
               style={{'--k': k} as CSSProperties}>
               <img src={logo} alt="" width={32} height={36} />
               <div>
