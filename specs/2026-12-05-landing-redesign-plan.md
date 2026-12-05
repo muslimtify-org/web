@@ -2927,7 +2927,7 @@ Three user-facing changes (spec goal 10). The finale's grid of methods becomes o
 - Modify: `src/components/WorldStory/index.tsx`
 - Modify: `src/components/WorldStory/styles.module.css`
 
-- [ ] Step 1: In `src/components/WorldStory/index.tsx`, insert this block immediately before the line `export default function WorldStory(): ReactNode {`:
+- [x] Step 1: In `src/components/WorldStory/index.tsx`, insert this block immediately before the line `export default function WorldStory(): ReactNode {`:
 
 ```tsx
 // The marquee holds the cards twice, so one copy's width is a seamless loop.
@@ -2939,7 +2939,7 @@ function wrapSlide(m: HTMLElement, x: number): number {
 
 ```
 
-- [ ] Step 2: In `src/components/WorldStory/index.tsx`, after the line `  const spin = useRef(0);` add:
+- [x] Step 2: In `src/components/WorldStory/index.tsx`, after the line `  const spin = useRef(0);` add:
 
 ```tsx
   const marqueeRef = useRef<HTMLDivElement>(null);
@@ -2948,7 +2948,7 @@ function wrapSlide(m: HTMLElement, x: number): number {
   const drag = useRef<{x: number; left: number} | null>(null);
 ```
 
-- [ ] Step 3: In `src/components/WorldStory/index.tsx`, replace:
+- [x] Step 3: In `src/components/WorldStory/index.tsx`, replace:
 
 ```tsx
     const tick = (now: number) => {
@@ -2976,7 +2976,7 @@ with:
     };
 ```
 
-- [ ] Step 4: In `src/components/WorldStory/index.tsx`, replace the finale list item, from the line `            <li` directly above `              className={`${styles.stop} ${styles.finale}`}` through the `            </li>` directly above `          </ol>`, with:
+- [x] Step 4: In `src/components/WorldStory/index.tsx`, replace the finale list item, from the line `            <li` directly above `              className={`${styles.stop} ${styles.finale}`}` through the `            </li>` directly above `          </ol>`, with:
 
 ```tsx
             <li
@@ -3046,11 +3046,11 @@ with:
             </li>
 ```
 
-- [ ] Step 5: In `src/components/WorldStory/index.tsx`, change `<ol className={styles.rail} aria-hidden="true">` to `<ol className={styles.rail} aria-hidden="true" data-hidden={phase === STOPS.length}>`.
+- [x] Step 5: In `src/components/WorldStory/index.tsx`, change `<ol className={styles.rail} aria-hidden="true">` to `<ol className={styles.rail} aria-hidden="true" data-hidden={phase === STOPS.length}>`.
 
-- [ ] Step 6: In `src/components/WorldStory/styles.module.css`, replace every occurrence of the line `  background: var(--mt-card);` with `  background: linear-gradient(var(--mt-card), var(--mt-card)), var(--mt-abyss);`
+- [x] Step 6: In `src/components/WorldStory/styles.module.css`, replace every occurrence of the line `  background: var(--mt-card);` with `  background: linear-gradient(var(--mt-card), var(--mt-card)), var(--mt-abyss);`
 
-- [ ] Step 7: In `src/components/WorldStory/styles.module.css`, replace everything from the line `/* The finale sits under the zoomed-out globe and lists every method. */` through the `.deg { color: var(--mt-muted); }` rule (the first `.deg` rule in the file, outside any media query) with:
+- [x] Step 7: In `src/components/WorldStory/styles.module.css`, replace everything from the line `/* The finale sits under the zoomed-out globe and lists every method. */` through the `.deg { color: var(--mt-muted); }` rule (the first `.deg` rule in the file, outside any media query) with:
 
 ```css
 /* The finale sits under the zoomed-out globe: a sliding row of every method. */
@@ -3127,7 +3127,7 @@ with:
 }
 ```
 
-- [ ] Step 8: In `src/components/WorldStory/styles.module.css`, immediately after the rule `.rail li[data-active='true'] { ... }`, add:
+- [x] Step 8: In `src/components/WorldStory/styles.module.css`, immediately after the rule `.rail li[data-active='true'] { ... }`, add:
 
 ```css
 .rail {
@@ -3138,7 +3138,7 @@ with:
 }
 ```
 
-- [ ] Step 9: In `src/components/WorldStory/styles.module.css`, inside `@media (max-width: 860px)`, replace:
+- [x] Step 9: In `src/components/WorldStory/styles.module.css`, inside `@media (max-width: 860px)`, replace:
 
 ```css
   .methods {
@@ -3158,7 +3158,7 @@ with:
   }
 ```
 
-- [ ] Step 10: In `src/components/WorldStory/styles.module.css`, inside `@media (prefers-reduced-motion: reduce)`, add:
+- [x] Step 10: In `src/components/WorldStory/styles.module.css`, inside `@media (prefers-reduced-motion: reduce)`, add:
 
 ```css
   .marquee {
@@ -3175,9 +3175,9 @@ with:
   }
 ```
 
-- [ ] Step 11: Run `npm run typecheck`
-- [ ] Step 12: Run `npm run build`
-- [ ] Step 13: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
-- [ ] Step 14: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
-- [ ] Step 15: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
-- [ ] Step 16: Commit: `feat: slide every standard in a marquee, hide the rail in the finale, make popups opaque`
+- [x] Step 11: Run `npm run typecheck`
+- [x] Step 12: Run `npm run build`
+- [x] Step 13: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [x] Step 14: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [x] Step 15: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [x] Step 16: Commit: `feat: slide every standard in a marquee, hide the rail in the finale, make popups opaque`
