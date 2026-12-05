@@ -27,6 +27,32 @@ const STOPS: Stop[] = [
   {country: 'Pakistan', city: 'Karachi', lat: 24.86, lon: 67.0, key: 'karachi', method: 'Univ. of Islamic Sciences, Karachi', fajr: '18°', isha: '18°'},
 ];
 
+// Every method Muslimtify ships, from docs/calculation-methods.md: key, organization, Fajr, Isha.
+const METHODS: [string, string, string, string][] = [
+  ['mwl', 'Muslim World League', '18°', '17°'],
+  ['makkah', 'Umm al-Qura, Makkah', '18.5°', '90 min'],
+  ['isna', 'ISNA (North America)', '15°', '15°'],
+  ['egypt', 'Egyptian General Authority', '19.5°', '17.5°'],
+  ['karachi', 'Univ. of Islamic Sciences, Karachi', '18°', '18°'],
+  ['turkey', 'Diyanet, Turkey', '18°', '17°'],
+  ['singapore', 'MUIS, Singapore', '20°', '18°'],
+  ['jakim', 'JAKIM, Malaysia', '20°', '18°'],
+  ['kemenag', 'Kemenag, Indonesia', '20°', '18°'],
+  ['france', 'UOIF, France', '12°', '12°'],
+  ['russia', 'Spiritual Administration, Russia', '16°', '15°'],
+  ['dubai', 'GAIAE, Dubai', '18.2°', '18.2°'],
+  ['qatar', 'Ministry of Awqaf, Qatar', '18°', '90 min'],
+  ['kuwait', 'Ministry of Awqaf, Kuwait', '18°', '17.5°'],
+  ['jordan', 'Ministry of Awqaf, Jordan', '18°', '18°'],
+  ['gulf', 'Gulf Region (general)', '19.5°', '90 min'],
+  ['tunisia', 'Ministry of Religious Affairs, Tunisia', '18°', '18°'],
+  ['algeria', 'Ministry of Religious Affairs, Algeria', '18°', '17°'],
+  ['morocco', 'Ministry of Habous, Morocco', '19°', '17°'],
+  ['portugal', 'Comunidade Islamica de Lisboa', '18°', '77 min'],
+  ['moonsighting', 'Moonsighting Committee', '18°', '18°'],
+];
+const VISITED = new Set(STOPS.map((s) => s.key));
+
 // Seven stops, then the finale.
 const PHASES = STOPS.length + 1;
 const RAD = Math.PI / 180;
@@ -84,7 +110,7 @@ export function sceneAt(p: number) {
 
 type Palette = {gold: string; star: string; moon: string; deep: string; abyss: string};
 
-function draw(canvas: HTMLCanvasElement, palette: Palette, p: number): void {
+function draw(canvas: HTMLCanvasElement, palette: Palette, p: number, spin = 0): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -97,10 +123,13 @@ function draw(canvas: HTMLCanvasElement, palette: Palette, p: number): void {
   ctx.clearRect(0, 0, size, size);
   const scene = sceneAt(p);
   const finale = scene.phase === STOPS.length;
-  const r = size * 0.4;
+  // The finale zooms the globe out and lifts it to make room for every method.
+  const zoom = finale ? smoothstep(0, 0.35, clamp01(p) * PHASES - (PHASES - 1)) : 0;
+  const r = size * 0.4 * (1 - 0.45 * zoom);
   const c = size / 2;
+  const cy = c - size * 0.27 * zoom;
   const lat0 = scene.center[0] * RAD;
-  const lon0 = scene.center[1] * RAD;
+  const lon0 = (scene.center[1] + (finale ? spin : 0)) * RAD;
   const sin0 = Math.sin(lat0);
   const cos0 = Math.cos(lat0);
   // Orthographic projection. Returns null for the far side of the globe.
@@ -110,18 +139,18 @@ function draw(canvas: HTMLCanvasElement, palette: Palette, p: number): void {
     if (cosC <= 0 && lift === 1) return null;
     return {
       x: c + r * lift * cosLat * Math.sin(dl),
-      y: c - r * lift * (cos0 * sinLat - sin0 * cosLat * Math.cos(dl)),
+      y: cy - r * lift * (cos0 * sinLat - sin0 * cosLat * Math.cos(dl)),
       depth: cosC,
     };
   };
 
   // Sphere.
-  const sphere = ctx.createRadialGradient(c - r * 0.3, c - r * 0.35, r * 0.1, c, c, r);
+  const sphere = ctx.createRadialGradient(c - r * 0.3, cy - r * 0.35, r * 0.1, c, cy, r);
   sphere.addColorStop(0, palette.deep);
   sphere.addColorStop(1, palette.abyss);
   ctx.fillStyle = sphere;
   ctx.beginPath();
-  ctx.arc(c, c, r, 0, 2 * Math.PI);
+  ctx.arc(c, cy, r, 0, 2 * Math.PI);
   ctx.fill();
   ctx.strokeStyle = finale ? palette.gold : palette.star;
   ctx.globalAlpha = finale ? 0.6 : 0.18;
@@ -226,6 +255,7 @@ export default function WorldStory(): ReactNode {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const palette = useRef<Palette | null>(null);
   const progress = useRef(0);
+  const spin = useRef(0);
   const [view, setView] = useState({phase: 0, landed: true});
   const phase = view.phase;
 
@@ -237,7 +267,7 @@ export default function WorldStory(): ReactNode {
       const v = (name: string) => css.getPropertyValue(name).trim();
       palette.current = {gold: v('--mt-gold'), star: v('--mt-star'), moon: v('--mt-moon'), deep: v('--mt-deep'), abyss: v('--mt-abyss')};
     }
-    draw(canvas, palette.current, p);
+    draw(canvas, palette.current, p, spin.current);
   }, []);
 
   const onProgress = useCallback(
@@ -254,12 +284,37 @@ export default function WorldStory(): ReactNode {
 
   // First paint, repaint on resize, and the still frame under reduced motion.
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) progress.current = 0.97;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) progress.current = 0.88;
     const paint = () => render(progress.current);
     paint();
     window.addEventListener('resize', paint);
     return () => window.removeEventListener('resize', paint);
   }, [render]);
+
+  // In the finale the globe turns slowly on its own, only while it is on screen.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || phase !== STOPS.length) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let id = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      if (last) spin.current = (spin.current + (now - last) * 0.006) % 360;
+      last = now;
+      render(progress.current);
+      id = requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(id);
+      last = 0;
+      if (entry.isIntersecting) id = requestAnimationFrame(tick);
+    });
+    io.observe(canvas);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(id);
+    };
+  }, [phase, render]);
 
   return (
     <section ref={sectionRef} className={styles.world} id="world" aria-labelledby="world-title">
@@ -306,10 +361,16 @@ export default function WorldStory(): ReactNode {
                 Everywhere, <span>249 countries</span>
               </p>
               <h3>21 methods, one for every country</h3>
-              <p>
-                Muslimtify reads your country and applies its standard. Check it with{' '}
-                <code>muslimtify method</code>, or choose another from{' '}
-                <code>muslimtify method --list</code>.
+              <ul className={styles.methods}>
+                {METHODS.map(([key, org, fajr, isha]) => (
+                  <li key={key} data-visited={VISITED.has(key)}>
+                    <span className={styles.org}>{org}</span>
+                    <code>{key}</code> <span className={styles.deg}>{fajr} / {isha}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className={styles.auto}>
+                Muslimtify picks yours from your country. See them all with <code>muslimtify method --list</code>.
               </p>
             </li>
           </ol>

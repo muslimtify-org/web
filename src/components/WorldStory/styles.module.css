@@ -97,19 +97,51 @@
     opacity 0.2s ease,
     transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-/* The finale is about the whole globe, so it sits on the center with no tail. */
+/* The finale sits under the zoomed-out globe and lists every method. */
 .finale {
   bottom: auto;
-  top: 50%;
-  transform: translate(-50%, -50%) scale(0.6);
-  transform-origin: 50% 50%;
+  top: 46%;
+  width: min(60rem, calc(100vw - 48px));
+  max-width: none;
+  transform: translateX(-50%) translateY(16px) scale(0.92);
+  transform-origin: 50% 0;
   text-align: center;
 }
 .finale::after {
   display: none;
 }
 .finale[data-active='true'] {
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
+}
+.methods {
+  list-style: none;
+  margin: 4px 0 12px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  text-align: left;
+}
+.methods li {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--mt-card-line);
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--mt-muted);
+}
+.methods li[data-visited='true'] {
+  border-color: var(--mt-gold);
+}
+.org {
+  display: block;
+  color: var(--mt-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.deg {
+  color: var(--mt-muted);
 }
 .where {
   margin: 0;
@@ -187,10 +219,20 @@
   .rail {
     display: none;
   }
+  .methods {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .org,
+  .deg {
+    display: none;
+  }
 }
 
 /* Reduced motion: no sticky stage. The globe holds its finale view and every popup reads as a list. */
 @media (prefers-reduced-motion: reduce) {
+  .finale {
+    grid-column: 1 / -1;
+  }
   .world {
     height: auto;
   }
