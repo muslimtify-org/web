@@ -1,0 +1,229 @@
+import {useCallback, useRef, useState, type CSSProperties, type ReactNode} from 'react';
+import Heading from '@theme/Heading';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import {useScrollProgress} from '@site/src/components/motion';
+import styles from './styles.module.css';
+
+// Sample day from the `muslimtify show` example in docs/command.md.
+const PRAYERS = [
+  {
+    name: 'Fajr',
+    time: '04:31',
+    fact: "Sun below the horizon, at your method's angle",
+    story:
+      'Before the sky turns pale, a quiet reminder. Muslimtify finds true dawn from how far the sun sits below the horizon, using the method your country follows.',
+  },
+  {
+    name: 'Dhuhr',
+    time: '11:50',
+    fact: 'Sun crosses the meridian',
+    story:
+      'Midday, in the middle of work. The notification slides in over whatever you are doing, then gets out of the way.',
+  },
+  {
+    name: 'Asr',
+    time: '15:04',
+    fact: 'A shadow matches its length, plus its noon shadow',
+    story:
+      "The afternoon stretches. Shafi'i or Hanafi, Muslimtify follows the shadow rule of your madzhab.",
+  },
+  {
+    name: 'Maghrib',
+    time: '17:52',
+    fact: 'Sunset',
+    story:
+      'Thirty, fifteen, then five minutes ahead, the reminders arrive. At sunset, the Adhan plays.',
+  },
+  {
+    name: 'Isha',
+    time: '19:01',
+    fact: 'Twilight has faded',
+    story:
+      'Night falls. The daemon keeps counting quietly in the background, and tomorrow begins again.',
+  },
+] as const;
+
+const MAGHRIB = 3;
+
+// Notification text as the daemon writes it (include/notification.h in muslimtify).
+const TOASTS = [
+  {at: '17:22', title: 'Prayer Reminder: Maghrib', body: 'Maghrib prayer in 30 minutes'},
+  {at: '17:37', title: 'Prayer Reminder: Maghrib', body: 'Maghrib prayer in 15 minutes'},
+  {at: '17:47', title: 'Prayer Reminder: Maghrib', body: 'Maghrib prayer in 5 minutes'},
+  {at: '17:52', title: 'Prayer Time: Maghrib', body: "It's time for Maghrib prayer"},
+];
+
+// The sun's height over the day, drawn as one cosine around solar noon.
+const SKY = {w: 960, h: 420, horizon: 300, amp: 200, noon: 11.8};
+const END_HOUR = 21;
+const toHour = (time: string) => {
+  const [h, m] = time.split(':').map(Number);
+  return h + m / 60;
+};
+const HOURS = PRAYERS.map((p) => toHour(p.time));
+const altitude = (hour: number) => Math.cos(((hour - SKY.noon) / 24) * 2 * Math.PI);
+const skyX = (hour: number) => (hour / 24) * SKY.w;
+const skyY = (hour: number) => SKY.horizon - SKY.amp * altitude(hour);
+const ARC_PATH = Array.from({length: 73}, (_, i) => 3 + i / 4)
+  .map((hour, i) => `${i ? 'L' : 'M'}${skyX(hour).toFixed(1)} ${skyY(hour).toFixed(1)}`)
+  .join(' ');
+const HILL_BACK =
+  'M0 300 C 120 270 220 290 320 280 S 520 255 640 278 S 860 268 960 285 L960 420 L0 420 Z';
+const HILL_FRONT =
+  'M0 330 C 140 300 260 325 380 312 S 620 300 740 318 S 900 305 960 315 L960 420 L0 420 Z';
+
+// Sky colors through the day as [hour, top, bottom]. These are the only
+// colors on the landing page outside the --mt-* tokens.
+const SKY_STOPS: [number, string, string][] = [
+  [4.0, '#050a17', '#0a1730'],
+  [5.6, '#13254a', '#8a6f7d'],
+  [7.5, '#1d4a7c', '#a9c6d4'],
+  [12.0, '#1c5a94', '#79b6c9'],
+  [15.5, '#2a5c8c', '#c9c3a4'],
+  [17.6, '#2b2f5e', '#e39a5a'],
+  [18.4, '#141c3d', '#5b3f5a'],
+  [19.5, '#050a17', '#0b1a2e'],
+];
+
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const mix = (a: string, b: string, t: number) => {
+  const ca = rgb(a);
+  const cb = rgb(b);
+  return `rgb(${ca.map((v, i) => Math.round(v + (cb[i] - v) * t)).join(' ')})`;
+};
+
+function skyAt(hour: number): [string, string] {
+  const first = SKY_STOPS[0];
+  const last = SKY_STOPS[SKY_STOPS.length - 1];
+  if (hour <= first[0]) return [first[1], first[2]];
+  if (hour >= last[0]) return [last[1], last[2]];
+  const i = SKY_STOPS.findIndex(([h]) => h > hour);
+  const [h0, top0, bottom0] = SKY_STOPS[i - 1];
+  const [h1, top1, bottom1] = SKY_STOPS[i];
+  const t = (hour - h0) / (h1 - h0);
+  return [mix(top0, top1, t), mix(bottom0, bottom1, t)];
+}
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const smoothstep = (a: number, b: number, v: number) => {
+  const t = clamp01((v - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+
+/** Splits story progress into five equal chapters. The sun rests on each
+ * prayer for the first part of its chapter, then travels to the next. */
+export function sunAt(p: number): {chapter: number; local: number; hour: number} {
+  const scaled = Math.min(clamp01(p) * PRAYERS.length, PRAYERS.length - 1e-6);
+  const chapter = Math.floor(scaled);
+  const local = scaled - chapter;
+  const from = HOURS[chapter];
+  const to = chapter + 1 < HOURS.length ? HOURS[chapter + 1] : END_HOUR;
+  return {chapter, local, hour: from + (to - from) * smoothstep(0.55, 1, local)};
+}
+
+const sunTransform = (hour: number) =>
+  `translate(${skyX(hour).toFixed(1)} ${skyY(hour).toFixed(1)})`;
+
+export default function DayStory(): ReactNode {
+  const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const sunRef = useRef<SVGGElement>(null);
+  const [chapter, setChapter] = useState(0);
+  const logo = useBaseUrl('/img/logo.svg');
+
+  const onProgress = useCallback((p: number) => {
+    const s = sunAt(p);
+    setChapter(s.chapter);
+    const stage = stageRef.current;
+    const sun = sunRef.current;
+    if (!stage || !sun) return;
+    const [top, bottom] = skyAt(s.hour);
+    stage.style.setProperty('--sky-top', top);
+    stage.style.setProperty('--sky-bottom', bottom);
+    stage.style.setProperty('--night', clamp01((-altitude(s.hour) - 0.05) * 4).toFixed(3));
+    stage.style.setProperty('--local', s.local.toFixed(3));
+    sun.setAttribute('transform', sunTransform(s.hour));
+  }, []);
+  useScrollProgress(sectionRef, 'through', onProgress);
+
+  return (
+    <section ref={sectionRef} className={styles.story} id="day" aria-labelledby="day-title">
+      <div ref={stageRef} className={styles.stage} data-chapter={chapter}>
+        <svg
+          className={styles.sky}
+          viewBox={`0 0 ${SKY.w} ${SKY.h}`}
+          preserveAspectRatio="xMidYMax meet"
+          aria-hidden="true">
+          <path className={styles.arc} d={ARC_PATH} />
+          {PRAYERS.map((p, i) => (
+            <circle
+              key={p.name}
+              className={styles.mark}
+              data-active={i === chapter}
+              cx={skyX(HOURS[i])}
+              cy={skyY(HOURS[i])}
+              r="5"
+            />
+          ))}
+          <g ref={sunRef} transform={sunTransform(HOURS[0])}>
+            <circle className={styles.sunGlow} r="46" />
+            <circle className={styles.sun} r="13" />
+          </g>
+          <path className={styles.hillBack} d={HILL_BACK} />
+          <path className={styles.hillFront} d={HILL_FRONT} />
+        </svg>
+
+        <div className={styles.overlay}>
+          <header>
+            <p className={styles.eyebrow}>A day with Muslimtify</p>
+            <Heading as="h2" id="day-title" className={styles.title}>
+              Five prayers, told by the sun
+            </Heading>
+          </header>
+          <ol className={styles.chapters}>
+            {PRAYERS.map((p, i) => (
+              <li
+                key={p.name}
+                className={styles.chapter}
+                data-active={i === chapter}
+                aria-current={i === chapter ? 'step' : undefined}>
+                <p className={styles.fact}>{p.fact}</p>
+                <h3>
+                  {p.name} <time>{p.time}</time>
+                </h3>
+                <p>{p.story}</p>
+              </li>
+            ))}
+          </ol>
+          <div>
+            <ol className={styles.rail} aria-hidden="true">
+              {PRAYERS.map((p, i) => (
+                <li key={p.name} data-active={i === chapter}>
+                  {p.name}
+                </li>
+              ))}
+            </ol>
+            <p className={styles.caption}>
+              A sample day from <code>muslimtify show</code>. Your times depend on your location
+              and calculation method.
+            </p>
+          </div>
+        </div>
+
+        <div className={styles.toasts} data-show={chapter === MAGHRIB}>
+          {TOASTS.map((t, k) => (
+            <div key={t.at} className={styles.toast} style={{'--k': k} as CSSProperties}>
+              <img src={logo} alt="" width={36} height={36} />
+              <div>
+                <strong>{t.title}</strong>
+                <span>{t.body}</span>
+                <span>Time: {PRAYERS[MAGHRIB].time}</span>
+              </div>
+              <time>{t.at}</time>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
