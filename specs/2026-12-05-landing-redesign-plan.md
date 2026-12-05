@@ -2347,11 +2347,11 @@ The user saw four notifications stacked for Fajr and asked for one at a time (sp
 - Modify: `src/components/DayStory/styles.module.css`
 - Modify: `src/components/WorldStory/index.tsx` (Steps 10 and 11)
 
-- [ ] Step 1: In `src/components/DayStory/index.tsx`, on the toast element, change `data-in={k < arrived}` to `data-in={k === arrived - 1}`.
+- [x] Step 1: In `src/components/DayStory/index.tsx`, on the toast element, change `data-in={k < arrived}` to `data-in={k === arrived - 1}`.
 
-- [ ] Step 2: In `src/components/DayStory/styles.module.css`, add `grid-area: 1 / 1;` to the base `.toast` rule (the one outside any media query), and delete the `.toast { grid-area: 1 / 1; }` rule inside `@media (max-width: 760px)`, which is now redundant.
+- [x] Step 2: In `src/components/DayStory/styles.module.css`, add `grid-area: 1 / 1;` to the base `.toast` rule (the one outside any media query), and delete the `.toast { grid-area: 1 / 1; }` rule inside `@media (max-width: 760px)`, which is now redundant.
 
-- [ ] Step 3: In `src/components/DayStory/styles.module.css`, inside the `@media (prefers-reduced-motion: reduce)` block, add:
+- [x] Step 3: In `src/components/DayStory/styles.module.css`, inside the `@media (prefers-reduced-motion: reduce)` block, add:
 
 ```css
   /* One notification per prayer: the prayer time itself. */
@@ -2360,17 +2360,356 @@ The user saw four notifications stacked for Fajr and asked for one at a time (sp
   }
 ```
 
-- [ ] Step 4: Run `npm run typecheck`
-- [ ] Step 5: Run `npm run build`
-- [ ] Step 6: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
-- [ ] Step 7: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
-- [ ] Step 8: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [x] Step 4: Run `npm run typecheck`
+- [x] Step 5: Run `npm run build`
+- [x] Step 6: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [x] Step 7: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [x] Step 8: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
 
 Also in this task, two globe flaws seen in the Task 9 screenshots (spec goal 10): arcs curl outside the sphere near its edge, and the finale turns the globe to the Pacific, which is mostly ocean.
 
 **Also modify:** `src/components/WorldStory/index.tsx`
 
-- [ ] Step 10: In `src/components/WorldStory/index.tsx`, change `if (!pt || pt.depth < -0.05) {` to `if (!pt || pt.depth < 0.1) {`, so a flight path stops just before it reaches the edge of the globe.
+- [x] Step 10: In `src/components/WorldStory/index.tsx`, change `if (!pt || pt.depth < -0.05) {` to `if (!pt || pt.depth < 0.1) {`, so a flight path stops just before it reaches the edge of the globe.
 
-- [ ] Step 11: In `src/components/WorldStory/index.tsx`, in `sceneAt`, change `lon + 140 * local` to `lon - 47 * local`, so the finale settles over Africa, Europe and Asia, centered near 20°E.
-- [ ] Step 12: Commit: `feat: one story notification at a time; fix: keep globe arcs on the sphere and center the finale`
+- [x] Step 11: In `src/components/WorldStory/index.tsx`, in `sceneAt`, change `lon + 140 * local` to `lon - 47 * local`, so the finale settles over Africa, Europe and Asia, centered near 20°E.
+- [x] Step 12: Commit: `feat: one story notification at a time; fix: keep globe arcs on the sphere and center the finale`
+
+### Task 11: Popups pop from the globe → verify: `npm run typecheck` exits 0, `npm run build` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs` exits 0, `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs` exits 0, and `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs` exits 0
+
+**Blocked by:** Task 10
+
+The user wants the globe centered and the standard to pop out of the city when the plane lands (spec goal 10). When the plane has landed, the view is centered on that stop, so the stop always sits at the canvas center. Each popup is therefore anchored above the canvas center and needs no per-frame positioning. While the plane is in the air, no popup shows. Hidden popups use opacity, not visibility, so screen readers still read every stop.
+
+**Files:**
+- Modify: `src/components/WorldStory/index.tsx`
+- Modify: `src/components/WorldStory/styles.module.css`
+
+- [ ] Step 1: In `src/components/WorldStory/index.tsx`, replace the line `  const [phase, setPhase] = useState(0);` with:
+
+```tsx
+  const [view, setView] = useState({phase: 0, landed: true});
+  const phase = view.phase;
+```
+
+- [ ] Step 2: In `src/components/WorldStory/index.tsx`, replace the line `      setPhase(sceneAt(p).phase);` with:
+
+```tsx
+      const scene = sceneAt(p);
+      const landed = scene.t >= 1;
+      setView((v) => (v.phase === scene.phase && v.landed === landed ? v : {phase: scene.phase, landed}));
+```
+
+- [ ] Step 3: In `src/components/WorldStory/index.tsx`, replace everything from the line `  return (` to the end of the file with:
+
+```tsx
+  return (
+    <section ref={sectionRef} className={styles.world} id="world" aria-labelledby="world-title">
+      <div className={styles.stage}>
+        <header className={styles.header}>
+          <p className={styles.eyebrow}>Wherever you pray</p>
+          <Heading as="h2" id="world-title" className={styles.title}>
+            Every country&apos;s own standard
+          </Heading>
+        </header>
+        <div className={styles.globeWrap}>
+          <canvas ref={canvasRef} className={styles.globe} aria-hidden="true" />
+          <ol className={styles.stops}>
+            {STOPS.map((s, i) => (
+              <li
+                key={s.key}
+                className={styles.stop}
+                data-active={i === phase && view.landed}
+                aria-current={i === phase ? 'step' : undefined}>
+                <p className={styles.where}>
+                  {s.city}, <span>{s.country}</span>
+                </p>
+                <h3>{s.method}</h3>
+                <dl className={styles.angles}>
+                  <div>
+                    <dt>Fajr</dt>
+                    <dd>{s.fajr}</dd>
+                  </div>
+                  <div>
+                    <dt>Isha</dt>
+                    <dd>{s.isha}</dd>
+                  </div>
+                </dl>
+                <p className={styles.auto}>
+                  Picked automatically: <code>{s.key}</code>
+                </p>
+              </li>
+            ))}
+            <li
+              className={`${styles.stop} ${styles.finale}`}
+              data-active={phase === STOPS.length}
+              aria-current={phase === STOPS.length ? 'step' : undefined}>
+              <p className={styles.where}>
+                Everywhere, <span>249 countries</span>
+              </p>
+              <h3>21 methods, one for every country</h3>
+              <p>
+                Muslimtify reads your country and applies its standard. Check it with{' '}
+                <code>muslimtify method</code>, or choose another from{' '}
+                <code>muslimtify method --list</code>.
+              </p>
+            </li>
+          </ol>
+        </div>
+        <ol className={styles.rail} aria-hidden="true">
+          {STOPS.map((s, i) => (
+            <li key={s.key} data-active={i === phase}>
+              {s.country}
+            </li>
+          ))}
+          <li data-active={phase === STOPS.length}>All</li>
+        </ol>
+      </div>
+    </section>
+  );
+}
+```
+
+- [ ] Step 4: Replace the whole of `src/components/WorldStory/styles.module.css` with:
+
+```css
+/* Eight phases (seven stops and the finale) over a sticky stage. */
+.world {
+  position: relative;
+  height: 640vh;
+  background: var(--mt-abyss);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  max-width: var(--maxw, 1160px);
+  margin: 0 auto;
+  padding: 84px 24px 24px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 12px;
+}
+.header {
+  text-align: center;
+}
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mt-gold);
+}
+.title {
+  font-size: var(--fs-h2, 2.4rem);
+  line-height: 1.12;
+  margin: 0;
+}
+
+/* The globe fills the canvas to 80% of its width, centered. */
+.globeWrap {
+  position: relative;
+  align-self: center;
+  width: min(100%, calc(100svh - 230px));
+}
+.globe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+/* Popups sit above the canvas center, where the landed stop is drawn. */
+.stops {
+  position: absolute;
+  inset: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+.stop {
+  position: absolute;
+  left: 50%;
+  bottom: calc(50% + 22px);
+  width: max-content;
+  max-width: min(21rem, calc(100vw - 48px));
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--mt-card);
+  border: 1px solid var(--mt-card-line);
+  border-top: 2px solid var(--mt-gold);
+  box-shadow: 0 18px 48px rgba(5, 10, 23, 0.6);
+  text-align: left;
+  opacity: 0;
+  transform: translateX(-50%) translateY(10px) scale(0.6);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.18s ease,
+    transform 0.2s ease;
+}
+/* The tail points down at the city. */
+.stop::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  background: var(--mt-card);
+  border-right: 1px solid var(--mt-card-line);
+  border-bottom: 1px solid var(--mt-card-line);
+  transform: rotate(45deg);
+}
+.stop[data-active='true'] {
+  opacity: 1;
+  transform: translateX(-50%);
+  transition:
+    opacity 0.2s ease,
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* The finale is about the whole globe, so it sits on the center with no tail. */
+.finale {
+  bottom: auto;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.6);
+  transform-origin: 50% 50%;
+  text-align: center;
+}
+.finale::after {
+  display: none;
+}
+.finale[data-active='true'] {
+  transform: translate(-50%, -50%);
+}
+.where {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--mt-foam);
+}
+.where span {
+  color: var(--mt-muted);
+}
+.stop h3 {
+  font-size: 1.3rem;
+  margin: 4px 0 10px;
+}
+.stop p {
+  margin: 0;
+  color: var(--mt-star);
+}
+.angles {
+  display: flex;
+  gap: 24px;
+  margin: 0 0 10px;
+}
+.angles dt {
+  font-size: 0.72rem;
+  color: var(--mt-muted);
+}
+.angles dd {
+  margin: 0;
+  font-family: var(--ifm-heading-font-family);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--mt-gold);
+}
+.stop .auto {
+  font-size: 0.82rem;
+  color: var(--mt-muted);
+}
+.stop code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: 0.95em;
+  color: var(--mt-gold-soft);
+}
+
+.rail {
+  width: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+}
+.rail li {
+  flex: 1;
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 2px solid var(--mt-line);
+  font-size: 0.78rem;
+  color: var(--mt-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rail li[data-active='true'] {
+  color: var(--mt-heading);
+  border-top-color: var(--mt-gold);
+}
+
+@media (max-width: 860px) {
+  .globeWrap {
+    width: min(100%, 62svh);
+  }
+  .rail {
+    display: none;
+  }
+}
+
+/* Reduced motion: no sticky stage. The globe holds its finale view and every popup reads as a list. */
+@media (prefers-reduced-motion: reduce) {
+  .world {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    height: auto;
+  }
+  .globeWrap {
+    width: 100%;
+  }
+  .globe {
+    width: min(100%, 480px);
+    margin: 0 auto;
+  }
+  .stops {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .stop,
+  .finale,
+  .stop[data-active='true'],
+  .finale[data-active='true'] {
+    position: static;
+    width: auto;
+    max-width: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .stop::after {
+    display: none;
+  }
+  .rail {
+    display: none;
+  }
+}
+```
+
+- [ ] Step 5: Run `npm run typecheck`
+- [ ] Step 6: Run `npm run build`
+- [ ] Step 7: Run `node /tmp/claude-1000/s/893278550749/scratchpad/check-landing.mjs`
+- [ ] Step 8: Run `node /tmp/claude-1000/s/893278550749/scratchpad/mobile.mjs`
+- [ ] Step 9: Run `node /tmp/claude-1000/s/893278550749/scratchpad/perf-check.mjs`
+- [ ] Step 10: Commit: `feat: pop each country's standard out of the globe when the plane lands`
