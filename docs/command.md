@@ -129,7 +129,7 @@ isha=00:01
 isha_offset=1
 ```
 
-A prayer the sun never produces on that day, such as Isha during a polar summer, prints as `--:--`.
+A prayer the sun never produces on that day prints as `--:--`. Since **v0.5.0** that can only be Asr, on a few days a year near the polar circle, when the sun stays too low to cast a shadow. See [High latitudes](./calculation-methods.md#high-latitudes).
 
 ## `muslimtify show --next`
 
