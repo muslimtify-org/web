@@ -1,0 +1,67 @@
+---
+title: landing-redesign
+date: 2026-12-05
+status: draft
+---
+
+# landing-redesign: Design
+
+## Problem
+
+The homepage presents Muslimtify as a command-line daemon. Muslimtify now ships a desktop app (`muslimtify-gui`) with a sky dial, week, month and range views, and every setting. The page never shows it. The page is also a static list of sections: it does not tell a story or respond to the reader, so it undersells a product whose whole idea is following the sun through a day.
+
+## Goals
+
+1. **Day story.** A section walks through one day, Fajr to Isha. As the reader scrolls it, a sticky stage changes the sky from pre-dawn to night, a sun or moon marker moves along an arc, and the active chapter (prayer name, time, the sun fact from the app, such as "Sun 20° below") changes. Criterion: in a headless browser at 1440x900, scrolling through the section shows each of the five prayers as the active chapter in order, and the stage's sky color differs between Fajr and Isha.
+2. **Reminder moment.** At least one chapter shows Muslimtify notifications arriving: the 30, 15 and 5 minute reminders and the prayer itself, styled after the real desktop notification. Criterion: the four notification cards are present and become visible as the reader reaches them.
+3. **Desktop app showcase.** A section plays the README demo video (`https://github.com/user-attachments/assets/5616ba47-724f-4d9f-997b-6cc4ec413d5b`) muted, looped and inline inside a window frame. The frame starts tilted and straightens as it scrolls into view, and tilts gently toward the cursor. Criterion: the `<video>` element loads (readyState of at least 2 in the headless check) and its transform changes between two scroll positions.
+4. **Cursor response.** The hero sky content shifts slightly with the pointer, and feature cards show a glow that follows the pointer. Criterion: after a synthetic pointer move, the hero layer's transform and a card's glow position change.
+5. **Same color tokens.** Every new color comes from the existing `--mt-*` tokens in `src/css/custom.css`, or from colors derived inside the day story's sky gradient keyframes. Criterion: no new hex color outside the sky gradient list, by reading the diff.
+6. **Reduced motion.** With `prefers-reduced-motion: reduce`, nothing animates on scroll or pointer, and all story content is readable as a static list. Criterion: the headless check with reduced motion emulated shows all five chapters' text visible without scrolling the stage.
+7. **Build passes.** `npm run typecheck` and `npm run build` pass.
+
+## Non-goals
+
+- Changing the docs or blog pages, the navbar, the footer, or the color tokens themselves.
+- Adding any npm dependency.
+- Changing the install and community sections beyond spacing and the reveal animation.
+- Hosting the video in `static/`.
+
+## Constraints
+
+- Files touched: `src/pages/index.tsx`, `src/pages/index.module.css`, and new files under `src/components/`. The user is the maintainer and approved `src/` edits. `static/`, config and package files stay untouched.
+- No new dependency: motion uses React, `requestAnimationFrame`, `IntersectionObserver` and CSS.
+- The page must render server-side: no `window` access during render.
+- The existing `NightSky` WebGL hero stays.
+- Plain text rules: sentence-case headings, American English.
+- Run limits: at most 3 verify rounds, at most $0 on paid runs.
+
+## Approach
+
+Pushback outcome: no simpler framing. Install and community stay. Hero, story, app showcase and features are rebuilt.
+
+Recommended and chosen: a small in-house scroll hook plus CSS custom properties. One hook, `useScrollProgress(ref)`, returns the 0 to 1 progress of an element through the viewport, updated in one `requestAnimationFrame` per scroll. Components write the progress into a CSS variable (`--p`) and CSS does the rest with `calc()`. A second hook, `usePointer(ref)`, writes the pointer position into `--mx` and `--my` on the element. Both do nothing under reduced motion.
+
+Page story, top to bottom:
+
+1. **Hero.** NightSky, headline, a subtitle that names the desktop app and the command, download and docs buttons. The text block parallaxes with the pointer and fades and lifts as the reader scrolls away.
+2. **A day, told by the sun.** A tall section (about 500vh) with a sticky full-height stage. Stage: a sky whose gradient interpolates through dawn, day, afternoon, dusk and night colors, a horizon with hills, an arc with the five prayer points, and a moving sun marker. Beside it, the active chapter: prayer name, time, the sun fact and one sentence of story. The Maghrib chapter shows the reminder notifications stacking in. Sample times come from the existing `PRAYERS` constant.
+3. **Meet the desktop app.** The demo video in a window frame, a scroll-driven straightening tilt, a cursor tilt, and four short captions: Today (sky dial), Week and month, Preferences, Test with adhan.
+4. **Everything else it does.** The existing six features as cards with a pointer-following glow and a reveal on enter.
+5. **Install** and **Community**, kept, with a reveal on enter.
+
+Components: `src/components/motion.ts` (the two hooks and a `Reveal` wrapper), `src/components/DayStory/` (the story section), `src/components/AppShowcase/` (the video section). `index.tsx` keeps the data, the hero, features, install and community.
+
+## Alternatives considered
+
+- **CSS scroll-driven animations only** (`animation-timeline: view()`). Laziest, no JavaScript. Rejected as the sole mechanism because Firefox support is incomplete, and the story needs discrete chapter state for accessible text, which CSS alone cannot expose.
+- **GSAP ScrollTrigger or Motion.** Easiest pinning and timelines, but it adds a runtime dependency, which the spec forbids and which is a one-way door.
+
+## Testing
+
+- `npm run typecheck` and `npm run build`.
+- A Playwright script outside the repo (scratchpad) serves the build, then at 1440x900: scrolls through the day story and records the active chapter name and the stage background at each step, checks the video readyState and frame transform at two scroll positions, dispatches pointer moves and reads the hero and card CSS variables, and repeats with reduced motion emulated. It saves screenshots for review.
+
+## Open questions
+
+N/A: the run answers questions by `decide` and logs them.
