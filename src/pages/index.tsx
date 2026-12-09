@@ -1,6 +1,6 @@
 import {useRef, useState, type ReactNode} from 'react';
+import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
-import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import NightSky from '@site/src/components/NightSky';
@@ -120,9 +120,9 @@ function Hero() {
       <div className={styles.heroScrim} />
       <div className={styles.wrap}>
         <div className={styles.heroInner}>
-          <p className={styles.eyebrow}>Prayer times for Windows and Linux</p>
           <Heading as="h1" className={styles.heroTitle}>
-            Keep your bearings.
+            <span className={styles.eyebrow}>Muslimtify · Prayer times for Windows and Linux</span>{' '}
+            Keep your bearings.{' '}
             <br />
             <span className={styles.accent}>Never miss a prayer.</span>
           </Heading>
@@ -300,11 +300,13 @@ function Community() {
 }
 
 export default function Home(): ReactNode {
-  const {siteConfig} = useDocusaurusContext();
+  const title = 'Muslimtify | Prayer times for Windows and Linux';
   return (
-    <Layout
-      title={siteConfig.title}
-      description="Prayer times calculated on your own machine, with reminders before every Adhan. A desktop app and a command line for Windows and Linux, with 21 calculation methods.">
+    <Layout description="Prayer times calculated on your own machine, with reminders before every Adhan. A desktop app and a command line for Windows and Linux, with 21 calculation methods.">
+      <Head>
+        <title>{title}</title>
+        <meta property="og:title" content={title} />
+      </Head>
       <main className={styles.landing}>
         <Hero />
         <DayStory />
