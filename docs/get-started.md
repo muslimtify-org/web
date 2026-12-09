@@ -73,6 +73,8 @@ muslimtify-<version>-setup-x64.exe      # Intel / AMD
 muslimtify-<version>-setup-arm64.exe    # ARM
 ```
 
+The Windows installers are signed under the [code signing policy](#code-signing-policy) below.
+
 ### Build from source
 
 Install the build dependencies:
@@ -114,6 +116,23 @@ sudo pacman -S gpsd
 ```
 
 Muslimtify talks to `gpsd` over a socket, so there is no `libgps` dependency and no rebuild is needed. Enable it with `muslimtify location gps on`. On Windows nothing needs installing, but location access must be enabled in Settings.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+Only the Windows installers built by the [release workflow](https://github.com/muslimtify-org/muslimtify/blob/main/.github/workflows/release.yml) from the public source code in [muslimtify-org/muslimtify](https://github.com/muslimtify-org/muslimtify) are signed. Every release is approved by hand before it is signed.
+
+| Role | Members |
+| --- | --- |
+| Committers and reviewers | [rizukirr](https://github.com/rizukirr), [ElanSetiawan](https://github.com/ElanSetiawan) |
+| Approvers | [rizukirr](https://github.com/rizukirr) |
+
+Committers may change the source code directly. Every change from anyone else, such as a pull request, is reviewed by a committer before it is merged. An approver decides whether each release is signed.
+
+### Privacy
+
+Muslimtify collects no data and has no telemetry. Its one network request is the location lookup to `ipinfo.io` described above, which is on by default and can be turned off by setting your location by hand. See the [privacy policy](./privacy.md) for details.
 
 ## Quick start
 
