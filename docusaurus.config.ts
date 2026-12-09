@@ -36,6 +36,44 @@ const config: Config = {
 
   plugins: ['vercel-analytics'],
 
+  headTags: [
+    {
+      tagName: 'script',
+      attributes: {
+        type: 'application/ld+json',
+      },
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebSite',
+            name: 'Muslimtify',
+            alternateName: 'muslimtify.org',
+            url: 'https://www.muslimtify.org/',
+          },
+          {
+            '@type': 'SoftwareApplication',
+            name: 'Muslimtify',
+            applicationCategory: 'UtilitiesApplication',
+            operatingSystem: 'Linux, Windows',
+            url: 'https://www.muslimtify.org/',
+            downloadUrl: 'https://github.com/muslimtify-org/muslimtify/releases/latest',
+            license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'USD',
+            },
+            sameAs: [
+              'https://github.com/muslimtify-org/muslimtify',
+              'https://github.com/muslimtify-org',
+            ],
+          },
+        ],
+      }),
+    },
+  ],
+
   presets: [
     [
       'classic',
@@ -70,6 +108,7 @@ const config: Config = {
     // verify domain ownership for the DocSearch program.
     metadata: [
       {name: 'algolia-site-verification', content: '47740D008E2E0F0D'},
+      {property: 'og:site_name', content: 'Muslimtify'},
     ],
     colorMode: {
       defaultMode: 'dark',
