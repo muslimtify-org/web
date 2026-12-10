@@ -8,7 +8,7 @@ const config: Config = {
   title: 'Muslimtify',
   tagline:
     'A daily prayer notification daemon for Muslims on Windows and Linux, supporting 21 global standard calculation methods, all madzhab, all country.',
-  favicon: 'img/favicon.ico',
+  favicon: 'img/favicon.ico?v=2',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
   future: {
@@ -103,7 +103,7 @@ const config: Config = {
   ],
 
   themeConfig: {
-    image: 'img/muslimtify.png',
+    image: 'img/social-card.jpg',
     // Injected into every page's <head>. Algolia's crawler reads this tag to
     // verify domain ownership for the DocSearch program.
     metadata: [

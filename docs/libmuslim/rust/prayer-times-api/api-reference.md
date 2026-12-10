@@ -289,4 +289,4 @@ The binding exposes what the headers expose and adds no calculation features of 
 | A prayer with no solution yields a non-finite `double` | `Error::NonFiniteResult` |
 | `HighLatMethod` is declared in the header | Not exposed, because `calculate_prayer_times()` never reads it and the high-latitude fallback is fixed to the angle-based rule |
 
-The C reference for the same headers is in the [C API section](../../c/Prayer%20times%20API/api-reference).
+The C reference for the same headers is in the [C API section](../../c/prayer-times-api/api-reference).

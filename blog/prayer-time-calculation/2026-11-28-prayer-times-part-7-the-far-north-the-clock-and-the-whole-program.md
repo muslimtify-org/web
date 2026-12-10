@@ -706,4 +706,4 @@ A prayer time is a sentence in a hadith about the sun. The sun is predictable, s
 
 Everything else is people. The twilight angle is a measurement made by the scholars of each country under their own sky, and the differences between countries are differences of sky, of reading, of precaution and of authority, every one of them traceable to the first generations. The far north is a fatwa about estimation. The clock is a decision by a government. An honest app computes the astronomy exactly, applies the authority's rules and nothing more, gets the clock from a source that knows the law, and says plainly when it is estimating.
 
-That is what [libmuslim](/docs/libmuslim/c/Prayer%20times%20API/overview) tries to do and what Muslimtify shows you on your desktop. If you have read this far you now know every number in it, and where each one came from. Bring a stick.
+That is what [libmuslim](/docs/libmuslim/c/prayer-times-api/overview) tries to do and what Muslimtify shows you on your desktop. If you have read this far you now know every number in it, and where each one came from. Bring a stick.
