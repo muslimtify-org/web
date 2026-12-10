@@ -1,6 +1,7 @@
 ---
 title: Configuration
 sidebar_position: 2
+description: "Configure Muslimtify from the CLI or config.json: location, calculation method, madzhab, reminders, Adhan sound and per-prayer time offsets."
 ---
 
 # Configuration

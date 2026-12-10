@@ -1,6 +1,8 @@
 ---
-title: Quick start
+title: "libmuslim C quick start: prayer times in C"
+sidebar_label: Quick start
 sidebar_position: 2
+description: "Calculate today's prayer times in C with libmuslim's single-header prayertimes.h: a complete example for Jakarta with the KEMENAG method."
 ---
 
 # Quick start

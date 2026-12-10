@@ -138,6 +138,9 @@ function Hero() {
             <Link className={styles.btnGhost} to="#app">
               See the desktop app
             </Link>
+            <Link className={styles.btnGhost} to="/docs/category/libmuslim">
+              Integrate with your app
+            </Link>
           </div>
           <p className={styles.heroNote}>
             Free &amp; open source <span className={styles.dot}>·</span> GPLv3 licensed{' '}

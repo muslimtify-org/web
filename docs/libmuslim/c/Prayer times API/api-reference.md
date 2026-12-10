@@ -1,6 +1,8 @@
 ---
-title: API reference
+title: "libmuslim C prayer times API reference"
+sidebar_label: API reference
 sidebar_position: 3
+description: "Every public type and function in libmuslim's prayertimes.h and timezone.h: calculation methods, madzhab, high-latitude rules and time zones."
 ---
 
 # API reference

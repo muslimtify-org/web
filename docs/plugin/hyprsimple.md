@@ -1,6 +1,7 @@
 ---
 title: Hyprsimple
 sidebar_position: 2
+description: "Show the next prayer on the Hyprsimple bar with the muslimtify-hyprsimple plugin, with a countdown panel and every Muslimtify setting."
 ---
 
 # Hyprsimple plugin

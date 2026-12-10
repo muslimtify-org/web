@@ -1,6 +1,8 @@
 ---
-title: API reference
+title: "libmuslim Dart API reference"
+sidebar_label: API reference
 sidebar_position: 3
+description: "Every public symbol in the libmuslim Dart package: PrayerTimes, CalculationMethod, AsrSchool, CalculationParameters and its errors."
 ---
 
 # API reference
