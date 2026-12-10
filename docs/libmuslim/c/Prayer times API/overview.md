@@ -1,6 +1,8 @@
 ---
-title: Overview
+title: "libmuslim C prayer times library"
+sidebar_label: Overview
 sidebar_position: 1
+description: "libmuslim is a dependency-free, single-header C library that calculates prayer times for any date and place on Earth with 21 calculation methods."
 ---
 
 # libmuslim C API

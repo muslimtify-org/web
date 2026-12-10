@@ -1,6 +1,8 @@
 ---
-title: Overview
+title: "libmuslim for Dart and Flutter"
+sidebar_label: Overview
 sidebar_position: 1
+description: "libmuslim is the official Dart and Flutter package for prayer times, wrapping the libmuslim C library with no FFI code or native setup needed."
 ---
 
 # libmuslim Dart binding

@@ -1,6 +1,8 @@
 ---
-title: Overview
+title: "libmuslim C Hijri calendar library"
+sidebar_label: Overview
 sidebar_position: 1
+description: "hijri.h converts between Gregorian and Hijri dates in C: tabular, astronomical and crescent visibility criteria, plus a registry of authorities."
 ---
 
 # Hijri calendar API

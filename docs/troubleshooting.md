@@ -1,6 +1,7 @@
 ---
 title: Troubleshooting
 sidebar_position: 6
+description: "Fix common Muslimtify problems: missing notifications, an Adhan that will not stop, location and GPS issues, and prayer times off by an hour."
 ---
 
 # Troubleshooting

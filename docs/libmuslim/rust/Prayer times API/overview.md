@@ -1,6 +1,8 @@
 ---
-title: Overview
+title: "libmuslim for Rust"
+sidebar_label: Overview
 sidebar_position: 1
+description: "libmuslim-rs is the official Rust crate for prayer times, a safe wrapper around the libmuslim C library with nothing to install or link by hand."
 ---
 
 # libmuslim Rust binding

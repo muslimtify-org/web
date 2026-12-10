@@ -1,6 +1,8 @@
 ---
-title: API reference
+title: "libmuslim Rust API reference"
+sidebar_label: API reference
 sidebar_position: 3
+description: "Every public item in the libmuslim-rs crate: calculate, its types and errors, and time zone offsets. Full rustdoc is on docs.rs."
 ---
 
 # API reference

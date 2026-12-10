@@ -1,6 +1,8 @@
 ---
-title: Quick start
+title: "libmuslim C quick start: Hijri dates in C"
+sidebar_label: Quick start
 sidebar_position: 2
+description: "Convert Gregorian dates to Hijri dates in C with libmuslim's single-header hijri.h, follow a named authority, and apply announced month starts."
 ---
 
 # Quick start

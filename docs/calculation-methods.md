@@ -1,6 +1,7 @@
 ---
 title: Calculation methods
 sidebar_position: 4
+description: "The 21 prayer time calculation methods Muslimtify supports, their Fajr and Isha angles, Asr madzhab, and how times are kept at high latitudes."
 ---
 
 # Calculation methods

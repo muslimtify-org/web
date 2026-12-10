@@ -1,6 +1,7 @@
 ---
 title: Privacy policy
 sidebar_position: 7
+description: "Muslimtify has no accounts, ads or telemetry. Prayer times are calculated on your computer. What stays local and what reaches the network."
 ---
 
 # Privacy policy

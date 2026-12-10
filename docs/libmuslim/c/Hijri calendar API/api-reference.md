@@ -1,6 +1,8 @@
 ---
-title: API reference
+title: "libmuslim C Hijri calendar API reference"
+sidebar_label: API reference
 sidebar_position: 3
+description: "Every public type and function in libmuslim's hijri.h: tabular conversion, new moon and crescent visibility criteria, and the authority registry."
 ---
 
 # API reference
