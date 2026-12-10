@@ -650,7 +650,7 @@ Finally, open the Kemenag timetable for Jakarta and look at Dhuhr for the same d
 
 ## A note on precision
 
-The code evaluates the sun's position at the start of the day in UTC and uses that for the whole day. The declination changes by at most 0.4° a day, which is harmless for solar noon but can shift a twilight time by about a minute at high latitudes. The production algorithm in [libmuslim](/docs/libmuslim/c/Prayer%20times%20API/overview) recomputes the sun's position at the moment of each prayer. We will do the same from part 3 on, once we have a first estimate to refine.
+The code evaluates the sun's position at the start of the day in UTC and uses that for the whole day. The declination changes by at most 0.4° a day, which is harmless for solar noon but can shift a twilight time by about a minute at high latitudes. The production algorithm in [libmuslim](/docs/libmuslim/c/prayer-times-api/overview) recomputes the sun's position at the moment of each prayer. We will do the same from part 3 on, once we have a first estimate to refine.
 
 ## What to carry into part 3
 

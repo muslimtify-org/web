@@ -1,0 +1,14 @@
+{
+  "redirects": [
+    {
+      "source": "/docs/libmuslim/:lang/Prayer%20times%20API/:page*",
+      "destination": "/docs/libmuslim/:lang/prayer-times-api/:page*",
+      "permanent": true
+    },
+    {
+      "source": "/docs/libmuslim/c/Hijri%20calendar%20API/:page*",
+      "destination": "/docs/libmuslim/c/hijri-calendar-api/:page*",
+      "permanent": true
+    }
+  ]
+}

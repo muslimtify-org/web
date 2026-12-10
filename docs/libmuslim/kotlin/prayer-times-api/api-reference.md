@@ -276,4 +276,4 @@ The binding exposes what `prayertimes.h` exposes and adds no calculation feature
 | `MidnightMode` is a field of `MethodParams` | Not exposed. The header defines a single value and the calculation returns no midnight time |
 | The astronomical constants are `#define`s in the header | Not exposed. They are implementation details of the C algorithm |
 
-The C reference for the same header is in the [C API section](../../c/Prayer%20times%20API/api-reference), and the other bindings are in the [Rust](../../rust/Prayer%20times%20API/api-reference) and [Dart](../../dart/Prayer%20times%20API/api-reference) sections.
+The C reference for the same header is in the [C API section](../../c/prayer-times-api/api-reference), and the other bindings are in the [Rust](../../rust/prayer-times-api/api-reference) and [Dart](../../dart/prayer-times-api/api-reference) sections.

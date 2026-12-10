@@ -103,7 +103,7 @@ const config: Config = {
   ],
 
   themeConfig: {
-    image: 'img/muslimtify.png',
+    image: 'img/social-card.jpg',
     // Injected into every page's <head>. Algolia's crawler reads this tag to
     // verify domain ownership for the DocSearch program.
     metadata: [
