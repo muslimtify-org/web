@@ -8,7 +8,7 @@ const config: Config = {
   title: 'Muslimtify',
   tagline:
     'A daily prayer notification daemon for Muslims on Windows and Linux, supporting 21 global standard calculation methods, all madzhab, all country.',
-  favicon: 'img/favicon.ico',
+  favicon: 'img/favicon.ico?v=2',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
   future: {
