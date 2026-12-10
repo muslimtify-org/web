@@ -135,8 +135,8 @@ function Hero() {
             <Link className={styles.btnPrimary} to="#install">
               ↓ Download
             </Link>
-            <Link className={styles.btnGhost} to="#app">
-              See the desktop app
+            <Link className={styles.btnGhost} to="/docs/">
+              Read docs
             </Link>
             <Link className={styles.btnGhost} to="/docs/category/libmuslim">
               Integrate with your app
