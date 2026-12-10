@@ -1,0 +1,9 @@
+{
+  "label": "Kotlin",
+  "position": 4,
+  "link": {
+    "type": "generated-index",
+    "title": "libmuslim Kotlin API",
+    "description": "Use libmuslim from Kotlin on Android through the prayertimes library on Maven Central, which compiles the C sources into the AAR and exposes an idiomatic java.time API, with no NDK or JNI code of your own. These pages cover setup, a quick-start example, and the complete public API."
+  }
+}
