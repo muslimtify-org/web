@@ -7,7 +7,7 @@ description: "hijri.h converts between Gregorian and Hijri dates in C: tabular, 
 
 # Hijri calendar API
 
-`hijri.h` converts between Gregorian and Hijri dates. It is a single-file C header with no dependency beyond `<math.h>`, and it is independent of `prayertimes.h`. Neither header includes the other. These pages describe `hijri.h` v0.8.0, shipped in libmuslim release `2026.12.03`.
+`hijri.h` converts between Gregorian and Hijri dates. It is a single-file C header with no dependency beyond `<math.h>`, and it is independent of `prayertimes.h`. Neither header includes the other. These pages describe `hijri.h` v0.11.0, shipped in libmuslim release `2026.12.12`.
 
 The Hijri calendar is lunar, so a month begins when the new crescent is first seen. What counts as "seen" is not one rule but several, and different authorities answer it differently. This header does not hide that. It gives you the astronomy, the individual criteria, the raw quantities each criterion thresholds, and a registry of named authorities that records which rule each one is computed from and how well that rule reproduces its calendar. The choice of criterion or authority stays with you.
 
@@ -52,12 +52,16 @@ Use these results to compute, to check, and to explain. Do not present a result 
 | `HIJRI_PREDICATE_CONJUNCTION_AND_MOONSET` | Conjunction before sunset and moonset after sunset |
 | `HIJRI_PREDICATE_GEOCENTRIC_ALTITUDE_5_ELONGATION_8` | Geocentric altitude 5 deg, geocentric elongation 8 deg, as KHGT states them |
 | `HIJRI_PREDICATE_EGYPT_DAR_AL_IFTA` | Moonset after sunset, and 15 h 40 min or more from the conjunction to that moonset |
+| `HIJRI_PREDICATE_YALLOP_A` | Yallop's q above 0.216, his zone A, a crescent easily visible |
+| `HIJRI_PREDICATE_YALLOP_A_OR_B` | Yallop's q above -0.014, his zone A or B, a crescent visible in perfect conditions or better |
 
 MABIMS is the shared criterion of Brunei, Indonesia, Malaysia and Singapore. Wujudul Hilal is the Muhammadiyah rule through the end of 1446 AH. From 1447 AH Muhammadiyah follows KHGT (Kalender Hijriah Global Tunggal), which the registry carries as `HIJRI_AUTHORITY_MUHAMMADIYAH_KHGT`. Selecting Wujudul Hilal for a later date computes the criterion Muhammadiyah used before, not the one it uses now.
 
 `HIJRI_PREDICATE_EGYPT_DAR_AL_IFTA` is the astronomical half of Dar al-Ifta al-Misriyya's fatwa 12825 of 16 June 2016. The fatwa also requires the crescent to be seen, which no calculation can supply.
 
 `HIJRI_PREDICATE_LAG_AT_LEAST_5_MINUTES`, `HIJRI_PREDICATE_ALTITUDE_5_ELONGATION_8` and `HIJRI_PREDICATE_CONJUNCTION_AND_MOONSET` are neutrally named on purpose. They claim no authority and are there for research and comparison.
+
+`HIJRI_PREDICATE_YALLOP_A` and `HIJRI_PREDICATE_YALLOP_A_OR_B`, added in `v0.9.0`, turn Yallop's visibility zones into a yes or no, so a month can start the day after an evening in the zone. The bounds are Yallop's own. Using them to start a month is the library's choice, not his.
 
 There is also `hijri_umm_al_qura_from_gregorian()`, a dedicated Mecca-based policy backed by the published Umm al-Qura table, and standalone implementations of the **Yallop** and **Odeh** visibility models, which grade visibility into zones rather than returning a yes or no.
 
@@ -74,6 +78,12 @@ There is also `hijri_umm_al_qura_from_gregorian()`, a dedicated Mecca-based poli
 | `HIJRI_AUTHORITY_DIYANET` | Global rule, 5 deg altitude and 8 deg elongation | none | 184 of 186 official calendar months |
 | `HIJRI_AUTHORITY_MUHAMMADIYAH_KHGT` | Published table for 1447 to 1492 AH, then a global rule with geocentric 5 deg altitude and 8 deg elongation | none | 552 of 552 published months from the table, 496 of 552 from the rule alone |
 | `HIJRI_AUTHORITY_EGYPT_DAR_AL_IFTA` | Conjunction before sunset and moonset after sunset | Cairo | 93 of 94 announced starts, 13 of them a day early |
+| `HIJRI_AUTHORITY_PAKISTAN_RUET_E_HILAL` | Yallop zone A or B | Islamabad | 33 of 36 announced starts, none a day early |
+| `HIJRI_AUTHORITY_BANGLADESH_MOON_SIGHTING` | Yallop zone A | Dhaka | 36 of 36 announced starts, 1 of them a day early |
+| `HIJRI_AUTHORITY_MOROCCO_HABOUS` | Yallop zone A or B | Agadir | 35 of 36 announced starts, 1 of them a day early |
+| `HIJRI_AUTHORITY_GHANA_CHIEF_IMAM` | MABIMS 2021 | Accra | 18 of 18 announced starts, 1 of them a day early |
+
+For the entries with a reference point, the counts are the starts the rule supports, meaning it allows the month to begin by that day. A start the rule reaches a day early is supported too, so fewer starts than that can land on the exact day.
 
 Brunei is evaluated at Kuala Lumpur because its Taqwim follows the regional calendar, and Bandar Seri Begawan misses two months of that shared calendar.
 
@@ -83,9 +93,20 @@ Brunei is evaluated at Kuala Lumpur because its Taqwim follows the regional cale
 
 `HIJRI_AUTHORITY_EGYPT_DAR_AL_IFTA`, added in `v0.8.0`, computes `HIJRI_PREDICATE_CONJUNCTION_AND_MOONSET` at Cairo, the part of the fatwa Dar al-Ifta's announcements bear out. Against the 94 month starts it announced from Ramadan 1436 to Jumada al-Akhira 1448, the entry gives the announced day on 80, starts 13 a day early and 1 a day late. Dar al-Ifta decides each month by sighting, so pass its announcements to `hijri_authority_from_gregorian_announced()` for the dates they cover.
 
+The Pakistan and Bangladesh entries were added in `v0.9.0`, Morocco in `v0.10.0` and Ghana in `v0.11.0`. All four authorities decide each month by sighting and publish no numeric condition, so the rule in each entry is the library's choice, made by scoring it against the Ramadan, Shawwal and Dhu al-Hijjah starts announced from 1436 to 1447 AH.
+
+| Entry | Announced day | Misses |
+| --- | --- | --- |
+| Pakistan | 33 of 36 | 3 a day late |
+| Bangladesh | 35 of 36 | 1 a day early |
+| Morocco | 34 of 36 | 1 a day early, 1 a day late |
+| Ghana | 17 of 18 | 1 a day early |
+
+Ghana's record is thin. Only 18 of its 36 starts could be sourced, two of them Dhu al-Hijjah. For all four, pass the authority's announcements to `hijri_authority_from_gregorian_announced()` for the dates they cover.
+
 ### Which entry a country uses
 
-The header maps countries to entries as follows.
+The header maps countries to entries as follows. Countries without an entry of their own get a recommendation when something in the header gives the announced day on at least 90% of the Ramadan, Shawwal and Dhu al-Hijjah starts sourced for them.
 
 | Country | Entry |
 | --- | --- |
@@ -96,12 +117,24 @@ The header maps countries to entries as follows.
 | Saudi Arabia | `HIJRI_AUTHORITY_UMM_AL_QURA` |
 | Turkey | `HIJRI_AUTHORITY_DIYANET` |
 | Egypt | `HIJRI_AUTHORITY_EGYPT_DAR_AL_IFTA` |
+| Pakistan | `HIJRI_AUTHORITY_PAKISTAN_RUET_E_HILAL` |
+| Bangladesh, India | `HIJRI_AUTHORITY_BANGLADESH_MOON_SIGHTING` |
+| Morocco, Thailand | `HIJRI_AUTHORITY_MOROCCO_HABOUS` |
+| Ghana | `HIJRI_AUTHORITY_GHANA_CHIEF_IMAM` |
 | UAE, Qatar, Kuwait, Bahrain | `HIJRI_AUTHORITY_UMM_AL_QURA`. They follow the Saudi Supreme Court, which now and then starts a month a day after the table |
 | Nigeria, Iraq | `HIJRI_AUTHORITY_UMM_AL_QURA`. Both follow the Saudi Supreme Court. For Iraq, this is the Sunni Endowment |
-| Oman, Jordan | No entry. Measured, and neither Saudi calendar fits |
-| Pakistan, Bangladesh, Afghanistan | No entry. Measured against every calendar in the header, and none fits well enough to recommend |
+| Yemen, Lebanon, Palestine, Chad, Guinea, Uganda, Cote d'Ivoire, Benin, Maldives, Turkmenistan, France, USA | `HIJRI_AUTHORITY_UMM_AL_QURA` |
+| Algeria, Kazakhstan, Kyrgyzstan, Albania, Kosovo, Bosnia and Herzegovina, Russia, Germany | `HIJRI_AUTHORITY_DIYANET` |
+| Uzbekistan | No entry. Use `HIJRI_PREDICATE_LAG_AT_LEAST_5_MINUTES` at Nukus |
 
-For any country, its own announced month starts passed to `hijri_authority_from_gregorian_announced()` take precedence over the entry. The scores behind this mapping are in the libmuslim [README](https://github.com/muslimtify-org/libmuslim/blob/main/README.md).
+Two groups of countries were measured and have no recommendation. Use their announced month starts.
+
+| Result | Countries |
+| --- | --- |
+| No good fit, nothing in the header gives the announced day on 90% of the starts | Oman, Jordan, Afghanistan, Sudan, Senegal, Somalia, Tunisia, Libya, Mauritania, Niger, Tajikistan, Burkina Faso, Gambia, Comoros, Kenya, Cameroon, Philippines, Sri Lanka |
+| Insufficient record, too few announced starts could be sourced | Syria, Mali, Sierra Leone, Djibouti, Ethiopia, Tanzania, UK |
+
+For any country, its own announced month starts passed to `hijri_authority_from_gregorian_announced()` take precedence over the entry. The scores behind this mapping are in libmuslim's [Hijri authorities document](https://github.com/muslimtify-org/libmuslim/blob/main/docs/HIJRI_AUTHORITIES.md#countries-without-their-own-entry).
 
 ## Supported range
 
@@ -161,7 +194,7 @@ Header-only, so there is nothing to build or link beyond the system math library
 curl -LO https://github.com/muslimtify-org/libmuslim/releases/latest/download/hijri.h
 ```
 
-Pin the tag rather than `main`. `main` moves, and a header that silently changes under a vendored copy is the failure this convention exists to avoid. The header's own version, v0.8.0, is separate from the release tag: use the version for compatibility and the tag to pin a download.
+Pin the tag rather than `main`. `main` moves, and a header that silently changes under a vendored copy is the failure this convention exists to avoid. The header's own version, v0.11.0, is separate from the release tag: use the version for compatibility and the tag to pin a download.
 
 Define the implementation macro in **exactly one** translation unit:
 

@@ -77,7 +77,7 @@ curl -LO https://github.com/muslimtify-org/libmuslim/releases/latest/download/ti
 To pin a specific release instead, name the tag:
 
 ```bash
-curl -LO https://github.com/muslimtify-org/libmuslim/releases/download/2026.12.03/prayertimes.h
+curl -LO https://github.com/muslimtify-org/libmuslim/releases/download/2026.12.12/prayertimes.h
 ```
 
 Either form is fine, and neither is `main`. `main` moves under you between
@@ -92,7 +92,7 @@ a vendored file is, read the banner at the top of it. Every release is on the
 [releases page](https://github.com/muslimtify-org/libmuslim/releases).
 
 :::note Tag and header version are different numbers
-The tag is a calendar date. Each header carries its own semantic version in its banner, and they move independently, so `2026.12.03` contains `prayertimes.h` `v0.2.5`, `hijri.h` `v0.8.0` and `timezone.h` `v0.1.2`, while the `2026.08.22` tag carried `prayertimes.h` `v0.2.3`, `hijri.h` `v0.1.1` and `timezone.h` `v0.1.1`. That is expected, not a mismatch. Pin the tag to fetch a file, read the header version to reason about compatibility.
+The tag is a calendar date. Each header carries its own semantic version in its banner, and they move independently, so `2026.12.12` contains `prayertimes.h` `v0.2.5`, `hijri.h` `v0.11.0` and `timezone.h` `v0.1.2`, while the `2026.08.22` tag carried `prayertimes.h` `v0.2.3`, `hijri.h` `v0.1.1` and `timezone.h` `v0.1.1`. That is expected, not a mismatch. Pin the tag to fetch a file, read the header version to reason about compatibility.
 :::
 
 
