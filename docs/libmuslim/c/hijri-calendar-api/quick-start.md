@@ -83,10 +83,10 @@ int main(void) {
             hijri_authority_from_gregorian((HijriAuthority)a, 2026, 7, 27, &date);
 
         if (status == HIJRI_AUTHORITY_UNRESOLVED) {
-            printf("%-28s  unresolved\n", e->name);
+            printf("%-35s  unresolved\n", e->name);
             continue;
         }
-        printf("%-28s  %04d-%02d-%02d AH  %s  (%d of %d)\n", e->name,
+        printf("%-35s  %04d-%02d-%02d AH  %s  (%d of %d)\n", e->name,
                date.year, date.month, date.day,
                status == HIJRI_AUTHORITY_IN_RULE_PERIOD ? "in rule period"
                                                         : "outside rule period",
@@ -97,22 +97,26 @@ int main(void) {
 ```
 
 ```text
-Kemenag RI, Indonesia         1448-02-12 AH  in rule period  (33 of 37)
-JAKIM, Malaysia               1448-02-12 AH  in rule period  (37 of 37)
-MUIS, Singapore               1448-02-12 AH  in rule period  (27 of 27)
-KHEU, Brunei Darussalam       1448-02-12 AH  in rule period  (27 of 27)
-Umm al-Qura, Saudi Arabia     1448-02-13 AH  in rule period  (198 of 198)
-Muhammadiyah, wujudul hilal   1448-02-12 AH  outside rule period  (12 of 12)
-Diyanet, Turkey               1448-02-13 AH  in rule period  (184 of 186)
-Muhammadiyah, KHGT            1448-02-13 AH  in rule period  (552 of 552)
-Dar al-Ifta, Egypt            1448-02-13 AH  in rule period  (93 of 94)
+Kemenag RI, Indonesia                1448-02-12 AH  in rule period  (33 of 37)
+JAKIM, Malaysia                      1448-02-12 AH  in rule period  (37 of 37)
+MUIS, Singapore                      1448-02-12 AH  in rule period  (27 of 27)
+KHEU, Brunei Darussalam              1448-02-12 AH  in rule period  (27 of 27)
+Umm al-Qura, Saudi Arabia            1448-02-13 AH  in rule period  (198 of 198)
+Muhammadiyah, wujudul hilal          1448-02-12 AH  outside rule period  (12 of 12)
+Diyanet, Turkey                      1448-02-13 AH  in rule period  (184 of 186)
+Muhammadiyah, KHGT                   1448-02-13 AH  in rule period  (552 of 552)
+Dar al-Ifta, Egypt                   1448-02-13 AH  in rule period  (93 of 94)
+Ruet-e-Hilal, Pakistan               1448-02-12 AH  in rule period  (33 of 36)
+Moon Sighting Committee, Bangladesh  1448-02-12 AH  in rule period  (36 of 36)
+Ministry of Habous, Morocco          1448-02-12 AH  in rule period  (35 of 36)
+National Chief Imam, Ghana           1448-02-12 AH  in rule period  (18 of 18)
 ```
 
 In a real application you would call `hijri_authority_from_gregorian()` once, with the one authority your users follow. The loop is here to show the spread.
 
 Read the status before the date. `HIJRI_AUTHORITY_OUTSIDE_RULE_PERIOD` still fills the date, but it says the library has no source for the entry's rule governing that day. Muhammadiyah's Wujudul Hilal entry ends with 1446 AH, so for this date it computes the criterion Muhammadiyah used before it moved to KHGT, not the one it uses now. `HIJRI_AUTHORITY_UNRESOLVED` leaves the date untouched.
 
-The last column is the entry's own record, `validated_supported` of `validated_total` month starts reproduced. A high ratio over a short record is still a short record, so read the total before trusting the ratio.
+The last column is the entry's own record, `validated_supported` of `validated_total` month starts reproduced. For an entry evaluated at one point, a start its rule reaches a day early counts too, so the [overview](./overview#authorities-included) lists early starts separately. A high ratio over a short record is still a short record, so read the total before trusting the ratio.
 
 ## Applying announced month starts
 

@@ -7,7 +7,7 @@ description: "Every public type and function in libmuslim's hijri.h: tabular con
 
 # API reference
 
-Every public type and function in `hijri.h` v0.8.0. All angles are in degrees, all distances as noted per field, and all instants are Julian Days unless a name says otherwise.
+Every public type and function in `hijri.h` v0.11.0. All angles are in degrees, all distances as noted per field, and all instants are Julian Days unless a name says otherwise.
 
 ## Configuration macros
 
@@ -101,6 +101,23 @@ Pass the convention that matches the criterion you are evaluating. Mixing a Keme
 ## Sun and Moon positions
 
 ```c
+typedef struct {
+    double apparent_longitude_deg;    /* geocentric ecliptic longitude */
+    double right_ascension_deg;
+    double declination_deg;
+    double distance_au;
+    double obliquity_deg;             /* true obliquity of the ecliptic */
+} HijriSunPosition;
+
+typedef struct {
+    double geocentric_longitude_deg;
+    double geocentric_latitude_deg;
+    double distance_km;
+    double right_ascension_deg;
+    double declination_deg;
+    double horizontal_parallax_deg;   /* geocentric horizontal parallax */
+} HijriMoonPosition;
+
 HijriSunPosition  hijri_sun_position(double jd_tt);
 HijriMoonPosition hijri_moon_position(double jd_tt);
 void hijri_moon_topocentric(const HijriMoonPosition *geo, double jd_ut,
@@ -191,8 +208,11 @@ HijriEveningParameters hijri_compute_evening_parameters(
 | `lag_time_minutes` | Moonset minus sunset |
 | `conjunction_before_sunset` | 0 or 1 |
 | `moonset_after_sunset` | 0 or 1 |
+| `yallop_q` | Yallop's q at his best time, since `v0.9.0` |
 
 When `sunset_status` is not `HIJRI_EVENT_OK` the struct comes back early, with the remaining fields left at `NAN` or 0.
+
+`yallop_q` is computed from this call's own sunset and moonset, at sunset plus 4/9 of the lag. It equals the `q` of `hijri_yallop_evaluate_evening()` when `conv` is `HIJRI_SUNSET_CONVENTION_ASTRONOMICAL`, and it is `NAN` unless both `sunset_status` and `moonset_status` are `HIJRI_EVENT_OK`.
 
 The altitude fields differ in ways that matter. A criterion written for the upper limb cannot be evaluated with the center altitude and vice versa. The gap is about 0.83 deg, since it carries the Moon's semidiameter, refraction at the horizon and parallax together, which is larger than several of the thresholds below. Measured at Jakarta on one evening, the center sits at -1.70 deg while the upper limb sits at -0.87 deg.
 
@@ -211,7 +231,9 @@ typedef enum {
     HIJRI_PREDICATE_ALTITUDE_5_ELONGATION_8,
     HIJRI_PREDICATE_CONJUNCTION_AND_MOONSET,
     HIJRI_PREDICATE_GEOCENTRIC_ALTITUDE_5_ELONGATION_8,
-    HIJRI_PREDICATE_EGYPT_DAR_AL_IFTA
+    HIJRI_PREDICATE_EGYPT_DAR_AL_IFTA,
+    HIJRI_PREDICATE_YALLOP_A,
+    HIJRI_PREDICATE_YALLOP_A_OR_B
 } HijriLocalPredicate;
 
 int hijri_local_predicate_evaluate(HijriLocalPredicate predicate,
@@ -232,11 +254,15 @@ Returns 1 if the criterion passes. The published thresholds are exposed as macro
 #define HIJRI_RESEARCH_ELONGATION_DEG      8.0
 #define HIJRI_EGYPT_LAG_MINUTES            0.0
 #define HIJRI_EGYPT_AGE_AT_MOONSET_HOURS   (15.0 + 40.0 / 60.0)
+#define HIJRI_YALLOP_ZONE_A_Q              0.216
+#define HIJRI_YALLOP_ZONE_B_Q              (-0.014)
 ```
 
 `HIJRI_PREDICATE_GEOCENTRIC_ALTITUDE_5_ELONGATION_8` applies the research thresholds with a geocentric altitude, as KHGT states them. `HIJRI_PREDICATE_ALTITUDE_5_ELONGATION_8` is the same pair of thresholds with a topocentric altitude. Both read the geocentric elongation.
 
 `HIJRI_PREDICATE_EGYPT_DAR_AL_IFTA` is Dar al-Ifta al-Misriyya's condition for accepting a sighting in Egypt, from fatwa 12825 of 16 June 2016: the Moon sets after the Sun, and that moonset falls 15 hours 40 minutes or more after the conjunction. The fatwa also requires the crescent to be seen, which no calculation can supply, so this is the astronomical half of the rule only.
+
+`HIJRI_PREDICATE_YALLOP_A` passes when `yallop_q` is above `HIJRI_YALLOP_ZONE_A_Q`, Yallop's zone A, easily visible. `HIJRI_PREDICATE_YALLOP_A_OR_B` passes when it is above `HIJRI_YALLOP_ZONE_B_Q`, zone A or B, visible in perfect conditions or better. Both comparisons are strict, and both fail when `yallop_q` is `NAN`.
 
 ## Decision margins
 
@@ -247,7 +273,8 @@ HijriDecisionMargins hijri_predicate_margins(HijriLocalPredicate predicate,
 typedef enum {
     HIJRI_UNIT_DEGREES,
     HIJRI_UNIT_HOURS,
-    HIJRI_UNIT_MINUTES
+    HIJRI_UNIT_MINUTES,
+    HIJRI_UNIT_NONE      /* a dimensionless value, such as Yallop's q */
 } HijriUnit;
 
 typedef enum {
@@ -258,7 +285,8 @@ typedef enum {
     HIJRI_TERM_MOON_AGE,
     HIJRI_TERM_LAG_TIME,
     HIJRI_TERM_MOON_GEOCENTRIC_ALTITUDE,
-    HIJRI_TERM_MOON_AGE_AT_MOONSET
+    HIJRI_TERM_MOON_AGE_AT_MOONSET,
+    HIJRI_TERM_YALLOP_Q
 } HijriDecisionTerm;
 
 typedef struct {
@@ -282,6 +310,8 @@ typedef struct {
 Reports how far each term sits from its own threshold and nothing else. It combines nothing, converts nothing between units, and labels nothing as "near". Terms come in the order the criterion states them. `value` and `margin` are `NAN` when the solver that produces the value did not succeed, and `passes` is then 0.
 
 `HIJRI_TERM_MOON_AGE_AT_MOONSET` is the hours from the relevant conjunction to moonset, `moon_age_hours` plus `lag_time_minutes / 60`. It is `NAN` whenever either input is.
+
+`HIJRI_TERM_YALLOP_Q` is the single term of the two Yallop predicates. Its unit is `HIJRI_UNIT_NONE`.
 
 `strict` is per term rather than global because whether a value exactly on the threshold passes is a convention each criterion states, not a measurement. Singapore's MUIS, for instance, words the MABIMS 2021 thresholds as *exceed*, a strict `>`, while the library evaluates `>=`. That difference only bites at exact equality, but if you need MUIS wording, this field is how you implement it.
 
@@ -337,6 +367,10 @@ typedef enum {
     HIJRI_AUTHORITY_DIYANET,
     HIJRI_AUTHORITY_MUHAMMADIYAH_KHGT,
     HIJRI_AUTHORITY_EGYPT_DAR_AL_IFTA,
+    HIJRI_AUTHORITY_PAKISTAN_RUET_E_HILAL,
+    HIJRI_AUTHORITY_BANGLADESH_MOON_SIGHTING,
+    HIJRI_AUTHORITY_MOROCCO_HABOUS,
+    HIJRI_AUTHORITY_GHANA_CHIEF_IMAM,
     HIJRI_AUTHORITY_COUNT
 } HijriAuthority;
 
@@ -369,6 +403,10 @@ Only authorities with a fixture in the test suite have an entry. An authority mi
 | `HIJRI_AUTHORITY_DIYANET` | Global rule | Altitude 5, elongation 8 | Ankara, not read | from 2021-01-14 |
 | `HIJRI_AUTHORITY_MUHAMMADIYAH_KHGT` | Published table | Geocentric altitude 5, elongation 8, outside the table | Yogyakarta, not read | from 2025-06-26 |
 | `HIJRI_AUTHORITY_EGYPT_DAR_AL_IFTA` | Local predicate | Conjunction and moonset | Cairo | from 2015-06-18 |
+| `HIJRI_AUTHORITY_PAKISTAN_RUET_E_HILAL` | Local predicate | Yallop zone A or B | Islamabad | from 2015-06-19 |
+| `HIJRI_AUTHORITY_BANGLADESH_MOON_SIGHTING` | Local predicate | Yallop zone A | Dhaka | from 2015-06-19 |
+| `HIJRI_AUTHORITY_MOROCCO_HABOUS` | Local predicate | Yallop zone A or B | Agadir | from 2015-06-18 |
+| `HIJRI_AUTHORITY_GHANA_CHIEF_IMAM` | Local predicate | MABIMS 2021 | Accra | from 2015-07-18 |
 
 Brunei is evaluated at Kuala Lumpur, which reproduces Brunei's regional calendar where Bandar Seri Begawan does not. A global-rule entry searches the whole Earth for a point where its predicate passes, so a Diyanet conversion, and a KHGT conversion outside its table, costs about 9 ms. See the [overview](./overview#authorities-included) for what each entry was checked against and which entry each country uses.
 
@@ -410,7 +448,7 @@ typedef struct {
 
 `rule_from` and `rule_until` are the first and last Gregorian dates, inclusive, the library has a source for the rule governing. They err narrow: a date outside them may still have been governed by the rule, and a bound is never guessed.
 
-`validated_supported` of `validated_total` month starts in the validation record are reproduced. The test suite recomputes both from the fixtures and asserts they equal these fields, so they cannot drift from the tests. A high ratio over a short record is still a short record, so read `validated_total` before trusting the ratio. For KHGT, `HIJRI_VALIDATION_PUBLISHED_TABLE` means the table is checked against its fixture, parsed from the same publisher's calendars, which guards against parse errors only.
+`validated_supported` of `validated_total` month starts in the validation record are reproduced. For a local-predicate entry that means supported: the rule allows the month to begin by that day, so a start it reaches a day early counts too. The test suite recomputes both from the fixtures and asserts they equal these fields, so they cannot drift from the tests. A high ratio over a short record is still a short record, so read `validated_total` before trusting the ratio. For KHGT, `HIJRI_VALIDATION_PUBLISHED_TABLE` means the table is checked against its fixture, parsed from the same publisher's calendars, which guards against parse errors only.
 
 ### Status
 
@@ -524,7 +562,7 @@ typedef struct {
 
 Both fixtures are frozen regression baselines. The comparison against the published values ran once, and CI checks the committed fixtures for byte-exact regression.
 
-A zone is not a date. Turning a graded zone into a calendar decision needs an application policy that this header deliberately does not supply.
+A zone is not a date. Turning a graded zone into a calendar decision needs an application policy that these functions deliberately do not supply. `HIJRI_PREDICATE_YALLOP_A` and `HIJRI_PREDICATE_YALLOP_A_OR_B` apply one such policy, where a month starts the day after an evening in the zone.
 
 ## What this header will not do
 

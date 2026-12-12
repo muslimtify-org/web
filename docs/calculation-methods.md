@@ -128,7 +128,7 @@ No major authority publishes a formal, quantified accuracy standard. In practice
 
 - The general jurisprudential consensus is that **±5 minutes** from the "true" time
   is acceptable.
-- A few methods carry a small precautionary *ihtiyat* buffer (Kemenag ±2, Jordan ±5),
+- A few methods carry a small precautionary *ihtiyat* buffer (Kemenag +2 minutes, Jordan +5),
   most apply none.
 - Muslimtify's sunset, which is Maghrib, agrees with a solver validated against NASA JPL's DE440 ephemeris to within **7 seconds** everywhere between 60° N and 60° S, measured over every day of 2025. Closer to the polar circles the sun meets the horizon at a shallow angle, so a tiny difference in its position becomes a larger difference in time, up to about 2 minutes. Either way, the choice of method (its Fajr/Isha angles) has far more effect on the result than the algorithm itself.
 

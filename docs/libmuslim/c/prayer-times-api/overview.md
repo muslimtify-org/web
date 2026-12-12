@@ -12,16 +12,19 @@ reusable C library. It calculates the daily prayer times for any date and
 location on Earth, using 21 international calculation methods, with no external
 dependencies and no network access.
 
-The library ships as two single-file headers:
+These pages cover two of the library's single-file headers:
 
 | Header | Purpose | Dependencies |
 | --- | --- | --- |
-| `prayertimes.h` | Pure astronomy. Turns a date, latitude, longitude and UTC offset into prayer times. | `<math.h>` only. Fully portable. |
+| `prayertimes.h` | Pure astronomy. Turns a date, latitude, longitude and UTC offset into prayer times. | C standard library and libm only. Fully portable. |
 | `timezone.h` | Optional DST-aware helper. Resolves the correct UTC offset for an IANA time zone. | Uses the host OS time zone database (POSIX or Windows). |
 
 `prayertimes.h` is self-contained and portable. `timezone.h` is optional: use it
 only if you want the library to work out the UTC offset for you, otherwise you
 supply the offset yourself.
+
+The third header, `hijri.h`, converts between Gregorian and Hijri dates and is
+documented in the [Hijri calendar API](../hijri-calendar-api/overview.md).
 
 ## Single-header design
 
@@ -77,7 +80,7 @@ curl -LO https://github.com/muslimtify-org/libmuslim/releases/latest/download/ti
 To pin a specific release instead, name the tag:
 
 ```bash
-curl -LO https://github.com/muslimtify-org/libmuslim/releases/download/2026.12.03/prayertimes.h
+curl -LO https://github.com/muslimtify-org/libmuslim/releases/download/2026.12.12/prayertimes.h
 ```
 
 Either form is fine, and neither is `main`. `main` moves under you between
@@ -92,14 +95,14 @@ a vendored file is, read the banner at the top of it. Every release is on the
 [releases page](https://github.com/muslimtify-org/libmuslim/releases).
 
 :::note Tag and header version are different numbers
-The tag is a calendar date. Each header carries its own semantic version in its banner, and they move independently, so `2026.12.03` contains `prayertimes.h` `v0.2.5`, `hijri.h` `v0.8.0` and `timezone.h` `v0.1.2`, while the `2026.08.22` tag carried `prayertimes.h` `v0.2.3`, `hijri.h` `v0.1.1` and `timezone.h` `v0.1.1`. That is expected, not a mismatch. Pin the tag to fetch a file, read the header version to reason about compatibility.
+The tag is a calendar date. Each header carries its own semantic version in its banner, and they move independently, so `2026.12.12` contains `prayertimes.h` `v0.2.5`, `hijri.h` `v0.11.0` and `timezone.h` `v0.1.2`, while the `2026.08.22` tag carried `prayertimes.h` `v0.2.3`, `hijri.h` `v0.1.1` and `timezone.h` `v0.1.1`. That is expected, not a mismatch. Pin the tag to fetch a file, read the header version to reason about compatibility.
 :::
 
 
 Then compile, linking the math library (`-lm`) that `prayertimes.h` needs:
 
 ```bash
-cc your_app.c -lm -o your_app
+cc your_app.c prayertimes.c -lm -o your_app
 ```
 
 ## License
