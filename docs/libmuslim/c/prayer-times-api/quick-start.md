@@ -72,8 +72,8 @@ unit, because it sets a feature-test macro that glibc reads the first time
 includes `<math.h>`, which is enough to lock the setting in. Put `timezone.h`
 first and the order can never be wrong.
 
-Getting this wrong is silent under the default `gnu11` dialect and a compile
-error under `-std=c11`.
+With glibc, the default `gnu11` dialect tolerates the wrong order, and
+`-std=c11` fails to compile.
 :::
 
 ```c title="example_tz.c"
@@ -87,7 +87,8 @@ error under `-std=c11`.
 #include <stdio.h>
 
 int main(void) {
-    time_t when = time(NULL);
+    // Noon UTC on the day being calculated, so daylight saving matches the date.
+    time_t when = (time_t)mt_days_from_civil(2026, 7, 12) * 86400 + 12 * 3600;
     double offset;
     if (parse_timezone_offset("Asia/Jakarta", when, &offset) != 0) {
         fprintf(stderr, "cannot resolve time zone\n");
@@ -104,6 +105,13 @@ int main(void) {
     return 0;
 }
 ```
+
+```text title="Output"
+Dhuhr 12:01
+```
+
+Resolve the offset for the date you are calculating, not for the current moment.
+In a zone with daylight saving the two can differ by an hour.
 
 See the [API reference](./api-reference) for the full list of types and
 functions.

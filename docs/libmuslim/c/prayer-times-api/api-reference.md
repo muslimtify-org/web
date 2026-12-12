@@ -71,14 +71,14 @@ Strategy for high-latitude locations where the Sun may not reach the required de
 
 Since `v0.2.0` this is a property of the calculation method rather than a global fallback. `MethodParams` carries `high_lat_method` and `high_lat_ref`, and `calculate_prayer_times()` reads them.
 
-Every value except `HIGHLAT_NEAREST_LATITUDE` is defined in terms of the interval between sunset and sunrise, so none of them can answer inside the polar circle, where that interval does not exist. `high_lat_ref` supplies a reference latitude for exactly that case, and it is consulted only there.
+Every value except `HIGHLAT_NEAREST_LATITUDE` is defined in terms of the interval between sunset and sunrise, so none of them can answer inside the polar circle, where that interval does not exist. `high_lat_ref` supplies a reference latitude for exactly that case, and the built-in methods consult it only there. `HIGHLAT_NEAREST_LATITUDE` also reads it outside the polar circle, for the share of the night it copies, and no built-in method uses that value.
 
 :::note Every method answers the polar case, and for most that is the library's choice
 `CALC_MOONSIGHTING` carries `HIGHLAT_ONE_SEVENTH` anchored at latitude 60, which its published page states. Every other entry, `CALC_CUSTOM` included, carries `HIGHLAT_ANGLE_BASED` with a reference latitude of 45.
 
-The 45 comes from the Islamic Fiqh Council of the Muslim World League, ninth session (Rajab 1406 AH), which pins that latitude for the zone beyond 66 degrees. Most authorities publish nothing for the polar case, so for them it is the library's choice and not theirs. Scholars give two rules for it, both reasoning from the hadith of al-Dajjal: follow the nearest land where the prayer times can be told apart, the majority position (Permanent Committee fatwa 2769), or follow the timings of Makkah (Dar al-Ifta al-Misriyyah fatwa 2806). Sources on both sides call the choice *ijtihad*, and AMJA fatwa 21730 assigns it to local religious authorities. Tracked as [libmuslim#51](https://github.com/muslimtify-org/libmuslim/issues/51).
+The 45 comes from the Islamic Fiqh Council of the Muslim World League, ninth session (Rajab 1406 AH), which pins that latitude for the zone beyond 66 degrees. Most authorities publish nothing for the polar case, so for them it is the library's choice and not theirs. Scholars give two rules for it, both reasoning from the hadith of al-Dajjal: follow the nearest land where the prayer times can be told apart, the majority position (Permanent Committee fatwa 2769), or follow the timings of Makkah (Dar al-Ifta al-Misriyyah fatwa 2806). Sources on both sides call the choice *ijtihad*, and AMJA fatwa 21730 assigns it to local religious authorities. The decision is recorded in [libmuslim#51](https://github.com/muslimtify-org/libmuslim/issues/51).
 
-Outside the polar circle the reference latitude is never read. Between roughly 48 and 66 degrees fajr and isha follow `high_lat_method`, which for most entries is the angle-based rule, because that is what reproduces the published timetables there.
+Outside the polar circle no built-in method reads the reference latitude. Between roughly 48 and 66 degrees fajr and isha follow `high_lat_method`, which for most entries is the angle-based rule, because that is what reproduces the published timetables there.
 
 A caller whose local authority rules differently keeps the choice. Copy the entry and set `high_lat_ref` to `0` to get non-finite polar times instead of a substitution, or to another latitude:
 
@@ -172,7 +172,7 @@ Calculates all prayer times for the given calendar date and location.
 | `latitude` | Degrees north, negative for south. |
 | `longitude` | Degrees east, negative for west. |
 | `timezone` | UTC offset in hours (for example `7.0` for UTC+7, `-5.0` for UTC-5). Not resolved from a name, supply it directly or use `parse_timezone_offset()`. |
-| `params` | Method parameters, from `method_params_get()` or your own struct. |
+| `params` | Method parameters, from `method_params_get()` or your own struct. Must not be `NULL`, there is no runtime check. |
 
 Returns a `struct PrayerTimes` by value. Times are decimal hours in the local
 time implied by `timezone`.
@@ -193,7 +193,7 @@ modify it.
 CalcMethod method_from_string(const char *name);
 ```
 
-Maps a lowercase string key (such as `"kemenag"`) to its `CalcMethod`. Returns
+Maps a string key (such as `"kemenag"`) to its `CalcMethod`, ignoring ASCII case. Returns
 `CALC_CUSTOM` if `name` is `NULL` or does not match a known key.
 
 #### `method_to_string`
@@ -316,10 +316,10 @@ operating system. Use it only if you do not already know the offset to pass to
 ```
 
 :::caution
-Include `timezone.h` **before** any system `<time.h>` in the translation unit.
+Include `timezone.h` **before any system header** in the translation unit.
 On glibc the UTC-offset field requires a feature-test macro that must be set
-before `<time.h>` is first included, the header sets it for you, but only if
-nothing has pulled in `<time.h>` ahead of it.
+before the first system header is read. The header sets it for you, but only if
+nothing has been included ahead of it.
 :::
 
 Unlike `prayertimes.h`, this header touches the operating system:

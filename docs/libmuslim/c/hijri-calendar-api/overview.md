@@ -44,7 +44,7 @@ Use these results to compute, to check, and to explain. Do not present a result 
 
 | Predicate | Rule |
 | --- | --- |
-| `HIJRI_PREDICATE_MABIMS_1992` | Altitude 2 deg, elongation 3 deg, Moon age 8 hours |
+| `HIJRI_PREDICATE_MABIMS_1992` | Altitude 2 deg, geocentric elongation 3 deg and Moon age 8 hours, all three required |
 | `HIJRI_PREDICATE_MABIMS_2021` | Altitude 3 deg, topocentric elongation 6.4 deg |
 | `HIJRI_PREDICATE_WUJUDUL_HILAL` | Conjunction before sunset and the upper limb above the horizon |
 | `HIJRI_PREDICATE_LAG_AT_LEAST_5_MINUTES` | Moonset at least 5 minutes after sunset |
@@ -178,7 +178,7 @@ The accuracy margin does not vary with latitude at all: between 0 and 2 evenings
 It is the Moon's own period. `hijri_find_moonset()` scans 24 hours from sunset and the Moon sets once per 24h 50m, so roughly one evening in thirty holds no moonset anywhere on Earth, Jakarta and Mecca included. That comes back as `HIJRI_EVENT_NOT_FOUND`, which is a normal result rather than a reserved one.
 :::
 
-So: use the header freely to latitude 60, where better than 96 percent of evenings yield a verdict and the rest are the Moon's period rather than anything geographic. Between 60 and the polar circles expect a growing share of evenings with no answer. Above them expect most evenings to have none, check the status before the value, and decide at the application level what a calendar does when its criterion cannot be evaluated. That last question is open, and it is the same one [libmuslim#51](https://github.com/muslimtify-org/libmuslim/issues/51) asks for prayer times.
+So: use the header freely to latitude 60, where better than 96 percent of evenings yield a verdict and the rest are the Moon's period rather than anything geographic. Between 60 and the polar circles expect a growing share of evenings with no answer. Above them expect most evenings to have none, check the status before the value, and decide at the application level what a calendar does when its criterion cannot be evaluated. This header leaves that last question to you. `prayertimes.h` met the same question for prayer times and answers it with a [reference latitude](../prayer-times-api/api-reference.md#highlatmethod).
 
 ### Longitude and elevation
 

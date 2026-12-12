@@ -12,16 +12,19 @@ reusable C library. It calculates the daily prayer times for any date and
 location on Earth, using 21 international calculation methods, with no external
 dependencies and no network access.
 
-The library ships as two single-file headers:
+These pages cover two of the library's single-file headers:
 
 | Header | Purpose | Dependencies |
 | --- | --- | --- |
-| `prayertimes.h` | Pure astronomy. Turns a date, latitude, longitude and UTC offset into prayer times. | `<math.h>` only. Fully portable. |
+| `prayertimes.h` | Pure astronomy. Turns a date, latitude, longitude and UTC offset into prayer times. | C standard library and libm only. Fully portable. |
 | `timezone.h` | Optional DST-aware helper. Resolves the correct UTC offset for an IANA time zone. | Uses the host OS time zone database (POSIX or Windows). |
 
 `prayertimes.h` is self-contained and portable. `timezone.h` is optional: use it
 only if you want the library to work out the UTC offset for you, otherwise you
 supply the offset yourself.
+
+The third header, `hijri.h`, converts between Gregorian and Hijri dates and is
+documented in the [Hijri calendar API](../hijri-calendar-api/overview.md).
 
 ## Single-header design
 
@@ -99,7 +102,7 @@ The tag is a calendar date. Each header carries its own semantic version in its 
 Then compile, linking the math library (`-lm`) that `prayertimes.h` needs:
 
 ```bash
-cc your_app.c -lm -o your_app
+cc your_app.c prayertimes.c -lm -o your_app
 ```
 
 ## License

@@ -101,6 +101,23 @@ Pass the convention that matches the criterion you are evaluating. Mixing a Keme
 ## Sun and Moon positions
 
 ```c
+typedef struct {
+    double apparent_longitude_deg;    /* geocentric ecliptic longitude */
+    double right_ascension_deg;
+    double declination_deg;
+    double distance_au;
+    double obliquity_deg;             /* true obliquity of the ecliptic */
+} HijriSunPosition;
+
+typedef struct {
+    double geocentric_longitude_deg;
+    double geocentric_latitude_deg;
+    double distance_km;
+    double right_ascension_deg;
+    double declination_deg;
+    double horizontal_parallax_deg;   /* geocentric horizontal parallax */
+} HijriMoonPosition;
+
 HijriSunPosition  hijri_sun_position(double jd_tt);
 HijriMoonPosition hijri_moon_position(double jd_tt);
 void hijri_moon_topocentric(const HijriMoonPosition *geo, double jd_ut,
