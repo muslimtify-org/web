@@ -1,6 +1,9 @@
 ---
 slug: prayer-times-part-6-the-national-standards
 title: "Prayer times, part 6: the national standards"
+description: "What 21 national standards add on top of the angles: extra minutes, fixed Isha times, safety margins and rounding."
+image: /img/blog/prayer-times-part-6.jpg
+series: prayer-time-calculation
 authors:
   - rizukirr
 tags: [muslimtify, prayer-time-calculation]
@@ -22,6 +25,8 @@ import TabItem from '@theme/TabItem';
     the International Astronomical Center on ISNA and the Fiqh Council of North America;
     sorularlaislamiyet.com and praytimes.net documents on Diyanet's temkin history.
 */}
+
+![Twenty-one clocks showing slightly different times](/img/blog/prayer-times-part-6.jpg)
 
 Muslimtify ships 21 calculation methods. [Part 4](/blog/prayer-times-part-4-fajr-isha-and-the-twilight-angles) looked at seven of them through their Fajr and Isha angles. This part goes through the whole table, region by region, and looks at the things a national standard adds *on top of* the angles: minutes added after sunset, Isha set by the clock instead of the sky, precaution margins, rounding rules, and the corrections Muslimtify deliberately does not copy.
 

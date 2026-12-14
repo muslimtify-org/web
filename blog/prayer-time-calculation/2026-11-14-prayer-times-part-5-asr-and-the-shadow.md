@@ -1,6 +1,9 @@
 ---
 slug: prayer-times-part-5-asr-and-the-shadow
 title: "Prayer times, part 5: Asr and the shadow"
+description: "Asr is set by the length of a shadow. How to measure it with a stick, and how your madhhab changes the time."
+image: /img/blog/prayer-times-part-5.jpg
+series: prayer-time-calculation
 authors:
   - rizukirr
 tags: [muslimtify, prayer-time-calculation]
@@ -18,6 +21,8 @@ import TabItem from '@theme/TabItem';
   - The fiqh statements (noon shadow added, Hanafi two shadows, the two days of the hadith
     of Jibril) are mainstream but should be checked by a reviewer. Marked VERIFY.
 */}
+
+![A stick in the afternoon sun casting a shadow along a ruler](/img/blog/prayer-times-part-5.jpg)
 
 Every prayer so far has been about the horizon: the sun crossing it, or sitting some number of degrees below it. Asr is different. Asr is about a shadow.
 

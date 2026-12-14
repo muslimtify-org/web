@@ -2,6 +2,8 @@
 title_meta: "Waybar prayer times module with Muslimtify"
 slug: integrate-muslimtify-with-waybar
 title: Integrate muslimtify with waybar
+description: "Add a Waybar module that shows the next prayer, its time and a countdown, with the full schedule in a tooltip."
+image: /img/blog/waybar.jpg
 authors:
   - rizukirr
 tags: [muslimtify, linux, waybar, wayland]
