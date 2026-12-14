@@ -1,0 +1,83 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+.tabs {
+  display: flex;
+  gap: 1.5rem;
+}
+.tab {
+  margin-bottom: -1px;
+  padding: 0.65rem 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ifm-color-content-secondary);
+  font-size: 0.95rem;
+}
+.tab:hover {
+  color: var(--ifm-color-content);
+  text-decoration: none;
+}
+.active {
+  border-bottom-color: var(--ifm-color-primary);
+  color: var(--ifm-color-content);
+}
+.search {
+  width: 15rem;
+  max-width: 100%;
+  height: 2.25rem;
+  margin: 0.4rem 0;
+  padding: 0 0.75rem 0 2.25rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 8px;
+  /* The icon gray reads on both the light and the dark background. */
+  background: var(--ifm-color-emphasis-100)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8ba6' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E")
+    no-repeat 0.75rem center / 1rem;
+  color: var(--ifm-color-content);
+  font: inherit;
+  font-size: 0.9rem;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+[data-theme='dark'] .search {
+  border-color: var(--mt-line);
+  background-color: var(--ifm-background-surface-color);
+  color-scheme: dark;
+}
+.search::placeholder {
+  color: var(--ifm-color-content-secondary);
+  opacity: 1;
+}
+.search:hover {
+  border-color: var(--ifm-color-primary);
+}
+.search:focus-visible {
+  border-color: var(--ifm-color-primary);
+  outline: 2px solid transparent; /* visible in forced-colors mode */
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ifm-color-primary) 25%, transparent);
+}
+@media (max-width: 576px) {
+  .search {
+    flex: 1;
+    min-width: 0;
+    font-size: 1rem; /* iOS zooms the page on focus below 16px */
+  }
+}
+.srOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+}
+.crumb {
+  margin: 1rem 0 0;
+  color: var(--ifm-color-content-secondary);
+  font-size: 0.9rem;
+}

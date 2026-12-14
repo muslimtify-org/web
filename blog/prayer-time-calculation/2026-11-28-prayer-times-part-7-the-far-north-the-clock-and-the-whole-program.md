@@ -1,6 +1,9 @@
 ---
 slug: prayer-times-part-7-the-far-north-the-clock-and-the-whole-program
 title: "Prayer times, part 7: the far north, the clock, and the whole program"
+description: "Places where the sun never sets, the trouble with clock changes, and the complete program checked over a full year."
+image: /img/blog/prayer-times-part-7.jpg
+series: prayer-time-calculation
 authors:
   - rizukirr
 tags: [muslimtify, prayer-time-calculation]
@@ -24,6 +27,8 @@ import TabItem from '@theme/TabItem';
   - Egypt's DST dates: reinstated in 2023, last Friday of April to last Thursday of October.
     VERIFY against the current Egyptian cabinet decision before publishing.
 */}
+
+![The midnight sun dipping toward the horizon without setting](/img/blog/prayer-times-part-7.jpg)
 
 Six parts in, the five prayer times are one formula asked five ways, and a table of what each country adds on top. This last part is about the cases where that is not enough.
 
