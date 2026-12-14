@@ -16,7 +16,8 @@ import TabItem from '@theme/TabItem';
   REVIEW NOTES (not rendered):
   - The Python, TypeScript, Rust and C programs print a 21 by 5 table for Jakarta on
     2026-10-17 that is identical, cell for cell, to libmuslim's calculate_prayer_times
-    output. Go, Kotlin and Dart were NOT run.
+    output. Go, Kotlin and Dart were run
+    on 2026-12-14 and print the same output.
   - The method parameters come from libmuslim's METHOD_TABLE and match
     docs/calculation-methods.md. The historical notes are marked VERIFY. Sources consulted:
     Hisabuna and El-Falaky journals (UIN Alauddin) on Djambek and the 20 degree criterion;

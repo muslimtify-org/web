@@ -18,7 +18,7 @@ import TabItem from '@theme/TabItem';
   The Python, TypeScript, Rust and C snippets were run. Their raw sunrise, noon and
   sunset values match libmuslim's internal solver to six decimal places for Jakarta
   on 2026-10-17, and the Kemenag lines match the library's public output exactly.
-  The Go, Kotlin and Dart snippets were written to match but were NOT run.
+  The Go, Kotlin and Dart snippets were run on 2026-12-14 and print the same output.
 */}
 
 ![The sun at sunrise, at noon and at sunset on one arc over the sea](/img/blog/prayer-times-part-3.jpg)
@@ -330,7 +330,8 @@ function sunEvent(jd: number, latitude: number, longitude: number, timezone: num
 
 function hm(t: number | null, roundUp = false): string {
   if (t === null) return "--:--";
-  const minutes = roundUp ? Math.ceil(t * 60) : Math.round(t * 60);
+  // The extra day (1440 minutes) keeps a time just before midnight positive.
+  const minutes = 1440 + (roundUp ? Math.ceil(t * 60) : Math.round(t * 60));
   return `${String(Math.floor(minutes / 60) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
@@ -427,6 +428,7 @@ func hm(t float64, ok bool, roundUp bool) string {
 	} else {
 		minutes = int(math.Round(t * 60))
 	}
+	minutes += 1440 // a whole day, so a time just before midnight stays positive
 	return fmt.Sprintf("%02d:%02d", (minutes/60)%24, minutes%60)
 }
 
@@ -502,7 +504,8 @@ fn sun_event(jd: f64, latitude: f64, longitude: f64, timezone: f64, altitude: f6
 
 fn hm(t: Option<f64>, round_up: bool) -> String {
     let Some(t) = t else { return "--:--".to_string() };
-    let minutes = if round_up { (t * 60.0).ceil() } else { (t * 60.0).round() } as i64;
+    // The extra day (1440 minutes) keeps a time just before midnight positive.
+    let minutes = 1440 + if round_up { (t * 60.0).ceil() } else { (t * 60.0).round() } as i64;
     format!("{:02}:{:02}", (minutes / 60) % 24, minutes % 60)
 }
 
@@ -586,7 +589,8 @@ fun sunEvent(jd: Double, latitude: Double, longitude: Double, timezone: Double, 
 
 fun hm(t: Double?, roundUp: Boolean = false): String {
     if (t == null) return "--:--"
-    val minutes = (if (roundUp) ceil(t * 60) else (t * 60).roundToLong().toDouble()).toLong()
+    // The extra day (1440 minutes) keeps a time just before midnight positive.
+    val minutes = 1440 + (if (roundUp) ceil(t * 60) else (t * 60).roundToLong().toDouble()).toLong()
     return "%02d:%02d".format((minutes / 60) % 24, minutes % 60)
 }
 
@@ -670,7 +674,8 @@ double? sunEvent(double jd, double latitude, double longitude, double timezone, 
 
 String hm(double? t, {bool roundUp = false}) {
   if (t == null) return '--:--';
-  final minutes = roundUp ? (t * 60).ceil() : (t * 60).round();
+  // The extra day (1440 minutes) keeps a time just before midnight positive.
+  final minutes = 1440 + (roundUp ? (t * 60).ceil() : (t * 60).round());
   return '${((minutes ~/ 60) % 24).toString().padLeft(2, '0')}:${(minutes % 60).toString().padLeft(2, '0')}';
 }
 
@@ -765,7 +770,8 @@ static void hm(double t, bool round_up, char out[8]) {
         snprintf(out, 8, "--:--");
         return;
     }
-    long minutes = (long)(round_up ? ceil(t * 60) : round(t * 60));
+    /* The extra day (1440 minutes) keeps a time just before midnight positive. */
+    long minutes = 1440 + (long)(round_up ? ceil(t * 60) : round(t * 60));
     snprintf(out, 8, "%02ld:%02ld", (minutes / 60) % 24, minutes % 60);
 }
 

@@ -17,7 +17,8 @@ import TabItem from '@theme/TabItem';
   - The Python, TypeScript, Rust and C snippets were run. Jakarta 2026-10-17: standard Asr
     14:45, Hanafi 15:56, Kemenag 14:48, matching libmuslim with asr_shadow 1 and 2. The raw
     values differ from libmuslim by 4 seconds because this code refines at the event and
-    libmuslim uses the 0h UT declination for Asr. Go, Kotlin and Dart were NOT run.
+    libmuslim uses the 0h UT declination for Asr. Go, Kotlin and Dart were run
+    on 2026-12-14 and print the same output.
   - The fiqh statements (noon shadow added, Hanafi two shadows, the two days of the hadith
     of Jibril) are mainstream but should be checked by a reviewer. Marked VERIFY.
 */}
