@@ -131,7 +131,7 @@ Tunisia uses 18° and 18°. Algeria uses 18° and 17°. Morocco uses 19° and 17
 
 ### Turkey
 
-Diyanet uses 18° and 17°, the same angles as the Muslim World League. What makes Turkish timetables differ from a plain calculation is *temkin*, a precaution margin that Diyanet applies prayer by prayer. In 1983 the dawn angle was changed from 19° to 18° and the margin on imsak was removed. The exact minutes in force today are best read from the official Diyanet calendar. Muslimtify applies no temkin, so expect its `turkey` times to sit a few minutes off the printed Turkish ones.
+Diyanet uses 18° and 17°, the same angles as the Muslim World League. What makes Turkish timetables differ from a plain calculation is *temkin*, a precaution margin that Diyanet applies prayer by prayer. In 1983 the dawn angle was changed from 19° to 18° and the margin on imsak was removed. Muslimtify applies no temkin. Against Diyanet's 2026 calendar for Istanbul its Fajr and Isha match, while the printed Dhuhr is about 5 minutes later, Asr about 4 and Maghrib about 7.
 
 ### South Asia
 
@@ -717,6 +717,7 @@ Then change the city. Jakarta is almost the gentlest place on earth for this tab
 - December 2020: [kumparan on Muhammadiyah's move to 18°](https://kumparan.com/kumparannews/muhammadiyah-koreksi-waktu-subuh-18-derajat-kemenag-tak-ada-perubahan-1upAzcWNjTC) and [NU Online on Kemenag's reply](https://www.nu.or.id/nasional/kemenag-kriteria-waktu-subuh-20-derajat-benar-secara-fiqih-dan-sains-fDnQZ), in Indonesian.
 - Observed dawn and light pollution in Indonesia: [M. Basthoni, doctoral dissertation, UIN Walisongo, 2022](https://eprints.walisongo.ac.id/19165/1/Disertasi_1700029035_M._Basthoni.pdf), in Indonesian with an English abstract.
 - Turkey's 1983 change: [Erdoğan and Karagözoğlu, *Dini Araştırmalar* 25(63), 2022](https://dergipark.org.tr/tr/pub/da/article/1180361), in Turkish.
+- Turkey's margins in 2026: compared with [Diyanet's calendar for Istanbul](https://namazvakitleri.diyanet.gov.tr/tr-TR/9541/istanbul-icin-namaz-vakti), in Turkish.
 - North America: the Islamic Crescents' Observation Project on [2010](https://astronomycenter.net/articles/2010/12/26/33?l=en) and [September 2011](https://astronomycenter.net/articles/2012/07/30/81?l=en), and [the later article on the Fiqh Council's site](https://fiqhcouncil.org/fifteen-or-eighteen-degrees-calculating-prayer-fasting-times-in-islam/).
 - Summer nights without 18° in France were computed for 2026 with the code in this series.
 

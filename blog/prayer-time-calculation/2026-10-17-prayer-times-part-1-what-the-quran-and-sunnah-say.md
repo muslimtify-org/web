@@ -177,7 +177,7 @@ Now back to the two apps that disagreed about Fajr. If the definitions come from
 
 ### The texts describe something you have to see
 
-Al-Baqarah 2:187 says "until the white thread becomes distinct *to you*". The hadith of Samurah describes a light that "spreads". These are instructions to observe, and observation depends on where the observer stands. Dawn in the dry air of the Hijaz does not look like dawn in the humid air of Java. Altitude, haze, dust, moonlight and city lights all change how deep the sun must be below the horizon before the first horizontal light can be seen. Egyptian observers in the nineteenth century settled on 19.5°. Indonesian observers settled on 20°. Muslim World League scholars settled on 18°. Each number is an honest answer to the question the Quran asked. They differ because the sky differs.
+Al-Baqarah 2:187 says "until the white thread becomes distinct *to you*". The hadith of Samurah describes a light that "spreads". These are instructions to observe, and observation depends on where the observer stands. Dawn in the dry air of the Hijaz does not look like dawn in the humid air of Java. Altitude, haze, dust, moonlight and city lights all change how deep the sun must be below the horizon before the first horizontal light can be seen. Egypt uses 19.5°. Indonesia uses 20°. The Muslim World League uses 18°. Each number is an answer to the question the Quran asked. They differ partly because the sky differs from place to place, and partly because each authority relied on its own sources. [Part 4](/blog/prayer-times-part-4-fajr-isha-and-the-twilight-angles) and [part 6](/blog/prayer-times-part-6-the-national-standards) tell what is known about each one.
 
 ### The first generations already read the words differently
 
