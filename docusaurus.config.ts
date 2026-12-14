@@ -1,6 +1,7 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import {attachSeries} from './src/blogSeries';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -8,7 +9,7 @@ const config: Config = {
   title: 'Muslimtify',
   tagline:
     'A daily prayer notification daemon for Muslims on Windows and Linux, supporting 21 global standard calculation methods, all madzhab, all country.',
-  favicon: 'img/favicon.ico?v=2',
+  favicon: 'img/favicon.ico?v=3',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
   future: {
@@ -36,44 +37,6 @@ const config: Config = {
 
   plugins: ['vercel-analytics'],
 
-  headTags: [
-    {
-      tagName: 'script',
-      attributes: {
-        type: 'application/ld+json',
-      },
-      innerHTML: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@graph': [
-          {
-            '@type': 'WebSite',
-            name: 'Muslimtify',
-            alternateName: 'muslimtify.org',
-            url: 'https://www.muslimtify.org/',
-          },
-          {
-            '@type': 'SoftwareApplication',
-            name: 'Muslimtify',
-            applicationCategory: 'UtilitiesApplication',
-            operatingSystem: 'Linux, Windows',
-            url: 'https://www.muslimtify.org/',
-            downloadUrl: 'https://github.com/muslimtify-org/muslimtify/releases/latest',
-            license: 'https://www.gnu.org/licenses/gpl-3.0.html',
-            offers: {
-              '@type': 'Offer',
-              price: '0',
-              priceCurrency: 'USD',
-            },
-            sameAs: [
-              'https://github.com/muslimtify-org/muslimtify',
-              'https://github.com/muslimtify-org',
-            ],
-          },
-        ],
-      }),
-    },
-  ],
-
   presets: [
     [
       'classic',
@@ -85,7 +48,13 @@ const config: Config = {
           exclude: ['**/specs/**'],
         },
         blog: {
+          blogDescription:
+            'Muslimtify guides and news: the desktop app, status bar integrations, and a series on how prayer times are calculated.',
           showReadingTime: true,
+          // The list page searches the posts it holds, so keep them on one page.
+          postsPerPage: 'ALL',
+          blogSidebarCount: 0,
+          processBlogPosts: attachSeries,
           feedOptions: {
             type: ['rss', 'atom'],
             xslt: true,
@@ -94,6 +63,18 @@ const config: Config = {
           onInlineTags: 'warn',
           onInlineAuthors: 'warn',
           onUntruncatedBlogPosts: 'warn',
+        },
+        sitemap: {
+          // Google ignores both of these.
+          changefreq: null,
+          priority: null,
+          ignorePatterns: [
+            '/blog/tags',
+            '/blog/tags/**',
+            '/blog/archive',
+            '/blog/authors',
+            '/blog/authors/**',
+          ],
         },
         theme: {
           customCss: './src/css/custom.css',
@@ -134,7 +115,7 @@ const config: Config = {
           position: 'left',
         },
         {
-          href: 'https://github.com/rizukirr/muslimtify',
+          href: 'https://github.com/muslimtify-org/muslimtify',
           label: 'GitHub',
           position: 'right',
         },
@@ -148,12 +129,12 @@ const config: Config = {
         {label: 'Discord', href: 'https://discord.gg/tpNZBXmKpd'},
         {
           label: 'Contribute',
-          href: 'https://github.com/rizukirr/muslimtify/blob/main/CONTRIBUTING.md',
+          href: 'https://github.com/muslimtify-org/muslimtify/blob/main/CONTRIBUTING.md',
         },
         {label: 'Sponsor', href: 'https://github.com/sponsors/rizukirr'},
-        {label: 'GitHub', href: 'https://github.com/rizukirr/muslimtify'},
-        {label: 'Issues', href: 'https://github.com/rizukirr/muslimtify/issues'},
-        {label: 'libmuslim', href: 'https://github.com/rizukirr/libmuslim'},
+        {label: 'GitHub', href: 'https://github.com/muslimtify-org/muslimtify'},
+        {label: 'Issues', href: 'https://github.com/muslimtify-org/muslimtify/issues'},
+        {label: 'libmuslim', href: 'https://github.com/muslimtify-org/libmuslim'},
         {label: 'Privacy', to: '/docs/privacy'},
       ],
       copyright: `Copyright © ${new Date().getFullYear()} Muslimtify. GPLv3 License.`,

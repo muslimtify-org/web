@@ -1,6 +1,10 @@
 ---
+title_meta: "Prayer times part 4: Fajr, Isha and twilight"
 slug: prayer-times-part-4-fajr-isha-and-the-twilight-angles
 title: "Prayer times, part 4: Fajr, Isha and the twilight angles"
+description: "Fajr and Isha use the same formula as sunrise and sunset. The twilight angle is what makes timetables disagree."
+image: /img/blog/prayer-times-part-4.jpg
+series: prayer-time-calculation
 authors:
   - rizukirr
 tags: [muslimtify, prayer-time-calculation]
@@ -17,6 +21,8 @@ import TabItem from '@theme/TabItem';
   - The short histories of each method's angles are marked VERIFY. They are mainstream
     accounts but dates and attributions should be checked before publishing.
 */}
+
+![The sun 18 degrees below the horizon, with twilight still glowing above it](/img/blog/prayer-times-part-4.jpg)
 
 Part 1 opened with two apps that disagreed about Fajr by six minutes. We now have everything needed to say exactly why, and to reproduce both numbers.
 

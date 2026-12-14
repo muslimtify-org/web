@@ -1,5 +1,6 @@
 ---
-title: Omarchy
+title: Omarchy prayer times plugin
+sidebar_label: Omarchy
 sidebar_position: 1
 description: "Show the next prayer on the Omarchy bar with the muslimtify-omarchy plugin, with a popup for today's prayer times and every Muslimtify setting."
 ---

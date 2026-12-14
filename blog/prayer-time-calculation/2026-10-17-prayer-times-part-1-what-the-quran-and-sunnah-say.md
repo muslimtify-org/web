@@ -1,6 +1,10 @@
 ---
+title_meta: "Prayer times part 1: what the Quran and Sunnah say"
 slug: prayer-times-part-1-what-the-quran-and-sunnah-say
 title: "Prayer times, part 1: what the Quran and Sunnah actually say"
+description: "Why two prayer apps can disagree on Fajr, and what the Quran and Sunnah ask us to look at in the sky."
+image: /img/blog/prayer-times-part-1.jpg
+series: prayer-time-calculation
 authors:
   - rizukirr
 tags: [muslimtify, prayer-time-calculation]
@@ -12,6 +16,8 @@ tags: [muslimtify, prayer-time-calculation]
   below must be checked against the printed collection by a reviewer with
   religious training before this post is published.
 */}
+
+![An open book on a wooden stand under a crescent moon](/img/blog/prayer-times-part-1.jpg)
 
 Open two prayer apps on the same phone, in the same city, on the same day, and there is a fair chance they will not agree on Fajr. One says 04:21, the other 04:27. Both are made by Muslims who care about getting it right. So who is wrong?
 

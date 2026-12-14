@@ -32,6 +32,8 @@ npm run start        # local dev server with live reload
 ### Blog posts (`blog/`)
 - File name: `YYYY-MM-DD-slug.md` (e.g. `2026-07-13-integrate-muslimtify-with-waybar.md`).
 - Frontmatter: `slug`, `title`, `authors` (must exist in `blog/authors.yml`), `tags` (should exist in `blog/tags.yml`).
+- Add a one or two sentence `description`, shown in the blog list and in search results. Optional: `image`, a cover URL used as the list thumbnail and social preview.
+- To put a post in a series, set `series: <tag>` and include the same tag in `tags`. The tag's entry in `blog/tags.yml` gives the series title and description. Parts are ordered by date.
 - Use `{/* truncate */}` to mark the fold between the post preview and the full body.
 - **Images:** contributors do **not** commit images into `static/`. Upload the image to GitHub (drag it into an issue/PR comment) and embed the resulting `https://github.com/user-attachments/assets/...` URL. Add `style={{height: 'auto'}}` on `<img>` tags so the image scales proportionally instead of stretching.
 
