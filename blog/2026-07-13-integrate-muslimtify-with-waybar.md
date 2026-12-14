@@ -9,7 +9,7 @@ authors:
 tags: [muslimtify, linux, waybar, wayland]
 ---
 
-<img width="1920" height="1080" alt="Waybar showing Asr at 15:23 with a 01:27 countdown, and a tooltip listing the five prayer times for the day" src="https://github.com/user-attachments/assets/1015c250-6262-4071-a0a5-d0e4c30a6c69" style={{height: 'auto'}} />
+![Waybar showing Asr at 15:23 with a 01:27 countdown, and a tooltip listing the five prayer times for the day](/img/blog/waybar-screenshot.jpg)
 
 If you're a Muslim using a tiling window manager on Linux, you've probably wished for a subtle, always-visible prayer time indicator on your status bar. In this article, I'll walk you through how I integrated Muslimtify, a prayer time notification tool, with Waybar, the popular status bar for Wayland compositors like Hyprland and Sway.
 
