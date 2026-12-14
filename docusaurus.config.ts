@@ -148,10 +148,15 @@ const config: Config = {
       // on the site and was silently unhighlighted until this was added.
       additionalLanguages: ['bash', 'dart', 'powershell'],
     },
-    // Search is provided by the Algolia Experiences embed, wired up in
-    // src/theme/SearchBar.tsx (which renders the #autocomplete container and
-    // loads the Experiences library). No `algolia` themeConfig block is used —
-    // that would activate the classic DocSearch theme and conflict.
+    algolia: {
+      appId: 'QG2QVTAJUS',
+      // Public search key, safe to commit.
+      apiKey: 'bdfb2f5d47836caca79c2ffa8fb93bcb',
+      indexName: 'muslimtify.org.crawler001',
+      // The crawler does not store the language and version facets this filters on.
+      contextualSearch: false,
+      searchPagePath: false,
+    },
   } satisfies Preset.ThemeConfig,
 };
 
