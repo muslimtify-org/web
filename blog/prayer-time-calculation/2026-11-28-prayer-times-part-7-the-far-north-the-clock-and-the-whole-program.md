@@ -27,7 +27,7 @@ import TabItem from '@theme/TabItem';
   - The hadith of the Dajjal (Sahih Muslim 2937) is quoted as the textual basis for
     estimation; VERIFY the number and wording.
   - Egypt's DST dates: reinstated in 2023, last Friday of April to last Thursday of October.
-    VERIFY against the current Egyptian cabinet decision before publishing.
+    Checked on 2026-12-14 against timeanddate.com and the IANA time zone data.
 */}
 
 ![The midnight sun dipping toward the horizon without setting](/img/blog/prayer-times-part-7.jpg)
@@ -200,7 +200,7 @@ Both answers are defensible, and that is the point. Borrowing a latitude is a fa
 
 Everything in this series has taken a `timezone` number: 7 for Jakarta, 1 for London in June. That number is not astronomy. It is whatever the government says the clock reads, and governments change their minds.
 
-Egypt is the example to remember. Cairo is UTC+2 in winter and, since daylight saving time was reinstated in 2023, UTC+3 from the last Friday of April to the last Thursday of October. In 2026 that is 24 April to 29 October. {/* VERIFY: the current Egyptian DST decision */} Run the program for Cairo on 17 October with the Egyptian method:
+Egypt is the example to remember. Cairo is UTC+2 in winter and, since daylight saving time was reinstated in 2023, UTC+3 from the last Friday of April to the last Thursday of October. In 2026 that is 24 April to 29 October. Run the program for Cairo on 17 October with the Egyptian method:
 
 ```text
 Cairo, 17 October 2026, egypt    fajr   dhuhr  asr    maghrib isha
