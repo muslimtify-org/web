@@ -1,6 +1,9 @@
 ---
 slug: prayer-times-part-2-where-is-the-sun
 title: "Prayer times, part 2: where is the sun today?"
+description: "Write a small program that finds where the sun is on any date, then use it to work out when the sun is highest."
+image: /img/blog/prayer-times-part-2.jpg
+series: prayer-time-calculation
 authors:
   - rizukirr
 tags: [muslimtify, prayer-time-calculation]
@@ -15,6 +18,8 @@ import TabItem from '@theme/TabItem';
   and with a Meeus reference to 0.01 degrees and 0.1 minutes. The Go, Kotlin and
   Dart snippets were written to match but were NOT run. Run them before publishing.
 */}
+
+![The figure eight the noon sun traces in the sky over a year](/img/blog/prayer-times-part-2.jpg)
 
 In [part 1](/blog/prayer-times-part-1-what-the-quran-and-sunnah-say) we saw that every prayer time is a sentence about the sun. The sun declines. A shadow reaches a length. The twilight fades. A white line spreads along the horizon.
 

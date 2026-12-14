@@ -1,6 +1,9 @@
 ---
 slug: prayer-times-part-3-sunrise-dhuhr-and-maghrib
 title: "Prayer times, part 3: sunrise, Dhuhr and Maghrib"
+description: "Add your latitude to the calculation and get three times you can check against the sky: sunrise, Dhuhr and Maghrib."
+image: /img/blog/prayer-times-part-3.jpg
+series: prayer-time-calculation
 authors:
   - rizukirr
 tags: [muslimtify, prayer-time-calculation]
@@ -16,6 +19,8 @@ import TabItem from '@theme/TabItem';
   on 2026-10-17, and the Kemenag lines match the library's public output exactly.
   The Go, Kotlin and Dart snippets were written to match but were NOT run.
 */}
+
+![The sun at sunrise, at noon and at sunset on one arc over the sea](/img/blog/prayer-times-part-3.jpg)
 
 [Part 2](/blog/prayer-times-part-2-where-is-the-sun) ended with the sun at its highest over Jakarta at 11:38. That is the first prayer time in the series, even if we did not call it one. This part adds the second ingredient, your latitude, and with it the moment the sun crosses the horizon. By the end you will have three times that you can check against the sky and against the Kemenag timetable: sunrise, Dhuhr and Maghrib.
 

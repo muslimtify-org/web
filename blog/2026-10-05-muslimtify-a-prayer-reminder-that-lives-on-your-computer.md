@@ -1,6 +1,8 @@
 ---
 slug: muslimtify-a-prayer-reminder-that-lives-on-your-computer
 title: Muslimtify, a prayer reminder that lives on your computer
+description: "A small, free app for Linux and Windows that tells you when the prayer is coming, and again when it is time to pray."
+image: /img/blog/muslimtify-intro.jpg
 authors:
   - rizukirr
 tags: [muslimtify, introduction]

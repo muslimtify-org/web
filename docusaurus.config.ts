@@ -1,6 +1,7 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import {attachSeries} from './src/blogSeries';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -86,6 +87,10 @@ const config: Config = {
         },
         blog: {
           showReadingTime: true,
+          // The list page searches the posts it holds, so keep them on one page.
+          postsPerPage: 'ALL',
+          blogSidebarCount: 0,
+          processBlogPosts: attachSeries,
           feedOptions: {
             type: ['rss', 'atom'],
             xslt: true,
