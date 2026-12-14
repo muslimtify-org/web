@@ -1,4 +1,5 @@
 ---
+title_meta: "Prayer times part 7: far north and full program"
 slug: prayer-times-part-7-the-far-north-the-clock-and-the-whole-program
 title: "Prayer times, part 7: the far north, the clock, and the whole program"
 description: "Places where the sun never sets, the trouble with clock changes, and the complete program checked over a full year."

@@ -1,4 +1,5 @@
 ---
+title_meta: "Prayer times part 3: sunrise, Dhuhr, Maghrib"
 slug: prayer-times-part-3-sunrise-dhuhr-and-maghrib
 title: "Prayer times, part 3: sunrise, Dhuhr and Maghrib"
 description: "Add your latitude to the calculation and get three times you can check against the sky: sunrise, Dhuhr and Maghrib."

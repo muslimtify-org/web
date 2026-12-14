@@ -1,4 +1,5 @@
 ---
+title_meta: "Prayer times part 4: Fajr, Isha and twilight"
 slug: prayer-times-part-4-fajr-isha-and-the-twilight-angles
 title: "Prayer times, part 4: Fajr, Isha and the twilight angles"
 description: "Fajr and Isha use the same formula as sunrise and sunset. The twilight angle is what makes timetables disagree."
