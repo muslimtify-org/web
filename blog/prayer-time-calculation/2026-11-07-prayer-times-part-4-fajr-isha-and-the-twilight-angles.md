@@ -19,8 +19,8 @@ import TabItem from '@theme/TabItem';
     seven method rows match libmuslim's calculate_prayer_times output exactly, and the
     raw (pre-ihtiyat) values match to five decimals. Go, Kotlin and Dart were run
     on 2026-12-14 and print the same output.
-  - The short histories of each method's angles are marked VERIFY. They are mainstream
-    accounts but dates and attributions should be checked before publishing.
+  - The short histories of each method's angles were checked on 2026-12-14 against the
+    pages listed under Sources. Claims without a source say so in the text.
 */}
 
 ![The sun 18 degrees below the horizon, with twilight still glowing above it](/img/blog/prayer-times-part-4.jpg)
@@ -161,15 +161,15 @@ Every authority answered the same question: on a clear night, at what depression
 
 | Method | Fajr | Isha | Where the numbers come from |
 | --- | --- | --- | --- |
-| Egyptian General Authority | 19.5° | 17.5° | One of the oldest national standards, published by Egypt's survey authority and used by al-Azhar. The 17.5° Isha is tied to the disappearance of the red twilight. The origin of the exact figures is not well documented. {/* VERIFY */} |
-| Muslim World League | 18° | 17° | Adopted by the League's fiqh council in the 1970s as a round figure usable worldwide, with 17° for the disappearance of the red twilight. {/* VERIFY */} |
-| Karachi | 18° | 18° | The same Fajr as the League, with 18° for Isha following the Hanafi view that the white twilight must also disappear. {/* VERIFY */} |
-| Umm al-Qura, Makkah | 18.5° | 90 min | The official Saudi calendar. Fajr was 19° until December 2008, when it moved to 18.5°. Isha is a fixed interval after Maghrib rather than an angle, simpler to publish and never early, and the official calendar uses 120 minutes during Ramadan. {/* VERIFY */} |
-| Kemenag, Indonesia | 20° | 18° | The 20° dawn criterion originates with Saadoeddin Djambek, the Indonesian falak scholar, and is still Kemenag's. In December 2020 Kemenag reaffirmed it, citing dawn observations by its own falak team at Labuan Bajo in 2018 and by Nahdlatul Ulama researchers at Banyuwangi. The same month Muhammadiyah moved its own criterion to 18°, about 8 minutes later. {/* VERIFY */} |
-| ISNA, North America | 15° | 15° | ISNA's long-standing convention. Around 2010 the Fiqh Council of North America discussed moving to 18°, and reports after that disagree on what was adopted, so many North American communities now use 18° or 17.5° while apps still label 15° as ISNA. {/* VERIFY */} |
-| UOIF, France | 12° | 12° | A pragmatic choice by the French federation now called Musulmans de France. At 18° there is no Fajr at all in France for weeks in summer. When and how 12° was adopted is not well documented. {/* VERIFY */} |
+| Egyptian General Authority | 19.5° | 17.5° | Published by Egypt's survey authority. The origin of the exact figures is not well documented. |
+| Muslim World League | 18° | 17° | Set out by the League's fiqh council in 1986: 18° for the true dawn, 17° for the disappearance of the red twilight. |
+| Karachi | 18° | 18° | The same Fajr as the League. The 18° for Isha fits the Hanafi view that the white twilight must also disappear, though the reason for choosing it is not well documented. |
+| Umm al-Qura, Makkah | 18.5° | 90 min | The official Saudi calendar. Fajr was 19° until December 2008, when it moved to 18.5°. Isha is a fixed interval after Maghrib rather than an angle, simpler to publish and never early, and the official calendar uses 120 minutes during Ramadan. |
+| Kemenag, Indonesia | 20° | 18° | The 20° dawn criterion came into Indonesian use through the falak scholar Saadoeddin Djambek (1911 to 1977), who probably took it from his teacher, Muhammad Thahir Jalaluddin. In December 2020 Kemenag reaffirmed it, citing dawn observations by its own falak team at Labuan Bajo in 2018 and by Nahdlatul Ulama researchers at Banyuwangi. The same month Muhammadiyah moved its own criterion to 18°, about 8 minutes later. |
+| ISNA, North America | 15° | 15° | ISNA's long-standing convention, though not a constant one. In 2010 it was provisionally using 18°. In September 2011 the Fiqh Council of North America recommended seasonal tables, or 17.5° for Fajr and 15° for Isha. A later article on the council's site recommends 15° for both. |
+| UOIF, France | 12° | 12° | Used by the French federation now called Musulmans de France. In the north of the country the sun does not reach 18° around midsummer: for 19 nights in Paris and 50 in Lille in 2026, but none in Lyon or Marseille. When and why 12° was chosen is not well documented. |
 
-Read down the Fajr column and you see the pattern from part 1. The numbers from 18° to 20° are all observations of the same dawn in different skies. The numbers at 15° and 12° are decisions, made by authorities for their own people, that trade a little of the astronomy for a timetable people in those places can actually keep. Both kinds are legitimate in their place, and the authority of each country settles which applies there.
+Read down the Fajr column and you see the pattern from part 1. The numbers from 18° to 20° all aim at the first light of the same dawn, seen in different skies. The numbers at 15° and 12° are shallower, and give people a later Fajr and an earlier Isha that are easier to keep. Both kinds are legitimate in their place, and the authority of each country settles which applies there.
 
 The Isha column adds the oldest disagreement of all. The hadith says Maghrib lasts "as long as the twilight (*shafaq*) has not disappeared", and the Companions already differed over whether that means the red glow or the whiter glow that outlasts it. The red fades first. So the authorities that follow the red twilight tend to sit at 17° or 17.5°, and those that follow the Hanafi white twilight at 18°. One degree, roughly four minutes in Jakarta, and it traces back to Ibn Umar and Abu Hanifa.
 
@@ -263,7 +263,7 @@ For Jakarta on 17 October 2026, before any precaution or rounding, the seven met
 <figcaption style={{fontSize: '0.9rem', marginTop: '0.5rem'}}>The same sky, seven standards. Jakarta, 17 October 2026, before any precaution or rounding. Half an hour separates the earliest Fajr from the latest, and Isha spans three quarters of an hour because Makkah uses a fixed 90 minutes after sunset.</figcaption>
 </figure>
 
-Move to Istanbul and the same 18° versus 20° gap is 11 minutes, because the sun crosses the twilight band at a slant, as the three panels in part 3 showed. In Oslo it is 17 minutes. In midsummer in London, 18° never arrives at all, because the sun does not get that far below the horizon all night, and that is the problem the French 12° was meant to solve and that part 7 returns to.
+Move to Istanbul and the same 18° versus 20° gap is 11 minutes, because the sun crosses the twilight band at a slant, as the three panels in part 3 showed. In Oslo it is 17 minutes. In midsummer in London, 18° never arrives at all, because the sun does not get that far below the horizon all night, and that is the problem part 7 returns to.
 
 ## The code
 
@@ -583,7 +583,17 @@ Every row is rounded up to the next minute, and the Kemenag row includes its two
 
 Now look at the spread. Egypt at 19.5° and Kemenag at 20° print the same Fajr, because the half degree between them is worth about two minutes in Jakarta, the same as Kemenag's precaution, and the two cancel out. ISNA at 15° is eighteen minutes later. If you have ever wondered why your phone and the mosque disagree about Fajr by a quarter of an hour, the answer is almost always that they are using two rows of this table.
 
-Finally, the sky test. Fajr is harder to see than sunset, but it can be done. On a clear morning away from city lights, face east about forty minutes before sunrise. If you can catch the first flat band of whiteness appearing on the horizon and note the time, you have done what Saadoeddin Djambek did when he proposed 20°. Compare it with the 18° and 20° rows and you will have an opinion of your own about which is right for your sky. It is also exactly what Kemenag's team did at Labuan Bajo in 2018 before reaffirming 20°, and what Muhammadiyah's team did before choosing 18°.
+Finally, the sky test. Fajr is harder to see than sunset, but it can be done. On a clear morning away from city lights, face east about forty minutes before sunrise. If you can catch the first flat band of whiteness appearing on the horizon and note the time, you have made an observation of your own. Compare it with the 18° and 20° rows, and remember that city light hides the first of the dawn: a 2022 Indonesian study detected it at about 19.7° on average from dark sites and 14.1° from bright ones. It is what Kemenag's team did at Labuan Bajo in 2018 before reaffirming 20°, and what Muhammadiyah's team did before choosing 18°.
+
+## Sources
+
+- [Muslim World League fiqh council, 9th session, decision 6](https://shamela.ws/book/894/8349), Rajab 1406 (1986), in Arabic: 18° for Fajr, 17° for Isha.
+- Umm al-Qura: [PrayTimes.org on the change from 19° to 18.5°](https://praytimes.org/docs/methods), and [its table of Isha intervals](https://praytimes.org/calculation).
+- Saadoeddin Djambek and 20°: [OIF UMSU, 2022](https://oif.umsu.ac.id/saadoeddin-djambek-dan-awal-waktu-subuh-20-derajat/), in Indonesian.
+- December 2020: [kumparan on Muhammadiyah's move to 18°](https://kumparan.com/kumparannews/muhammadiyah-koreksi-waktu-subuh-18-derajat-kemenag-tak-ada-perubahan-1upAzcWNjTC) and [NU Online on Kemenag's reply](https://www.nu.or.id/nasional/kemenag-kriteria-waktu-subuh-20-derajat-benar-secara-fiqih-dan-sains-fDnQZ), in Indonesian.
+- Observed dawn and light pollution in Indonesia: [M. Basthoni, doctoral dissertation, UIN Walisongo, 2022](https://eprints.walisongo.ac.id/19165/1/Disertasi_1700029035_M._Basthoni.pdf), in Indonesian with an English abstract.
+- North America: the Islamic Crescents' Observation Project on [2010](https://astronomycenter.net/articles/2010/12/26/33?l=en) and [September 2011](https://astronomycenter.net/articles/2012/07/30/81?l=en), and [the later article on the Fiqh Council's site](https://fiqhcouncil.org/fifteen-or-eighteen-degrees-calculating-prayer-fasting-times-in-islam/).
+- Summer nights without 18° in France were computed for 2026 with the code in this series.
 
 ## What to carry into part 5
 
