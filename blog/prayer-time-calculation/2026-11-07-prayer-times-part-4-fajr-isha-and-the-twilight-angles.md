@@ -17,7 +17,8 @@ import TabItem from '@theme/TabItem';
   REVIEW NOTES (not rendered):
   - The Python, TypeScript, Rust and C snippets were run. For Jakarta on 2026-10-17 all
     seven method rows match libmuslim's calculate_prayer_times output exactly, and the
-    raw (pre-ihtiyat) values match to five decimals. Go, Kotlin and Dart were NOT run.
+    raw (pre-ihtiyat) values match to five decimals. Go, Kotlin and Dart were run
+    on 2026-12-14 and print the same output.
   - The short histories of each method's angles are marked VERIFY. They are mainstream
     accounts but dates and attributions should be checked before publishing.
 */}

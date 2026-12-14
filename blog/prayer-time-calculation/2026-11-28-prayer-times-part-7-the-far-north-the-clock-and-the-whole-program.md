@@ -16,7 +16,8 @@ import TabItem from '@theme/TabItem';
 {/*
   REVIEW NOTES (not rendered):
   - The Python, TypeScript, Rust and C programs were run and print the same four-city table
-    for 21 June 2026. Go, Kotlin and Dart were NOT run.
+    for 21 June 2026. Go, Kotlin and Dart were run
+    on 2026-12-14 and print the same output.
   - The year-long comparison figures in "A year against the production library" come from
     running the complete Python program for every day of 2026 against libmuslim's
     calculate_prayer_times (scratch dumps for Jakarta/Kemenag, London/MWL, Oslo/MWL,

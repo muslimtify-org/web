@@ -16,7 +16,7 @@ import TabItem from '@theme/TabItem';
   REVIEW NOTES (not rendered):
   The Python, TypeScript, Rust and C snippets were run and agree with each other
   and with a Meeus reference to 0.01 degrees and 0.1 minutes. The Go, Kotlin and
-  Dart snippets were written to match but were NOT run. Run them before publishing.
+  Dart snippets were run on 2026-12-14 and print the same output.
 */}
 
 ![The figure eight the noon sun traces in the sky over a year](/img/blog/prayer-times-part-2.jpg)
