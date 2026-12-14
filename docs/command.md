@@ -1,5 +1,6 @@
 ---
-title: Command
+title: Command reference
+sidebar_label: Command
 sidebar_position: 3
 description: "Every muslimtify command and flag, with table, JSON and key=value output for building your own bar widgets and scripts."
 ---

@@ -14,20 +14,36 @@ const EXPERIENCES_SRC =
 
 const SCRIPT_ID = 'algolia-experiences';
 
+// The library gives up after 3 to 5 seconds on a slow connection and leaves
+// the container empty, so load it again if nothing has mounted by then.
+const RETRY_MS = 15000;
+const MAX_ATTEMPTS = 3;
+
+function loadSearch(attempt = 1): void {
+  document.getElementById(SCRIPT_ID)?.remove();
+  const script = document.createElement('script');
+  script.id = SCRIPT_ID;
+  script.src = EXPERIENCES_SRC;
+  script.async = true;
+  document.body.appendChild(script);
+
+  if (attempt < MAX_ATTEMPTS) {
+    window.setTimeout(() => {
+      if (!document.getElementById('autocomplete')?.hasChildNodes()) {
+        loadSearch(attempt + 1);
+      }
+    }, RETRY_MS);
+  }
+}
+
 export default function SearchBar(): React.JSX.Element {
   useEffect(() => {
-    // Load the library only once. The navbar (and this container) persist
-    // across client-side navigation, so the script must not be re-appended.
-    if (document.getElementById(SCRIPT_ID)) {
-      return;
+    // Start only once. The navbar (and this container) persist across
+    // client-side navigation. Running after mount means #autocomplete already
+    // exists in the DOM when the library initializes.
+    if (!document.getElementById(SCRIPT_ID)) {
+      loadSearch();
     }
-    const script = document.createElement('script');
-    script.id = SCRIPT_ID;
-    script.src = EXPERIENCES_SRC;
-    script.async = true;
-    // Injected here (after mount) so #autocomplete already exists in the DOM
-    // when the library initializes.
-    document.body.appendChild(script);
   }, []);
 
   return <div id="autocomplete" />;

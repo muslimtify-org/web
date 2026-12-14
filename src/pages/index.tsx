@@ -44,7 +44,15 @@ const FEATURES: Feature[] = [
   },
   {
     title: 'A small C daemon',
-    desc: 'Runs as a background service from startup and stays out of your way.',
+    desc: (
+      <>
+        Runs as a background service from startup. Its prayer times come from{' '}
+        <Link className={styles.textLink} to="/docs/category/libmuslim">
+          libmuslim
+        </Link>
+        , a C library you can also use from Rust, Dart and Kotlin.
+      </>
+    ),
   },
 ];
 
@@ -57,7 +65,7 @@ const WAYS = [
   {
     title: 'Contribute',
     desc: 'Write C, test on a new distro or translate. The contributing guide explains how.',
-    to: 'https://github.com/rizukirr/muslimtify/blob/main/CONTRIBUTING.md',
+    to: 'https://github.com/muslimtify-org/muslimtify/blob/main/CONTRIBUTING.md',
   },
   {
     title: 'Sponsor on GitHub',
@@ -302,13 +310,51 @@ function Community() {
   );
 }
 
+const ORGANIZATION = {'@id': 'https://www.muslimtify.org/#organization'};
+
+const STRUCTURED_DATA = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      ...ORGANIZATION,
+      name: 'Muslimtify',
+      url: 'https://www.muslimtify.org/',
+      logo: 'https://www.muslimtify.org/img/muslimtify.png',
+      sameAs: ['https://github.com/muslimtify-org'],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': 'https://www.muslimtify.org/#website',
+      name: 'Muslimtify',
+      alternateName: 'muslimtify.org',
+      url: 'https://www.muslimtify.org/',
+      publisher: ORGANIZATION,
+    },
+    {
+      '@type': 'SoftwareApplication',
+      '@id': 'https://www.muslimtify.org/#software',
+      name: 'Muslimtify',
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Linux, Windows',
+      url: 'https://www.muslimtify.org/',
+      downloadUrl: 'https://github.com/muslimtify-org/muslimtify/releases/latest',
+      license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+      offers: {'@type': 'Offer', price: '0', priceCurrency: 'USD'},
+      publisher: ORGANIZATION,
+      sameAs: ['https://github.com/muslimtify-org/muslimtify'],
+    },
+  ],
+});
+
 export default function Home(): ReactNode {
   const title = 'Muslimtify | Prayer times for Windows and Linux';
   return (
-    <Layout description="Prayer times calculated on your own machine, with reminders before every Adhan. A desktop app and a command line for Windows and Linux, with 21 calculation methods.">
+    <Layout description="Prayer times calculated on your own machine, with reminders before every Adhan. A desktop app and a command line for Windows and Linux, with 21 methods.">
       <Head>
         <title>{title}</title>
         <meta property="og:title" content={title} />
+        <script type="application/ld+json">{STRUCTURED_DATA}</script>
       </Head>
       <main className={styles.landing}>
         <Hero />

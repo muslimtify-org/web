@@ -1,5 +1,6 @@
 ---
-title: Get Started
+title: Install Muslimtify on Linux or Windows
+sidebar_label: Get Started
 slug: /
 sidebar_position: 1
 description: "Install Muslimtify on Linux or Windows and get prayer time reminders before every Adhan, calculated offline with 21 methods for every madzhab."

@@ -1,28 +1,28 @@
 linux:
   label: Linux 
   permalink: /linux
-  description: All posts about linux
+  description: Posts about running Muslimtify on Linux
 
 wayland:
   label: Wayland
   permalink: /wayland
-  description: All posts about wayland linux compositor
+  description: Posts about using Muslimtify with Wayland compositors
 
 
 waybar:
   label: Waybar
   permalink: /waybar
-  description: All post about waybar
+  description: Posts about showing prayer times in Waybar
 
 muslimtify:
   label: Muslimtify 
   permalink: /muslimtify
-  description: All posts about muslimtify
+  description: Posts about Muslimtify, the prayer time reminder for Windows and Linux
 
 introduction:
   label: Introduction
   permalink: /introduction
-  description: Introducing muslimtify, the features and any integration
+  description: Posts that introduce Muslimtify and what it can do
 
 prayer-time-calculation:
   label: Prayer time calculation

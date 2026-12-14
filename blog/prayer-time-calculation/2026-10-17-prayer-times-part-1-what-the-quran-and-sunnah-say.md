@@ -1,4 +1,5 @@
 ---
+title_meta: "Prayer times part 1: what the Quran and Sunnah say"
 slug: prayer-times-part-1-what-the-quran-and-sunnah-say
 title: "Prayer times, part 1: what the Quran and Sunnah actually say"
 authors:

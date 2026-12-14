@@ -1,4 +1,5 @@
 ---
+title_meta: "Prayer times part 7: far north and full program"
 slug: prayer-times-part-7-the-far-north-the-clock-and-the-whole-program
 title: "Prayer times, part 7: the far north, the clock, and the whole program"
 authors:
