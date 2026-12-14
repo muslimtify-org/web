@@ -19,12 +19,8 @@ import TabItem from '@theme/TabItem';
     output. Go, Kotlin and Dart were run
     on 2026-12-14 and print the same output.
   - The method parameters come from libmuslim's METHOD_TABLE and match
-    docs/calculation-methods.md. The historical notes are marked VERIFY. Sources consulted:
-    Hisabuna and El-Falaky journals (UIN Alauddin) on Djambek and the 20 degree criterion;
-    Kompas TV reports on Kemenag's December 2020 statement and Muhammadiyah's change to
-    18 degrees; praytimes.org on Umm al-Qura's 19 to 18.5 degree change in December 2008;
-    the International Astronomical Center on ISNA and the Fiqh Council of North America;
-    sorularlaislamiyet.com and praytimes.net documents on Diyanet's temkin history.
+    docs/calculation-methods.md. The historical notes were checked on
+    2026-12-14 against the pages listed under Sources. Claims without a source say so in the text.
 */}
 
 ![Twenty-one clocks showing slightly different times](/img/blog/prayer-times-part-6.jpg)
@@ -113,15 +109,15 @@ Asr is not in the table because it is not part of any method. It is the madhhab 
 
 ### Indonesia, Malaysia and Singapore
 
-Kemenag, JAKIM and MUIS share the same angles, 20° for Fajr and 18° for Isha, which makes sense for three neighbours under the same humid equatorial sky. The 20° dawn criterion originates with Saadoeddin Djambek, the Indonesian falak scholar, and Kemenag has used it ever since. {/* VERIFY: Djambek's dates and the publication where he proposed it */}
+Kemenag, JAKIM and MUIS share the same angles, 20° for Fajr and 18° for Isha, which makes sense for three neighbours under the same humid equatorial sky. The 20° dawn criterion came into Indonesian use through the falak scholar Saadoeddin Djambek (1911 to 1977), who gave it in his book *Shalat dan Puasa di Daerah Kutub*. He probably took it from his teacher, Muhammad Thahir Jalaluddin.
 
-It is also the most argued-over number in the table. In December 2020 Muhammadiyah's Tarjih council decided to move its own criterion to 18°, which makes Subuh about eight minutes later. Kemenag replied the same month that 20° stands, citing dawn observations by its own falak team at Labuan Bajo in 2018 and by Nahdlatul Ulama researchers at Banyuwangi. Indonesian academic studies since have reported observed values anywhere from 13° to 20° depending on site and technique. So an Indonesian reader may find two timetables on the same street that differ by eight minutes at Fajr, both produced by careful people. {/* VERIFY: Kompas TV reports of December 2020 */}
+It is also the most argued-over number in the table. In December 2020 Muhammadiyah's Tarjih council decided to move its own criterion to 18°, which makes Subuh about eight minutes later. Kemenag replied the same month that 20° stands, citing dawn observations by its own falak team at Labuan Bajo in 2018 and by Nahdlatul Ulama researchers at Banyuwangi. Observed values differ widely, and light pollution explains much of the gap. One Indonesian study, using sensors mostly in Depok near Jakarta, put dawn at 13.4°. A 2022 dissertation comparing sites found about 19.7° where the sky was dark and 14.1° where it was bright. So an Indonesian reader may find two timetables on the same street that differ by eight minutes at Fajr, both produced by careful people.
 
 What Kemenag adds on top: two minutes of *ihtiyat* on every prayer, and rounding up to the next whole minute. In Muslimtify's table JAKIM and MUIS carry no ihtiyat, so a Malaysian or Singaporean timetable from the same angles prints a minute or two earlier than Kemenag's.
 
 ### The Arabian Peninsula
 
-Umm al-Qura is the official Saudi calendar. Fajr was 19° until December 2008 and 18.5° since. Isha is not an angle at all but 90 minutes after Maghrib, and in the official calendar that becomes 120 minutes during Ramadan. Muslimtify uses 90 all year, so during Ramadan its `makkah` Isha is half an hour before the printed Saudi one. That is intentional. The Ramadan rule is a calendar policy, not a change in the sky, and Muslimtify does not currently know which days are Ramadan. {/* VERIFY: praytimes.org note on the 2008 change */}
+Umm al-Qura is the official Saudi calendar. Fajr was 19° until December 2008 and 18.5° since. Isha is not an angle at all but 90 minutes after Maghrib, and in the official calendar that becomes 120 minutes during Ramadan. Muslimtify uses 90 all year, so during Ramadan its `makkah` Isha is half an hour before the printed Saudi one. That is intentional. The Ramadan rule is a calendar policy, not a change in the sky, and Muslimtify does not currently know which days are Ramadan.
 
 Qatar (18°, 90 minutes) and the general Gulf method (19.5°, 90 minutes) follow the same clock-based Isha. Kuwait uses angles, 18° and 17.5°. Dubai's GAIAE uses 18.2° for both, a number precise enough to suggest it was fitted to something, and the official UAE tables also carry small per-prayer rounding offsets that Muslimtify does not apply.
 
@@ -129,25 +125,25 @@ Jordan is the other authority with a precaution margin, and it is a generous one
 
 ### Egypt, North Africa and the Levant
 
-The Egyptian General Authority of Survey publishes one of the oldest national standards, 19.5° for Fajr and 17.5° for Isha, and al-Azhar follows it. The 17.5° is tied to the disappearance of the red twilight. Egypt's Fajr angle is the deepest in the table after the three Southeast Asian authorities, which is why Egyptian Fajr in Jakarta comes out within a minute of Kemenag's. {/* VERIFY: the origin of the Egyptian figures is not well documented */}
+The Egyptian General Authority of Survey uses 19.5° for Fajr and 17.5° for Isha. The origin of those figures is not well documented. Egypt's Fajr angle ties with the Gulf method as the deepest in the table after the three Southeast Asian authorities, which is why Egyptian Fajr in Jakarta comes out within a minute of Kemenag's.
 
 Tunisia uses 18° and 18°. Algeria uses 18° and 17°. Morocco uses 19° and 17°, and the Ministry of Habous then adjusts the official times city by city by hand, which Muslimtify does not reproduce.
 
 ### Turkey
 
-Diyanet uses 18° and 17°, the same angles as the Muslim World League. What makes Turkish timetables differ from a plain calculation is *temkin*, a precaution margin that Diyanet applies prayer by prayer. The margins have been revised several times since the 1980s, when the dawn angle was also changed from 19° to 18° and the margin on imsak was removed, and the exact minutes in force today are best read from the official Diyanet calendar. Muslimtify applies no temkin, so expect its `turkey` times to sit a few minutes off the printed Turkish ones. {/* VERIFY: temkin history, sorularlaislamiyet and praytimes.net documents */}
+Diyanet uses 18° and 17°, the same angles as the Muslim World League. What makes Turkish timetables differ from a plain calculation is *temkin*, a precaution margin that Diyanet applies prayer by prayer. In 1983 the dawn angle was changed from 19° to 18° and the margin on imsak was removed. The exact minutes in force today are best read from the official Diyanet calendar. Muslimtify applies no temkin, so expect its `turkey` times to sit a few minutes off the printed Turkish ones.
 
 ### South Asia
 
-The University of Islamic Sciences in Karachi uses 18° for both prayers. The 18° Isha follows the Hanafi position that the white twilight must also disappear, and readers in Pakistan, India and Bangladesh will usually pair this method with the Hanafi Asr from part 5. Both settings are independent in Muslimtify, so that pairing is a choice, not a default.
+The University of Islamic Sciences in Karachi uses 18° for both prayers. The 18° Isha fits the Hanafi position that the white twilight must also disappear, though the reason for choosing it is not well documented. Readers in Pakistan, India and Bangladesh will usually pair this method with the Hanafi Asr from part 5. Both settings are independent in Muslimtify, so that pairing is a choice, not a default.
 
 ### Europe, Russia and North America
 
-The Muslim World League's 18° and 17° is the closest thing to a worldwide default. It is what most apps fall back to when they do not know where you are, and it is used across much of Europe and East Asia.
+The Muslim World League's 18° and 17°, set out by its fiqh council in 1986, is the closest thing to a worldwide default. It is what most apps fall back to when they do not know where you are, and it is used across much of Europe and East Asia.
 
-ISNA's 15° and 15° has been the North American convention for decades. Around 2010 the Fiqh Council of North America discussed moving to 18°, and reports after that disagree about what was finally adopted, so many communities on the continent now use 18° or 17.5° while apps still label 15° as "ISNA". The Spiritual Administration of Muslims of Russia uses 16° and 15°, a shallower pair suited to a country where 18° is unreachable for much of the summer. {/* VERIFY: International Astronomical Center exchanges with ISNA, 2010 and 2012 */}
+ISNA's 15° and 15° has been the North American convention for decades. It has not been a constant one. In 2010 ISNA was provisionally using 18°. In September 2011 the Fiqh Council of North America recommended Moonsighting.com's seasonal functions, or 17.5° for Fajr and 15° for Isha for anyone who wants fixed angles. A later article on the council's site recommends 15° for both, and that is the pair most apps label "ISNA". Ask your mosque which one it follows. The Spiritual Administration of Muslims of Russia uses 16° and 15°. The reason for that pair is not well documented.
 
-France's 12° and 12° is the shallowest in the table. At 18° there is no Fajr at all in France for weeks around midsummer, and the French federation (then UOIF, now Musulmans de France) chose 12° so that a timetable could be published at all. When and how it was adopted is not well documented. {/* VERIFY */}
+France's 12° and 12° is the shallowest in the table. It comes from the French federation then called UOIF, now Musulmans de France. In the north of France the sun does not reach 18° around midsummer, for 19 nights in Paris and 50 in Lille in 2026, while in Lyon and Marseille it always does. When and why the federation chose 12° is not well documented.
 
 Two methods add minutes to Maghrib. The Lisbon community uses 18° for Fajr, three minutes after sunset for Maghrib, and 77 minutes after that for Isha. The Moonsighting Committee uses 18° for both twilight prayers and the same three minutes on Maghrib. The committee's real method is more elaborate than that: it uses seasonal, latitude-dependent functions and several *shafaq* modes. Muslimtify keeps only the 18° baseline, so its `moonsighting` is an approximation of the committee's tables, not a reproduction.
 
@@ -159,7 +155,7 @@ There is a principle behind leaving them out. Each method in Muslimtify is the a
 
 ## Why the angles cluster
 
-Fourteen of the twenty-one methods put Fajr within one degree of 18°. That is not a coincidence or copying. Eighteen degrees is the astronomers' end of twilight, the depth at which the sky is as dark as it gets, and the true dawn is the first light after that darkness, so every careful observer lands near it. The spread from 18° to 20° is the different skies of part 4. The methods that sit far from the cluster, ISNA at 15°, Russia at 16°, France at 12°, are the ones that chose a shallower angle for practical reasons at high latitudes.
+Fourteen of the twenty-one methods put Fajr within one degree of 18°. That is not a coincidence or copying. Eighteen degrees is the astronomers' end of twilight, the depth at which the sky is as dark as it gets, and the true dawn is the first light after that darkness, so observers under dark skies land near it. The methods that sit far from the cluster are ISNA at 15°, Russia at 16° and France at 12°.
 
 <figure style={{margin: '2rem 0', textAlign: 'center'}}>
 <svg viewBox="0 0 760 500" role="img" aria-label="A scatter plot of the 21 calculation methods by Fajr angle (12 to 20 degrees) against Isha angle (12 to 18.2 degrees), with most methods clustered at 18 degrees Fajr and 17 to 18 degrees Isha, and the four interval-based methods on a separate strip" style={{maxWidth: '100%', height: 'auto'}} fontSize="12">
@@ -236,7 +232,7 @@ Fourteen of the twenty-one methods put Fajr within one degree of 18°. That is n
 <text x="634.0" y="434" textAnchor="start" fill="currentColor" fontSize="11">Gulf 90 min</text>
 <text x="400.0" y="490" textAnchor="middle" fill="currentColor" fontSize="11">Larger dots are several authorities sharing the same pair of angles.</text>
 </svg>
-<figcaption style={{fontSize: '0.9rem', marginTop: '0.5rem'}}>All 21 standards Muslimtify ships, placed by their two angles. Fourteen of them sit within one degree of 18° for Fajr. The outliers are decisions, not observations: ISNA and Russia at 15° to 16°, France at 12°, and the four Gulf and Portuguese authorities that define Isha by the clock instead of the sky.</figcaption>
+<figcaption style={{fontSize: '0.9rem', marginTop: '0.5rem'}}>All 21 standards Muslimtify ships, placed by their two angles. Fourteen of them sit within one degree of 18° for Fajr. The outliers are ISNA and Russia at 15° to 16°, France at 12°, and the four Gulf and Portuguese authorities that define Isha by the clock instead of the sky.</figcaption>
 </figure>
 
 Isha clusters the same way between 17° and 18°, with the red-or-white twilight question of part 1 deciding which side of 17.5° an authority falls on.
@@ -712,6 +708,17 @@ Every cell of this table is what libmuslim's `calculate_prayer_times` returns fo
 A few things to notice while reading it. Dhuhr, Asr and Maghrib are the same in every row except three, because no method touches them except through precaution and the Maghrib offset: Kemenag and Jordan shift all of them, Portugal and Moonsighting shift Maghrib. Singapore and JAKIM print Fajr two minutes before Kemenag from the same angle, which is exactly the ihtiyat. And Makkah, Qatar and Gulf all land on 19:16 for Isha despite different Fajr angles, because 90 minutes after the same sunset is the same time.
 
 Then change the city. Jakarta is almost the gentlest place on earth for this table, because near the equator the angle differences compress. Put in your own coordinates, or Istanbul's (41.0082, 28.9784, UTC+3), and watch the Fajr column spread out.
+
+## Sources
+
+- [Muslim World League fiqh council, 9th session, decision 6](https://shamela.ws/book/894/8349), Rajab 1406 (1986), in Arabic: 18° for Fajr, 17° for Isha.
+- Umm al-Qura: [PrayTimes.org on the change from 19° to 18.5°](https://praytimes.org/docs/methods), and [its table of Isha intervals](https://praytimes.org/calculation).
+- Saadoeddin Djambek and 20°: [OIF UMSU, 2022](https://oif.umsu.ac.id/saadoeddin-djambek-dan-awal-waktu-subuh-20-derajat/), in Indonesian.
+- December 2020: [kumparan on Muhammadiyah's move to 18°](https://kumparan.com/kumparannews/muhammadiyah-koreksi-waktu-subuh-18-derajat-kemenag-tak-ada-perubahan-1upAzcWNjTC) and [NU Online on Kemenag's reply](https://www.nu.or.id/nasional/kemenag-kriteria-waktu-subuh-20-derajat-benar-secara-fiqih-dan-sains-fDnQZ), in Indonesian.
+- Observed dawn and light pollution in Indonesia: [M. Basthoni, doctoral dissertation, UIN Walisongo, 2022](https://eprints.walisongo.ac.id/19165/1/Disertasi_1700029035_M._Basthoni.pdf), in Indonesian with an English abstract.
+- Turkey's 1983 change: [Erdoğan and Karagözoğlu, *Dini Araştırmalar* 25(63), 2022](https://dergipark.org.tr/tr/pub/da/article/1180361), in Turkish.
+- North America: the Islamic Crescents' Observation Project on [2010](https://astronomycenter.net/articles/2010/12/26/33?l=en) and [September 2011](https://astronomycenter.net/articles/2012/07/30/81?l=en), and [the later article on the Fiqh Council's site](https://fiqhcouncil.org/fifteen-or-eighteen-degrees-calculating-prayer-fasting-times-in-islam/).
+- Summer nights without 18° in France were computed for 2026 with the code in this series.
 
 ## What to carry into part 7
 
