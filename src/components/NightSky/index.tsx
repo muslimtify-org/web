@@ -216,8 +216,11 @@ export default function NightSky(): ReactNode {
 
     resize();
     draw();
-    window.addEventListener('resize', onResize);
-    if (reduce) return () => window.removeEventListener('resize', onResize);
+    // Watch the canvas itself: its size can change after mount without a window
+    // resize, and a stale size stretches the whole sky.
+    const ro = new ResizeObserver(onResize);
+    ro.observe(canvas);
+    if (reduce) return () => ro.disconnect();
 
     host.addEventListener('pointermove', onMove as EventListener);
     host.addEventListener('pointerdown', onMove as EventListener);
@@ -232,7 +235,7 @@ export default function NightSky(): ReactNode {
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
-      window.removeEventListener('resize', onResize);
+      ro.disconnect();
       host.removeEventListener('pointermove', onMove as EventListener);
       host.removeEventListener('pointerdown', onMove as EventListener);
       host.removeEventListener('pointerleave', onLeave);
