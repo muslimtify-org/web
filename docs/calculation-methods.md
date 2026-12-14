@@ -31,6 +31,37 @@ The Asr time is **not** part of the method. It is controlled separately by your
 madzhab and applies identically across every method, see
 [Asr and madzhab](#asr-and-madzhab).
 
+## Which method for your country
+
+`muslimtify method --auto` picks the method from your detected country:
+
+| Country | Method |
+| --- | --- |
+| Indonesia | `kemenag` |
+| Malaysia, Brunei | `jakim` |
+| Singapore | `singapore` |
+| Pakistan, India, Bangladesh, Afghanistan | `karachi` |
+| Saudi Arabia, Yemen | `makkah` |
+| United Arab Emirates | `dubai` |
+| Qatar | `qatar` |
+| Kuwait | `kuwait` |
+| Bahrain, Oman | `gulf` |
+| Jordan, Palestine | `jordan` |
+| Egypt, Libya, Sudan | `egypt` |
+| Tunisia | `tunisia` |
+| Algeria | `algeria` |
+| Morocco | `morocco` |
+| Turkey | `turkey` |
+| France | `france` |
+| Portugal | `portugal` |
+| Russia | `russia` |
+| United States, Canada | `isna` |
+| Everywhere else | `mwl` |
+
+These are starting points. If your mosque publishes a timetable, compare it with
+`muslimtify show` and pick the method that matches, for example with
+`muslimtify method isna`.
+
 ## Method parameters
 
 All angles are in degrees. "Isha interval" is minutes after Maghrib, used when the method is not angle-based. "Ihtiyat" is the precautionary margin added to each prayer.
@@ -71,9 +102,11 @@ official schedules that Muslimtify intentionally does **not** replicate:
 - **Umm al-Qura (`makkah`)**: Isha is a fixed **90 minutes** after Maghrib all year.
   The official Saudi calendar switches to 120 minutes during Ramadan and advances the
   printed times by ~3 minutes, Muslimtify does neither.
-- **Diyanet (`turkey`)**: the official Turkish times apply a *temkin* correction
-  (about 10 minutes for Istanbul). Muslimtify does not apply temkin, so its times may
-  differ from official Diyanet schedules by that amount.
+- **Diyanet (`turkey`)**: the official Turkish times add a *temkin* margin to some
+  prayers, which Muslimtify does not apply. In Diyanet's 2026 calendar for Istanbul,
+  Dhuhr is about 5 minutes later than Muslimtify's, Asr about 4 and Maghrib about 7.
+  Fajr and Isha match. To follow the official times, set a per-prayer
+  [offset](./configuration.md#prayers-and-offsets).
 - **Dubai (`dubai`)**: Muslimtify uses the plain 18.2°/18.2° angles. The small
   per-prayer rounding offsets seen in some official UAE tables are not applied.
 - **Moonsighting (`moonsighting`)**: Muslimtify treats this as a fixed 18° baseline
