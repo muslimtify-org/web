@@ -1,5 +1,5 @@
 ---
-title: "libmuslim Dart quick start: prayer times"
+title: "libmuslim for Dart: prayer times in Flutter"
 sidebar_label: Quick start
 sidebar_position: 2
 description: "Calculate prayer times in Dart or Flutter with the libmuslim package from pub.dev: a complete example for Jakarta with the KEMENAG method."
