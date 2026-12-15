@@ -1,6 +1,7 @@
 rizukirr:
   name: Rizki Rakasiwi
-  title: Muslimtify maintainer
+  title: Author and core maintainer of Muslimtify
+  description: Author and core maintainer of Muslimtify and libmuslim. Started libmuslim to calculate prayer times accurately on the device itself, with no need to call an online API.
   url: https://linkedin.com/in/rizki-rakasiwi-87029118a
   image_url: https://github.com/rizukirr.png?size=224
   page: true
