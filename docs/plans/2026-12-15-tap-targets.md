@@ -16,8 +16,8 @@
 - Modify: `src/pages/index.module.css:79-88`
 - Modify: `src/css/custom.css:89-93`
 
-- [ ] Step 1: In `src/pages/index.module.css`, add `padding: 4px 8px;` to the `.scrollCue` rule, after `transform: translateX(-50%);`.
-- [ ] Step 2: In `src/css/custom.css`, after the Search (DocSearch) `:root` block, add:
+- [x] Step 1: In `src/pages/index.module.css`, add `padding: 4px 8px;` to the `.scrollCue` rule, after `transform: translateX(-50%);`.
+- [x] Step 2: In `src/css/custom.css`, after the Search (DocSearch) `:root` block, add:
 
 ```css
 
@@ -27,6 +27,6 @@
 }
 ```
 
-- [ ] Step 3: Run `npm run typecheck && npm run build`
-- [ ] Step 4: Serve the build with `npx docusaurus serve --port 3916 --no-open` and run `node /home/rizukirr/Projects/muslimtify-web/.vibe-worktrees/yolo/seo-reaudit-fixes/task-6.check.cjs http://localhost:3916`
-- [ ] Step 5: Commit with `fix: raise the scroll cue and author social links to 24 px tap targets`
+- [x] Step 3: Run `npm run typecheck && npm run build`
+- [x] Step 4: Serve the build with `npx docusaurus serve --port 3916 --no-open` and run `node /home/rizukirr/Projects/muslimtify-web/.vibe-worktrees/yolo/seo-reaudit-fixes/task-6.check.cjs http://localhost:3916`
+- [x] Step 5: Commit with `fix: raise the scroll cue and author social links to 24 px tap targets`

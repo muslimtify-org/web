@@ -92,6 +92,11 @@
   --docsearch-highlight-color: var(--ifm-color-primary);
 }
 
+/* ---- Blog author socials: 24 px tap targets (WCAG 2.5.8) ---- */
+:root {
+  --docusaurus-blog-social-icon-size: 1.5rem;
+}
+
 /* ---- Dark mode (calmer night palette, tuned for reading) ---- */
 [data-theme='dark'] {
   --ifm-color-primary: #e9c877;
