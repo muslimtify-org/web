@@ -4,6 +4,6 @@
   "link": {
     "type": "generated-index",
     "title": "libmuslim Rust API",
-    "description": "Use libmuslim from Rust through the libmuslim-rs crate, which provides safe, idiomatic bindings with the C source compiled in — no separate installation needed. These pages cover setup, a quick-start example, and the complete public API."
+    "description": "Use libmuslim from Rust with the libmuslim-rs crate: safe, idiomatic bindings with the C source compiled in, so there is nothing else to install."
   }
 }
