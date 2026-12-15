@@ -62,13 +62,13 @@
 
 /* ---- Light mode (readable docs/blog) ---- */
 :root {
-  --ifm-color-primary: #9b7d1e;
-  --ifm-color-primary-dark: #8c7019;
-  --ifm-color-primary-darker: #846a18;
-  --ifm-color-primary-darkest: #6d5714;
-  --ifm-color-primary-light: #aa8a24;
-  --ifm-color-primary-lighter: #b39028;
-  --ifm-color-primary-lightest: #c7a234;
+  --ifm-color-primary: #886e1a;
+  --ifm-color-primary-dark: #7b6318;
+  --ifm-color-primary-darker: #745e16;
+  --ifm-color-primary-darkest: #5f4d12;
+  --ifm-color-primary-light: #96791d;
+  --ifm-color-primary-lighter: #9d7e1e;
+  --ifm-color-primary-lightest: #b18f22;
   --ifm-code-font-size: 95%;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
 }
