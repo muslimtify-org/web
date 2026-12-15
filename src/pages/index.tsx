@@ -312,6 +312,9 @@ function Community() {
 
 const ORGANIZATION = {'@id': 'https://www.muslimtify.org/#organization'};
 
+const DESCRIPTION =
+  'Prayer times calculated on your own machine, with reminders before every Adhan. A desktop app and command line for Windows and Linux, built on libmuslim.';
+
 const STRUCTURED_DATA = JSON.stringify({
   '@context': 'https://schema.org',
   '@graph': [
@@ -335,6 +338,9 @@ const STRUCTURED_DATA = JSON.stringify({
       '@type': 'SoftwareApplication',
       '@id': 'https://www.muslimtify.org/#software',
       name: 'Muslimtify',
+      description: DESCRIPTION,
+      inLanguage: 'en',
+      isAccessibleForFree: true,
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'Linux, Windows',
       url: 'https://www.muslimtify.org/',
@@ -350,7 +356,7 @@ const STRUCTURED_DATA = JSON.stringify({
 export default function Home(): ReactNode {
   const title = 'Muslimtify | Prayer times for Windows and Linux';
   return (
-    <Layout description="Prayer times calculated on your own machine, with reminders before every Adhan. A desktop app and command line for Windows and Linux, built on libmuslim.">
+    <Layout description={DESCRIPTION}>
       <Head>
         <title>{title}</title>
         <meta property="og:title" content={title} />
