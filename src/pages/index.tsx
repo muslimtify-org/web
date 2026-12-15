@@ -350,7 +350,7 @@ const STRUCTURED_DATA = JSON.stringify({
 export default function Home(): ReactNode {
   const title = 'Muslimtify | Prayer times for Windows and Linux';
   return (
-    <Layout description="Prayer times calculated on your own machine, with reminders before every Adhan. A desktop app and a command line for Windows and Linux, with 21 methods.">
+    <Layout description="Prayer times calculated on your own machine, with reminders before every Adhan. A desktop app and command line for Windows and Linux, built on libmuslim.">
       <Head>
         <title>{title}</title>
         <meta property="og:title" content={title} />
