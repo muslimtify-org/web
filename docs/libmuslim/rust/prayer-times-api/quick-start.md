@@ -1,5 +1,5 @@
 ---
-title: "libmuslim Rust quick start: prayer times in Rust"
+title: "libmuslim Rust quick start: prayer times"
 sidebar_label: Quick start
 sidebar_position: 2
 description: "Calculate prayer times in Rust with the libmuslim-rs crate: a complete example for Jakarta with the KEMENAG method."

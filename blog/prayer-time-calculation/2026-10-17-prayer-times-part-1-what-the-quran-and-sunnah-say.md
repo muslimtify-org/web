@@ -1,5 +1,5 @@
 ---
-title_meta: "Prayer times part 1: what the Quran and Sunnah say"
+title_meta: "Prayer times part 1: the Quran and Sunnah"
 slug: prayer-times-part-1-what-the-quran-and-sunnah-say
 title: "Prayer times, part 1: what the Quran and Sunnah actually say"
 description: "Why two prayer apps can disagree on Fajr, and what the Quran and Sunnah ask us to look at in the sky."
