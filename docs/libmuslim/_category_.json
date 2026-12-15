@@ -6,6 +6,6 @@
   "link": {
     "type": "generated-index",
     "title": "libmuslim",
-    "description": "libmuslim is a collection of Islamic utility libraries written in C, starting with a dependency-free prayer time calculator. Pick your language below — each section covers installation, a quick start, and the full API reference for that language."
+    "description": "libmuslim is a set of Islamic utility libraries in C, starting with a dependency-free prayer time calculator. Pick a language for setup, quick start and API."
   }
 }
