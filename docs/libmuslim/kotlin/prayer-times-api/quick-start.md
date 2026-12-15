@@ -1,5 +1,5 @@
 ---
-title: "libmuslim Kotlin quick start: prayer times on Android"
+title: "libmuslim Kotlin quick start: prayer times"
 sidebar_label: Quick start
 sidebar_position: 2
 description: "Calculate prayer times in Kotlin on Android with org.muslimtify.libmuslim:prayertimes from Maven Central: a complete example for Jakarta with the KEMENAG method."
