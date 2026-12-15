@@ -16,7 +16,7 @@
 **Files:**
 - Modify: `src/css/custom.css:65-71`
 
-- [ ] Step 1: Replace lines 65-71 of `src/css/custom.css` with:
+- [x] Step 1: Replace lines 65-71 of `src/css/custom.css` with:
 
 ```css
   --ifm-color-primary: #886e1a;
@@ -28,6 +28,6 @@
   --ifm-color-primary-lightest: #b18f22;
 ```
 
-- [ ] Step 2: Run `python3 /home/rizukirr/Projects/muslimtify-web/.vibe-worktrees/yolo/seo-reaudit-fixes/task-1.check.py src/css/custom.css`
-- [ ] Step 3: Run `npm run typecheck && npm run build`
-- [ ] Step 4: Commit with `fix: darken the light-theme gold to reach 4.5:1 contrast on white`
+- [x] Step 2: Run `python3 /home/rizukirr/Projects/muslimtify-web/.vibe-worktrees/yolo/seo-reaudit-fixes/task-1.check.py src/css/custom.css`
+- [x] Step 3: Run `npm run typecheck && npm run build`
+- [x] Step 4: Commit with `fix: darken the light-theme gold to reach 4.5:1 contrast on white`
