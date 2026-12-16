@@ -2,7 +2,7 @@
 title: "libmuslim for Kotlin: prayer times on Android"
 sidebar_label: Quick start
 sidebar_position: 2
-description: "Calculate prayer times in Kotlin on Android with org.muslimtify.libmuslim:prayertimes from Maven Central: a complete example for Jakarta with the KEMENAG method."
+description: "Calculate prayer times in Kotlin on Android with org.muslimtify.libmuslim:prayertimes: a complete example for Jakarta with the KEMENAG method."
 ---
 
 # Quick start
