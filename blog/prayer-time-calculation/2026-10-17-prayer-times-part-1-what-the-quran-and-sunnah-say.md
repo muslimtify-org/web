@@ -193,9 +193,9 @@ The Prophet ﷺ said:
 
 Prayer times are a place where this is applied every day. Praying Dhuhr a minute *before* the sun has left its peak would make the prayer invalid, and the Prophet ﷺ forbade praying at that moment:
 
-<p dir="rtl" lang="ar" style={{fontSize: '1.45rem', lineHeight: 2.1}}>ثَلَاثُ سَاعَاتٍ كَانَ رَسُولُ اللَّهِ ﷺ يَنْهَانَا أَنْ نُصَلِّيَ فِيهِنَّ: حِينَ تَطْلُعُ الشَّمْسُ بَازِغَةً حَتَّىٰ تَرْتَفِعَ، وَحِينَ يَقُومُ قَائِمُ الظَّهِيرَةِ حَتَّىٰ تَمِيلَ الشَّمْسُ، وَحِينَ تَضَيَّفُ الشَّمْسُ لِلْغُرُوبِ حَتَّىٰ تَغْرُبَ</p>
+<p dir="rtl" lang="ar" style={{fontSize: '1.45rem', lineHeight: 2.1}}>ثَلَاثُ سَاعَاتٍ كَانَ رَسُولُ اللَّهِ ﷺ يَنْهَانَا أَنْ نُصَلِّيَ فِيهِنَّ أَوْ أَنْ نَقْبُرَ فِيهِنَّ مَوْتَانَا: حِينَ تَطْلُعُ الشَّمْسُ بَازِغَةً حَتَّىٰ تَرْتَفِعَ، وَحِينَ يَقُومُ قَائِمُ الظَّهِيرَةِ حَتَّىٰ تَمِيلَ الشَّمْسُ، وَحِينَ تَضَيَّفُ الشَّمْسُ لِلْغُرُوبِ حَتَّىٰ تَغْرُبَ</p>
 
-> "There are three times at which the Messenger of Allah ﷺ forbade us to pray: when the sun rises until it is well up, when it stands at its zenith until it declines, and when it leans toward setting until it has set." (Sahih Muslim 831) {/* VERIFY: number, narrated by Uqbah ibn Amir */}
+> "There are three times at which the Messenger of Allah ﷺ forbade us to pray or to bury our dead: when the sun rises until it is well up, when it stands at its zenith until it declines, and when it leans toward setting until it has set." (Sahih Muslim 831) {/* VERIFY: number, narrated by Uqbah ibn Amir */}
 
 So authorities add a safety margin. Indonesia's Kemenag adds two minutes to every prayer and calls it *ihtiyat*, precaution. Turkey's Diyanet adds a larger *temkin*. Umm al-Qura in Makkah defines Isha as a fixed ninety minutes after Maghrib rather than an angle, which is simpler for the public and never early. These margins are a reason tables differ, and they are a direct application of the hadith above.
 
@@ -215,6 +215,10 @@ Every prayer time starts as a word in a hadith. The words name events in the sky
 
 In part 2 we leave the texts and go outside. We will work out where the sun is on any day of the year for any place on earth, which is the one piece of astronomy everything else in this series depends on. Bring a stick.
 
+## Sources
+
+The English of the Quran verses is adapted from the Saheeh International translation.
+
 {/*
   SOURCES TO CONFIRM BEFORE PUBLISHING
   - Sahih Muslim 612 (Abdullah ibn Amr): wording of each clause.
@@ -227,6 +231,6 @@ In part 2 we leave the texts and go outside. We will work out where the sun is o
   - Sahih al-Bukhari 578 (Aisha, ghalas) if you decide to quote it in Arabic.
   - Jami' at-Tirmidhi 154 (Rafi' ibn Khadij, isfar).
   - Jami' at-Tirmidhi 2518 (al-Hasan ibn Ali, "leave what makes you doubt").
-  - Sahih Muslim 831 (Uqbah ibn Amir, three forbidden times).
-  - Quran translations are adapted from Saheeh International. Decide on one translation and credit it.
+  - Sahih Muslim 831 (Uqbah ibn Amir, three forbidden times). Full text restored, including "or bury our dead".
+  - Quran translations are adapted from Saheeh International, credited under Sources. Whether to use it word for word is for the reviewer.
 */}
