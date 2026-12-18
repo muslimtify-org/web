@@ -38,3 +38,13 @@ libmuslim:
   label: libmuslim
   permalink: /libmuslim
   description: Posts about libmuslim, the C library behind Muslimtify's calculations, and its bindings
+
+rust:
+  label: Rust
+  permalink: /rust
+  description: Posts about using libmuslim from Rust
+
+android:
+  label: Android
+  permalink: /android
+  description: Posts about building Android apps with libmuslim
