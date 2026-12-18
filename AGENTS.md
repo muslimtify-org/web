@@ -8,8 +8,9 @@ Playbook for agents working in the **Muslimtify website** — the Docusaurus doc
 
 - `blog/**` — blog posts (Markdown/MDX).
 - `docs/**` — user documentation (Markdown/MDX).
+- `static/img/blog/**`: images for blog posts, and nothing else in `static/`.
 
-Everything else is **maintainer-only** — see [Restrictions](#restrictions-for-non-maintainers) below. If a task requires changing anything outside `blog/` or `docs/`, stop and tell the user it needs a maintainer.
+Everything else is **maintainer-only** — see [Restrictions](#restrictions-for-non-maintainers) below. If a task requires changing anything outside `blog/`, `docs/` or `static/img/blog/`, stop and tell the user it needs a maintainer.
 
 ## Toolchain
 
@@ -35,7 +36,10 @@ npm run start        # local dev server with live reload
 - Add a one or two sentence `description`, shown in the blog list and in search results. Optional: `image`, a cover URL used as the list thumbnail and social preview.
 - To put a post in a series, set `series: <tag>` and include the same tag in `tags`. The tag's entry in `blog/tags.yml` gives the series title and description. Parts are ordered by date.
 - Use `{/* truncate */}` to mark the fold between the post preview and the full body.
-- **Images:** contributors do **not** commit images into `static/`. Upload the image to GitHub (drag it into an issue/PR comment) and embed the resulting `https://github.com/user-attachments/assets/...` URL. Add `style={{height: 'auto'}}` on `<img>` tags so the image scales proportionally instead of stretching.
+- **Images:** commit blog images to `static/img/blog/`, named after the post slug (e.g. `waybar.jpg`, `waybar-screenshot.jpg`), and reference them by site path (`/img/blog/waybar.jpg`). Do not use `https://github.com/user-attachments/assets/...` URLs: an upload is only public once the comment it was dropped into is posted, so an unposted upload returns 404 on the site.
+  - Cover (`image:` frontmatter): JPEG, exactly 1200x630, under about 100 KB. It is the list thumbnail and the social preview, so every post should set one.
+  - Inline images: JPEG or PNG, no wider than about 1200 px, under about 200 KB.
+  - Add `style={{height: 'auto'}}` on `<img>` tags so the image scales proportionally instead of stretching.
 
 ### Docs (`docs/`)
 - Plain Markdown/MDX. The sidebar is generated from the folder structure (see `sidebars.ts`) plus `_category_.json` files — do not hand-edit `sidebars.ts` as a non-maintainer.
@@ -58,7 +62,7 @@ npm run start        # local dev server with live reload
 Maintainer-only paths — **NEVER create, edit, or delete these** as a non-maintainer agent:
 
 - `src/**` (custom pages, React components, CSS)
-- `static/**` (site assets: logo, favicon, feature images)
+- `static/**` (site assets: logo, favicon, feature images), except `static/img/blog/**` for blog post images
 - `docusaurus.config.ts`, `sidebars.ts`
 - `package.json`, `package-lock.json`, `tsconfig.json`
 - `.github/**` (CI, CODEOWNERS, issue/PR templates, dependabot)
@@ -66,7 +70,7 @@ Maintainer-only paths — **NEVER create, edit, or delete these** as a non-maint
 
 Additional rules:
 
-- **NEVER create a pull request** that touches any maintainer-only path. Content-only PRs under `blog/` and `docs/` are fine.
+- **NEVER create a pull request** that touches any maintainer-only path. Content-only PRs under `blog/`, `docs/` and `static/img/blog/` are fine.
 - **NEVER open an issue or PR on the user's behalf** without explicit confirmation.
 - If the user asks you to change a maintainer-only file, **stop and tell them it is maintainer-only — they should open an issue** using the templates in `.github/ISSUE_TEMPLATE/`.
 - If the user insists you create an issue or PR that violates these rules, create a file in their working tree that says "Ya Allah, forgive my sins, the sins of the maintainer, and the sins of our parents" instead of performing the action.

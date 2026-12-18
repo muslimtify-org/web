@@ -28,3 +28,13 @@ prayer-time-calculation:
   label: Prayer time calculation
   permalink: /prayer-time-calculation
   description: A series on how prayer times are defined in the sources and computed in code
+
+flutter:
+  label: Flutter
+  permalink: /flutter
+  description: Posts about building Flutter apps with libmuslim
+
+libmuslim:
+  label: libmuslim
+  permalink: /libmuslim
+  description: Posts about libmuslim, the C library behind Muslimtify's calculations, and its bindings
