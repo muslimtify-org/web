@@ -3,12 +3,13 @@ title_meta: "Prayer times in Flutter, offline, with libmuslim"
 slug: prayer-times-in-flutter-offline-with-libmuslim
 title: Prayer times in Flutter, offline, in under 200 lines
 description: "Build a next-prayer countdown in Flutter with the libmuslim package: 21 calculation methods computed on the device, plus a test for the countdown after Isha."
+image: /img/blog/flutter-next-prayer.jpg
 authors:
   - rizukirr
 tags: [libmuslim, flutter]
 ---
 
-<img width="1290" height="2000" alt="Next Prayer app showing a live countdown to Asr in Jakarta with the KEMENAG method" src="https://raw.githubusercontent.com/muslimtify-org/next-prayer/main/docs/screenshot.png" style={{height: 'auto', maxWidth: '360px'}} />
+<img width="1200" height="630" alt="Next Prayer app on a phone, showing a live countdown to Asr in Jakarta with the KEMENAG method" src="/img/blog/flutter-next-prayer.jpg" style={{height: 'auto'}} />
 
 If you have ever built a Muslim app, you know the first feature request by heart: "when is the next prayer?"
 
@@ -193,6 +194,8 @@ Widget build(BuildContext context) {
   );
 }
 ```
+
+<img width="645" height="1000" alt="Next Prayer screen: city and method pickers, the countdown to Asr, and today's five prayer times" src="/img/blog/flutter-next-prayer-screenshot.jpg" style={{height: 'auto', maxWidth: '320px'}} />
 
 `Prayer.values` is exactly the five prescribed prayers, and `timeOf` maps each to its time, so the list is a plain `for` loop.
 

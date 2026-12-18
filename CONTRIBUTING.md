@@ -18,7 +18,7 @@ Outside contributions are focused on **content**. You are welcome to open a pull
 The following are **maintainer-only**. Please **do not open a pull request** that changes them — [open an issue](https://github.com/muslimtify-org/web/issues/new/choose) instead and a maintainer will handle it:
 
 - `src/` — custom pages, React components, and CSS
-- `static/` — logo, favicon, feature images, fonts, and other assets
+- `static/` — logo, favicon, feature images, fonts, and other assets (except `static/img/blog/`, see [Images](#writing-a-blog-post) below)
 - `docusaurus.config.ts`, `sidebars.ts` — site configuration and navigation
 - `package.json`, `package-lock.json`, `tsconfig.json` — build/tooling
 - `.github/` — CI, issue/PR templates, CODEOWNERS
@@ -61,10 +61,10 @@ npm run build        # full production build
 
 3. If you are a new author, add yourself to `blog/authors.yml` (this is allowed as part of your blog PR). Prefer reusing existing tags from `blog/tags.yml`.
 4. Add `{/* truncate */}` after your intro to mark where the preview ends.
-5. **Images:** do not commit images into `static/`. Drag your image into a GitHub issue or PR comment to upload it, then embed the resulting `https://github.com/user-attachments/assets/...` URL:
+5. **Images:** add them to `static/img/blog/` in the same pull request, named after your post's slug, and reference them by site path. Set a cover in the frontmatter with `image: /img/blog/your-slug.jpg`: a 1200x630 JPEG under about 100 KB, used as the list thumbnail and the social preview. Keep inline images under about 1200 px wide and 200 KB:
 
    ```html
-   <img alt="description" src="https://github.com/user-attachments/assets/..." style={{height: 'auto'}} />
+   <img alt="description" src="/img/blog/your-slug-screenshot.jpg" style={{height: 'auto'}} />
    ```
 
    The `style={{height: 'auto'}}` keeps the image scaling proportionally instead of stretching.
@@ -77,7 +77,8 @@ npm run build        # full production build
 
 ## Pull request checklist
 
-- [ ] My PR only changes files under `blog/` and/or `docs/` (plus `blog/authors.yml`/`blog/tags.yml` if adding a post).
+- [ ] My PR only changes files under `blog/`, `docs/` and `static/img/blog/` (plus `blog/authors.yml`/`blog/tags.yml` if adding a post).
+- [ ] A new post sets an `image:` cover of 1200x630.
 - [ ] `npm run build` passes locally.
 - [ ] Every documented command has been tested against the real tool.
 - [ ] I disclosed any AI assistance per the [AI Usage Policy](AI_POLICY.md).
