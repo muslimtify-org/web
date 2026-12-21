@@ -47,7 +47,7 @@ const FEATURES: Feature[] = [
     desc: (
       <>
         Runs as a background service from startup. Its prayer times come from{' '}
-        <Link className={styles.textLink} to="/docs/category/libmuslim">
+        <Link className={styles.textLink} to="/docs/libmuslim">
           libmuslim
         </Link>
         , a C library you can also use from Rust, Dart and Kotlin.
@@ -146,7 +146,7 @@ function Hero() {
             <Link className={styles.btnGhost} to="/docs/">
               Read docs
             </Link>
-            <Link className={styles.btnGhost} to="/docs/category/libmuslim">
+            <Link className={styles.btnGhost} to="/docs/libmuslim">
               Integrate with your app
             </Link>
           </div>

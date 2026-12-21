@@ -4,8 +4,7 @@
   "collapsible": true,
   "collapsed": true,
   "link": {
-    "type": "generated-index",
-    "title": "libmuslim",
-    "description": "libmuslim is a set of Islamic utility libraries in C, starting with a dependency-free prayer time calculator. Pick a language for setup, quick start and API."
+    "type": "doc",
+    "id": "libmuslim/index"
   }
 }

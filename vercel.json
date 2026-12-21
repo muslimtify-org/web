@@ -11,6 +11,11 @@
       "permanent": true
     },
     {
+      "source": "/docs/category/libmuslim",
+      "destination": "/docs/libmuslim",
+      "permanent": true
+    },
+    {
       "source": "/docs/category/prayer-times-api",
       "destination": "/docs/libmuslim/c/prayer-times-api",
       "permanent": true
